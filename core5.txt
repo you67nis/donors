@@ -227,12 +227,21 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
 }
 .join-badge{background:#dc2626;color:#fff;border:2px solid #fff;border-radius:999px;font-size:12px;font-weight:900;min-width:26px;min-height:0;padding:3px 8px;margin:10px 4px 0;cursor:pointer;vertical-align:middle}
 
+.card.dc-green{border-inline-start:8px solid #16a34a;background:#f0fdf4}
+.card.dc-yellow{border-inline-start:8px solid #eab308;background:#fefce8}
+.card.dc-red{border-inline-start:8px solid #dc2626;background:#fef2f2}
+.badge.col-green{background:#dcfce7;color:#166534;border-color:#86efac}
+.badge.col-yellow{background:#fef08a;color:#854d0e;border-color:#eab308}
+.badge.col-red{background:#dc2626;color:#fff;border-color:#991b1b}
+.join-banner{position:sticky;top:0;z-index:50;background:#dc2626;color:#fff;text-align:center;font-weight:900;font-size:15px;padding:10px 12px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
+<div id="joinBanner" class="join-banner" style="display:none" role="button"></div>
 <header>
   <div class="moh-band">
     <div id="logoBox" class="logo-box" title="اضغط لاختيار صورة / شعار من المعرض">
@@ -354,7 +363,9 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
           </label>
           <label>سبب الرفض <input name="rejectionReason" list="dl-rejectionReason" autocomplete="off" placeholder="اكتب سبب الرفض"></label>
           <div id="rejectionExpiryRow" style="display:none">
-            <label>تاريخ انتهاء الرفض (للرفض المؤقت فقط) <input type="date" name="rejectionExpiry"></label>
+            <div class="chk-row"><label>مدة الرفض <input type="number" min="1" inputmode="numeric" id="rejDur" placeholder="العدد"></label>
+            <label>الوحدة <select id="rejUnit"><option value="d">يوم</option><option value="w">أسبوع</option><option value="m" selected>شهر</option></select></label></div>
+            <label>تاريخ انتهاء الرفض (يُحسب تلقائياً من المدة) <input type="date" name="rejectionExpiry"></label>
           </div>
           <p class="hint">تظهر هذه الحقول فقط عند اختيار «مرفوض»، وتُمسح تلقائياً عند اختيار «مقبول». وتاريخ انتهاء الرفض يظهر فقط عند الرفض المؤقت (دائمي بلا تاريخ انتهاء).</p>
         </div>
@@ -974,7 +985,6 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         <div class="combo-panel"></div>
       </span>
     </label>
-    <p id="issueCompatHint" class="hint"></p>
     <label>المستشفى * <input id="issueHospital" list="dl-hospital" autocomplete="off"></label>
     <label>الجهة المصروف لها (من جهز) <input id="issueParty" list="dl-issuedParty" autocomplete="off" placeholder="اختر أو اكتب"></label>
     <label>تاريخ الصرف <input type="date" id="issueDate"></label>
@@ -985,7 +995,6 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         <div class="combo-panel"></div>
       </span>
     </label>
-    <p class="hint">يجب أن تكون فصيلة الوحدة متوافقة مع فصيلة المريض — تُعرض الفصائل المتوافقة تلقائياً عند كتابة فصيلة المريض.</p>
     <p id="issueResult" class="hint" style="color:#dc2626;min-height:16px"></p>
     <div class="actions">
       <button id="btnConfirmIssue" class="primary">📤 تأكيد الصرف</button>
@@ -1552,7 +1561,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-07.1347';
+const BUILD_ID = '2026-12-07.1406';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -2521,6 +2530,7 @@ function clearForm() {
   if (f.elements['rejectionReason']) f.elements['rejectionReason'].value = '';
   if (f.elements['rejectionExpiry']) f.elements['rejectionExpiry'].value = '';
   setDonationFlags({});
+  if ($('#rejDur')) $('#rejDur').value = '';
   failApproved = false; showDonorWarn(null);
   $('#formTitle').textContent = 'تسجيل متبرع جديد';
   syncAllSegs();
@@ -2755,10 +2765,7 @@ function checkEligibility(prior, newDate, newExtra, newDocNote) {
   const b = donationBlockFor(prior, newDate, newExtra, newDocNote);
   if (!b) return true;
   if (b.hard) { toast(b.msg); return false; }
-  if (b.admin && isListAdmin()) {
-    return confirm(b.msg + '\n\nأنت مدير: هل تريد السماح بالتبرع رغم ذلك؟');
-  }
-  toast(b.msg + (b.admin ? ' (المدير فقط يمكنه التجاوز)' : ''));
+  toast(b.msg);
   return false;
 }
 // failed-before warning: shown when the typed name (or the picked donor) had a failed donation
@@ -3028,6 +3035,31 @@ $('#scanBarcodeBtn').addEventListener('click', startBarcodeScan);
 $('#stopScanBtn').addEventListener('click', stopBarcodeScan);
 
 // ---------- donor cards ----------
+// colour state of a donor: green accepted, yellow temporary rejection still running, red permanent rejection
+function donorColor(d, asOf) {
+  asOf = asOf || todayStr();
+  if (d.accepted === 'مرفوض') {
+    if (d.rejectionType === 'دائمي') return { c: 'red', t: '⛔ مرفوض دائمياً' };
+    if (d.rejectionType === 'مؤقت') {
+      if (!d.rejectionExpiry || d.rejectionExpiry > asOf) return { c: 'yellow', t: '⏳ مرفوض مؤقتاً' + (d.rejectionExpiry ? ' حتى ' + d.rejectionExpiry : '') };
+      return { c: 'green', t: '✅ انتهت مدة الرفض' };
+    }
+    return { c: 'yellow', t: '⏳ مرفوض' };
+  }
+  if (d.accepted === 'مقبول') return { c: 'green', t: '✅ مقبول' };
+  return null;
+}
+function calcRejectionExpiry() {
+  const f = $('#donorForm'); if (!f) return;
+  const n = parseInt(($('#rejDur') || {}).value, 10), u = ($('#rejUnit') || {}).value || 'm';
+  if (!n || n < 1) return;
+  const base = (f.elements['donationDate'] && f.elements['donationDate'].value) || todayStr();
+  const dt = new Date(base + 'T00:00:00Z'); if (isNaN(dt)) return;
+  if (u === 'd') dt.setUTCDate(dt.getUTCDate() + n); else if (u === 'w') dt.setUTCDate(dt.getUTCDate() + 7 * n); else dt.setUTCMonth(dt.getUTCMonth() + n);
+  f.elements['rejectionExpiry'].value = dt.toISOString().slice(0, 10);
+}
+document.addEventListener('input', e => { if (e.target && (e.target.id === 'rejDur' || e.target.id === 'rejUnit')) calcRejectionExpiry(); });
+document.addEventListener('change', e => { if (e.target && e.target.id === 'rejUnit') calcRejectionExpiry(); });
 function donorCard(d) {
   const displayName = d.name || d.phone || '(بدون اسم)';
   const missing = (!d.name || !d.phone || !d.blood) ? ' ⚠️ بيانات ناقصة' : '';
@@ -3038,8 +3070,10 @@ function donorCard(d) {
   const archived = d.archived ? ' <span class="badge archived">📦 مؤرشف</span>' : '';
   const sk = syncKey(d.phone, d.name);
   const selBox = (isListAdmin() && sk) ? `<label class="selchk"><input type="checkbox" class="selDonor" data-key="${esc(sk)}"${selKeys.has(sk) ? ' checked' : ''}> تحديد</label> ` : '';
-  return `<div class="card">
-    <h3>${selBox}${esc(displayName)} <span class="blood">${esc(d.blood)}</span> ${statusBadge(d)}${missing}</h3>
+  const dc = donorColor(d);
+  const colBadge = dc ? ' <span class="badge col-' + dc.c + '">' + esc(dc.t) + '</span>' : '';
+  return `<div class="card${dc ? ' dc-' + dc.c : ''}">
+    <h3>${selBox}${esc(displayName)} <span class="blood">${esc(d.blood)}</span> ${statusBadge(d)}${colBadge}${missing}</h3>
     <div class="meta">${badge}${rare}${archived}<br>📞 <span dir="ltr">${esc(d.phone)}</span>${d.birthdate ? ' • 🎂 ' + esc(d.birthdate) : ''}${d.gender ? ' • ' + esc(d.gender) : ''}${d.barcode ? '<br>🏷️ باركود: <span dir="ltr">' + esc(d.barcode) + '</span>' : ''}${d.donationType ? ' • ' + esc(d.donationType) : ''}${d.accepted ? ' • ' + esc(d.accepted) : ''}${d.accepted === 'مرفوض' && d.rejectionType ? ' (' + esc(d.rejectionType) + ')' : ''}${d.accepted === 'مرفوض' && d.rejectionReason ? ' • سبب الرفض: ' + esc(d.rejectionReason) : ''}${d.accepted === 'مرفوض' && d.rejectionType === 'مؤقت' && d.rejectionExpiry ? ' • حتى: ' + esc(d.rejectionExpiry) : ''}${isInfected(d) ? '<br>🦠 الإصابة: ' + esc(infectionNames(d)) : ''}${donDates ? '<br>🩸 تاريخ التبرع: ' + esc(donDates) : ''}${(d.healthDirectorate || d.bloodBank) ? '<br>🏥 ' + esc(d.healthDirectorate || '—') + ' — ' + esc(d.bloodBank || '—') : ''}${d.campaign ? '<br>🎪 الحملة: ' + esc(d.campaign) : ''}</div>
     <div class="row-btns">
       <button data-act="view" data-id="${d.id}">عرض التفاصيل</button>
@@ -5434,10 +5468,6 @@ async function confirmIssue() {
   const fail = m => { if (out) out.textContent = m; toast(m); };
   if (!name) return fail('اكتب اسم المريض أولاً.');
   if (!hospital) return fail('اكتب اسم المستشفى أولاً.');
-  if (patientBlood) {
-    const ok = compatibleDonorTypes(patientBlood, u.type);
-    if (!ok.includes(u.blood)) return fail('فصيلة الوحدة (' + u.blood + ') غير متوافقة مع فصيلة المريض (' + patientBlood + ') — الفصائل المتوافقة: ' + ok.join('، '));
-  }
   const inst = loadInstitution();
   u.status = 'مصروف'; u.issuedTo = name; u.issueDate = date; u.hospital = hospital; u.issuedParty = party;
   learnValue('hospital', hospital); learnValue('issuedParty', party);
@@ -7335,7 +7365,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     try {
       const list = await window.FB.listUsers();
       list.sort((a, b) => Number(a.active) - Number(b.active) || a.name.localeCompare(b.name));
-      try { const bb = document.getElementById('joinBadge'), n = list.filter(u => !u.active).length; if (bb && me0().role === 'admin') { bb.textContent = '🔔 ' + n; bb.style.display = n ? '' : 'none'; } } catch (e) {}
+      try { const bb = document.getElementById('joinBadge'), n = list.filter(u => !u.active).length; if (bb && me0().role === 'admin') { bb.textContent = '🔔 ' + n; bb.style.display = n ? '' : 'none'; setBanner(n); } } catch (e) {}
       const me = window.FB.state(), meAdmin = me.role === 'admin';
       const PL = [['addDonor', 'إضافة متبرع'], ['editDonor', 'تعديل متبرع'], ['addDonation', 'إضافة تبرع'], ['units', 'وحدات الدم والمشتقات (والمرضى وطلبات الدم)'], ['campaigns', 'الحملات'], ['lists', 'تعديل القوائم'], ['delete', 'حذف السجلات'], ['monthly', 'الإحصائيات الشهرية'], ['query', 'منشئ الاستعلام'], ['infected', 'قائمة المصابين'], ['import', 'الاستيراد'], ['export', 'التصدير'], ['users', 'إدارة المستخدمين']];
       const DEF = { entry: ['addDonor', 'editDonor', 'addDonation', 'units', 'campaigns', 'lists', 'monthly', 'query', 'infected', 'import', 'export'], viewer: ['monthly', 'query', 'infected', 'export'] };
@@ -7392,15 +7422,21 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     } catch (e) { alert('تعذّر الحفظ: ' + (e.message || '')); }
   });
 
+  function setBanner(n) {
+    const bn = document.getElementById('joinBanner'); if (!bn) return;
+    bn.textContent = n ? '🔔 يوجد ' + n + ' طلب انضمام بانتظار موافقتك — اضغط هنا للمراجعة' : '';
+    bn.style.display = n ? '' : 'none';
+  }
+  (function () { const bn = document.getElementById('joinBanner'); if (bn) bn.addEventListener('click', () => { try { switchTab('sync'); } catch (e) {} }); })();
   // badge next to «تحديث التطبيق»: number of join requests waiting for the admin
   async function updateJoinBadge() {
     const b = document.getElementById('joinBadge'); if (!b) return;
     try {
       const st = window.FB.state();
-      if (st.status !== 'signed_in' || st.role !== 'admin') { b.style.display = 'none'; return; }
+      if (st.status !== 'signed_in' || st.role !== 'admin') { b.style.display = 'none'; setBanner(0); return; }
       const list = await window.FB.listUsers();
       const n = list.filter(u => !u.active).length;
-      b.textContent = '🔔 ' + n; b.style.display = n ? '' : 'none'; b.dataset.n = String(n);
+      b.textContent = '🔔 ' + n; b.style.display = n ? '' : 'none'; b.dataset.n = String(n); setBanner(n);
     } catch (e) { /* best-effort */ }
   }
   window.updateJoinBadge = updateJoinBadge;
