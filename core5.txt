@@ -289,6 +289,14 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
             <div class="combo-panel"></div>
           </span>
         </label>
+        <div id="failReasonRow" style="display:none"><label>سبب الفشل <input name="failReason" autocomplete="off" placeholder="اكتب سبب الفشل"></label></div>
+        <label>نوع الكيس
+          <span class="combo" data-list="bagType" data-all-value="" data-all-label="اختر نوع الكيس">
+            <input type="hidden" id="bagType" name="bagType">
+            <input type="text" class="combo-input" id="bagTypeInput" placeholder="اختر نوع الكيس" autocomplete="off">
+            <div class="combo-panel"></div>
+          </span>
+        </label>
         <label>مقبول أم مرفوض
           <span class="combo" data-fixed="decision" data-all-value="" data-all-label="اختر…">
             <input type="hidden" id="accepted" name="accepted">
@@ -387,7 +395,8 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
   <section id="tab-search" class="panel">
     <h2>بحث عن متبرع</h2>
     <div class="filters">
-      <input id="q" placeholder="ابحث بالباركود أو الاسم أو رقم الهاتف">
+      <input id="q" placeholder="ابحث: اسم، هاتف، باركود، فصيلة، حملة، نوع كيس… (كلمات مفصولة بمسافة)">
+      <select id="qField" title="البحث في"></select>
       <span class="combo" data-list="blood" data-all-value="" data-all-label="كل الفصائل">
         <input type="hidden" id="qBlood">
         <input type="text" class="combo-input" id="qBloodInput" placeholder="كل الفصائل" autocomplete="off">
@@ -416,7 +425,8 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
         <input type="text" class="combo-input" id="infBloodInput" placeholder="كل الفصائل" autocomplete="off">
         <div class="combo-panel"></div>
       </span>
-      <input id="infQ" placeholder="ابحث داخل المصابين بالاسم أو الهاتف">
+      <select id="infBank" title="المصرف / المركز التابع"></select>
+      <input id="infQ" placeholder="ابحث داخل المصابين: اسم، هاتف، باركود، مصرف…">
     </div>
     <div id="infectedCounts" class="counts"></div>
     <div id="infectedList"></div>
@@ -430,6 +440,7 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
       <div class="filters">
         <label>من تاريخ <input type="date" id="qFrom"></label>
         <label>إلى تاريخ <input type="date" id="qTo"></label>
+        <label>المصرف / المركز <select class="bankSel" id="qStatBank"></select></label>
         <label>فصيلة الدم <span class="combo" data-list="blood" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatBlood" value="all"><input type="text" class="combo-input" id="qStatBloodInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
         <label>الجنس <span class="combo" data-list="gender" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatGender" value="all"><input type="text" class="combo-input" id="qStatGenderInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
         <label>نوع التبرع <span class="combo" data-list="donationType" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatType" value="all"><input type="text" class="combo-input" id="qStatTypeInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
@@ -754,8 +765,9 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
     <h2>استيراد وتصدير إكسل</h2>
     <div class="io-box">
       <h3>📥 استيراد من إكسل</h3>
-      <p>ارفع ملف إكسل (.xlsx أو .csv) بنفس أعمدة جدول الاستيراد (23 عموداً). الصفوف التي فيها الاسم ورقم الهاتف وفصيلة الدم تُستورد، والصفوف الناقصة تُتجاهل مع تقرير بالأخطاء. حالة «مصاب او غير مصاب» تُحسب تلقائياً من نتائج الفحوصات ولا تُقرأ من الملف. عمود «تاريخ التبرع» قد يحتوي عدة تواريخ مفصولة بفاصلة (مثال: 2026-09-10, 2026-12-03). عمودا «دائرة الصحة» و«اسم المصرف أو المركز» إذا كانا فارغين في الملف يُملآن تلقائياً من بيانات المؤسسة المحفوظة في التطبيق.</p>
+      <p>ارفع ملف إكسل (.xlsx أو .csv) بنفس أعمدة جدول الاستيراد (26 عموداً). الصفوف التي فيها الاسم ورقم الهاتف وفصيلة الدم تُستورد، والصفوف الناقصة تُتجاهل مع تقرير بالأخطاء. حالة «مصاب او غير مصاب» تُحسب تلقائياً من نتائج الفحوصات ولا تُقرأ من الملف. عمود «تاريخ التبرع» قد يحتوي عدة تواريخ مفصولة بفاصلة (مثال: 2026-09-10, 2026-12-03). عمودا «دائرة الصحة» و«اسم المصرف أو المركز» إذا كانا فارغين في الملف يُملآن تلقائياً من بيانات المؤسسة المحفوظة في التطبيق.</p>
       <input type="file" id="importFile" accept=".xlsx,.xls,.csv">
+      <label class="chk"><input type="checkbox" id="importInfOnly"> استيراد المصابين فقط (يتخطى كل من ليس مصاباً)</label>
       <div id="importPreview"></div>
       <button id="doImport" class="primary" disabled>استيراد المتبرعين</button>
       <div id="importResult"></div>
@@ -795,7 +807,19 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
       <p><b>د) تسجيل متبرع جديد.</b> تبويب «تسجيل متبرع»: املأ الاسم ورقم الهاتف وفصيلة الدم وبقية الحقول، وتاريخ التبرع، ثم «حفظ». التطبيق يتحقق اذا المتبرع مسجل قبل (بالهاتف او الباركود).</p>
       <p><b>هـ) متبرع سابق.</b> اكتب اسم المتبرع كامل بحقل الاسم واترك الحقل: اذا موجود تنزل بياناته كاملة ومقفلة، وانت تغيّر التاريخ والفحوصات فقط، فيبقى اسم واحد وتبرعاته مرتبة حسب التاريخ. اذا يوجد اكثر من واحد بنفس الاسم تطلع قائمة تختار منها (يظهر الهاتف). اذا طلع شخص غلط اضغط «اختيار متبرع آخر».</p>
       <p><b>و) التقارير.</b> تبويب «استعلام مخصص» (وفي اللوحة والمشتقات والمرضى والحملات والطلبات): اختر من تاريخ الى تاريخ، وضيّق بالقوائم المنسدلة (الفصيلة، الجنس، نوع التبرع، الاصابة، القبول...)، واضغط «عرض». بعدها «حفظ» بصيغة وورد او اكسل. التقارير تُحسب من البيانات الموجودة بجهازك، فاضغط «مزامنة الآن» قبل التقرير حتى تصلك آخر بيانات الزملاء.</p>
+      <p><b>و2) منشئ الاستعلام.</b> بتبويب «استعلام مخصص» اختر العرض (لكل متبرع او لكل تبرع)، اضغط «+ شرط» واختر الحقل والشرط والقيمة، واختر «و» (كل الشروط) او «أو» (اي شرط). ممكن تحدد فترة من/الى، تختار الاعمدة والترتيب والتجميع، ثم «تنفيذ». التصدير اكسل او CSV او وورد، وتحفظ الاستعلام باسم يرجع لك بعدين (محفوظ على جهازك فقط). يشتغل على نسخة جهازك: اضغط «مزامنة الآن» قبله.</p>
+      <p><b>و4) نوع الكيس.</b> بنموذج التسجيل (قسم «نوع التبرع والقبول») اختر نوع الكيس (احادي، ثنائي، ثلاثي، رباعي، مفلتر، Reveous) لكل تبرع. يحفظ لكل تبرع، يظهر بمنشئ الاستعلام وبإحصائية مركز التبرع (اكياس السحب حسب النوع).</p>
+      <p><b>و3) الإحصائيات الشهرية.</b> تبويب «الإحصائيات الشهرية»: اختر «احصائية مركز التبرع» او «احصائية مصرف الدم» والشهر (من/إلى) واضغط «عرض». البرنامج يعبي الارقام من سجلاته، والخانات الصفراء تكتبها بيدك (تنحفظ على جهازك لكل شهر، وتتعدل بشهر واحد فقط). الرصيد المدور بمصرف الدم ينتقل تلقائياً من الشهر السابق. اسباب الاتلاف تُحسب تلقائياً (متبرع مصاب، انتهاء صلاحية غير مصروف، نوع التبرع «فاشل» وسبب الفشل المكتوب) وخانة «اسباب اخرى» بيدك. التصدير Excel او Word او طباعة/PDF. اضغط «مزامنة الآن» قبله.</p>
       <p><b>ز) نسخة احتياطية.</b> تبويب «استيراد / تصدير» ثم «نسخة احتياطية كاملة»: تنزل ملف اكسل فيه المتبرعين وكل الجداول، وملف ثاني بنسخة بيانات الجهاز. احتفظ بهم بمكان آمن، وكرر ذلك اسبوعياً.</p>
+      <p><b>و5) الاستعلام عن وحدات الدم والجداول المتقاطعة.</b> بمنشئ الاستعلام اختر العرض «وحدات الدم»: كل سطر وحدة (نوع المشتق، الفصيلة، الحالة، تواريخ الفصل والانتهاء والصرف، المريض، المستشفى). الرصيد = الحالة «متاح»، والمصروف = «مصروف» (حدد الفترة على «تاريخ الصرف»). اختر «تجميع وعدّ حسب» ثم «وبعدين حسب» فيطلع جدول متقاطع (مثلاً نوع المشتق × فصيلة الدم) مع المجاميع، ويُحفظ إكسل/وورد. «جداول جاهزة»: فصيلة × نوع التبرع، فصيلة × نوع الكيس، الحملة × فصيلة، المصابون (نوع الإصابة × فصيلة)، الرصيد، المصروف، المصروف حسب المستشفى. ملاحظة: نوع التبرع والقبول والحملة وسبب الفشل تُحفظ لآخر زيارة فقط، لذا بالتبرعات الأقدم تظهر فارغة (—) ولا تُنسب خطأ لآخر زيارة؛ نوع الكيس محفوظ لكل تبرع.</p>
+      <p><b>و6) البحث.</b> تبويب «بحث»: اكتب كلمة أو أكثر مفصولة بمسافة (مثل: احمد O+ حملة1) وكلها لازم تتطابق. القائمة جنب الحقل تحدد البحث بكل الحقول او بحقل واحد (الاسم، الهاتف، الباركود، الفصيلة، الحملة، نوع الكيس، نوع التبرع، العنوان، الموظف، تاريخ التبرع، سبب الفشل، نوع الإصابة). الهاتف يطابق بأي صيغة (0770 او +964).</p>
+      <p><b>و7) تمييز المصابين حسب المصرف / المركز التابع.</b> كل متبرع يحمل حقل «المصرف / المركز» (يُختم تلقائياً من بيانات المؤسسة عند التسجيل، او من عمود «اسم المصرف أو المركز» عند الاستيراد، ويُصدَّر بنفس العمود). بتبويب «المصابين» تظهر أعداد المصابين لكل مصرف وقائمة لاختيار مصرف واحد، والبحث يشمل اسم المصرف. بالاستعلام المخصص استعمل «المصرف / المركز» كشرط او تجميع (جدول جاهز: المصرف × نوع الإصابة). عند استيراد ملف من مصرف آخر تأكد ان عمود المصرف معبّأ بالملف حتى لا يُختم باسم مصرفك.</p>
+      <p><b>و8) فلتر المصرف الدائم.</b> بجانب التاريخ في كل الإحصائيات والاستعلامات (منشئ الاستعلامات، الاستعلام المخصص، التقارير الشهرية) قائمة «المصرف / المركز»: «كل المصارف» أو مصرف محدد أو «غير محدد». اختيارك يُحفظ ويبقى في كل الشاشات حتى تغيّره، ثم تضيف بقية المعايير حسب الحاجة.</p>
+      <p><b>و9) إضافة قيمة جديدة للقوائم.</b> في أي حقل قائمة (فصيلة الدم، نوع التبرع، الجنس، نوع الكيس، نوع الرفض، المشتقات، حالة المشتق، درجة الاستعجال، نتيجة التوافق) اكتب قيمة غير موجودة فيظهر زر «➕ إضافة». تُحفظ في القائمة وتصل لكل الموظفين بعد المزامنة. حقل الحملة يضيف حملة جديدة بتاريخ اليوم. قوائم قرار القبول وحالة الإصابة ونتيجة الفحص ثابتة لأن الإحصائيات تعتمد عليها.</p>
+      <p><b>ز2) التبرع الفاشل وزيادة.</b> بنموذج التسجيل اختر نوع التبرع «فاشل» فيظهر مربع «سبب الفشل» (اكتب السبب). التبرع الفاشل وتبرع «زيادة» يُحسبان ضمن إجمالي التبرعات بالإحصائيات الشهرية؛ والمرفوض بالفحص الاولي ليس تبرعاً ولا كيس مُتلف. سبب الفشل يحدد سبب الإتلاف تلقائياً.</p>
+      <p><b>ز3) أعمدة الاستيراد والتصدير (26 عموداً).</b> كل ملف تصدير او نسخة احتياطية فيه: الاسم، المواليد، فصيلة الدم، الهاتف، العنوان، تاريخ التبرع، مصاب او غير مصاب، نتائج الفحوصات الخمسة، المدخل، نوع التبرع، مقبول أم مرفوض، باركود الكيس، دائرة الصحة، المصرف أو المركز، الجنس، نوع الرفض، سبب الرفض، تاريخ انتهاء الرفض، الحملة، نوع الكيس، أنواع الأكياس حسب التبرع، سبب الفشل. نفس الأعمدة تُقرأ عند الاستيراد، فالملف المصدَّر يرجع كما هو.</p>
+      <p><b>ز4) استيراد المصابين فقط.</b> بتبويب «استيراد / تصدير» علّم «استيراد المصابين فقط» قبل الاستيراد: يُستورد فقط من نتيجته «إيجابي» او عموده «مصاب او غير مصاب» = مصاب، والباقي يُتخطى. المعاينة تعرض: صفوف الملف، المصابون، المتخطّون. منع التكرار نفسه (الهاتف او الباركود او الاسم + المواليد).</p>
+      <p><b>ز5) تنظيف البيانات (للمدير فقط، حذف نهائي).</b> تبويب «قاعدة البيانات المشتركة» آخر قسم. اختر: حذف كل المتبرعين ماعدا المصابين، او حذف بفترة من تاريخ إلى تاريخ (النمط ب: تُحذف تواريخ الفترة فقط ويبقى المتبرع بتبرعاته الأخرى ويُحذف كلياً اذا كل تبرعاته داخل الفترة؛ النمط أ: لا يُمس إلا من كل تبرعاته داخل الفترة). من أصيب بأي وقت يبقى دائماً. الخطوات: 1) مزامنة ومعاينة العدد، 2) تصدير نسخة كاملة (إكسل + JSON) وافتحها وتأكد، علّم المربع، 3) اكتب «احذف» + العدد. اسماء المتبرعين على وحدات الدم تبقى إلا اذا علّمت مربع حذفها. بقية الأجهزة تتنظف عند اول مزامنة لها، لذلك حدّث التطبيق على كل الأجهزة قبل التنظيف. الإحصائيات الشهرية القديمة تتغير بعد الحذف، اطبعها قبل.</p>
       <p><b>ح) التحديث.</b> اذا جاء تحديث جديد يتغير الزر الاعلى الى «تحديث متوفر». اضغطه (او اضغط «التحقق من وجود تحديث» بتبويب المزامنة) ثم «تطبيق التحديث الآن». بياناتك ما تضيع. ما تحتاج تغيّر اي شي بالمستودع.</p>
       <p><b>ط) المزامنة.</b> «مزامنة الآن» ترفع تسجيلاتك وتنزل تسجيلات الزملاء. تلقائياً تتم عند الدخول وبعد الحفظ. القراءات قليلة لأن التطبيق ينزل التغييرات الجديدة فقط.</p>
     </div>
@@ -816,7 +840,7 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
       <h3>8) حساب جديد وصلاحيات</h3>
       <p>الحساب الجديد ينتظر موافقة المدير (انظر الدليل السريع فوق). المدير فقط يشوف قسم «المستخدمون» ويقدر يوافق او يعطل او يغيّر الدور.</p>
       <h3>9) استيراد وتصدير إكسل</h3>
-      <p>من تبويب «استيراد / تصدير» صدّر قائمة المتبرعين أو نتائج البحث إلى ملف إكسل، أو استورد متبرعين من ملف إكسل بالقالب نفسه (23 عموداً) مع معاينة قبل التأكيد.</p>
+      <p>من تبويب «استيراد / تصدير» صدّر قائمة المتبرعين أو نتائج البحث إلى ملف إكسل، أو استورد متبرعين من ملف إكسل بالقالب نفسه (26 عموداً) مع معاينة قبل التأكيد.</p>
       <h3>10) الجنس والرفض والقوائم</h3>
       <p>في نموذج التسجيل اختر الجنس بعد فصيلة الدم. وإذا كان المتبرع مرفوضاً يظهر حقلا «نوع الرفض» (دائمي/مؤقت) و«سبب الرفض» — اكتبهما معاً؛ وعند اختيار «مقبول» يختفيان ويُمسحان تلقائياً. ومن تبويب «القوائم» تستطيع إضافة قيم جديدة إلى قوائم الاختيارات (فصيلة الدم، نوع التبرع، الجنس، نوع الرفض) فتظهر فوراً في كل النماذج والفلاتر، وحذف القيم التي أضفتها أنت فقط — القيم الافتراضية لا تُحذف. وتُزامَن القوائم مع الجدول عند المزامنة، فتصل القيم المضافة من صفحة الويب أيضاً.</p>
       <h3>11) بيانات المؤسسة (وزارة الصحة)</h3>
@@ -1266,8 +1290,40 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     await appendRows(slug, rows);
   }
 
+  // ---- purge support (admin): rows with ids, batch delete, batch update by id ----
+  const docName = (slug, id) => 'projects/' + CFG().projectId + '/databases/(default)/documents/tabs/' + slug + '/rows/' + id;
+  async function deleteIds(slug, ids) {
+    const BATCH = 400;
+    for (let i = 0; i < ids.length; i += BATCH) {
+      const chunk = ids.slice(i, i + BATCH);
+      await fs('POST', ':commit', { writes: chunk.map(id => ({ delete: docName(slug, id) })) });
+      const e = caches[slug];
+      if (e) { chunk.forEach(id => e.map.delete(id)); e.sorted = null; persist(slug); }
+      if (root.FBPurgeProgress) root.FBPurgeProgress(slug, Math.min(i + BATCH, ids.length), ids.length);
+    }
+    delete small[slug];
+  }
+  async function updateIds(slug, items) {
+    const BATCH = 200;
+    for (let i = 0; i < items.length; i += BATCH) {
+      const chunk = items.slice(i, i + BATCH).map(it => ({ id: it.id, ts: it.ts, upd: nextTs(), cells: it.cells }));
+      await fs('POST', ':commit', { writes: chunk.map(it => ({ update: { name: docName(slug, it.id), fields: { ts: { integerValue: String(it.ts) }, c: { stringValue: JSON.stringify(norm(it.cells)) }, upd: { integerValue: String(it.upd) } } } })) });
+      const e = caches[slug];
+      if (e) { chunk.forEach(it => e.map.set(it.id, { id: it.id, ts: it.ts, upd: it.upd, cells: norm(it.cells) })); e.sorted = null; persist(slug); }
+      if (root.FBPurgeProgress) root.FBPurgeProgress(slug, Math.min(i + BATCH, items.length), items.length);
+    }
+    delete small[slug];
+  }
+  function resetCache(slugs) {
+    slugs.forEach(sl => { delete caches[sl]; delete inflight[sl]; delete small[sl]; clearTimeout(timers[sl]); });
+    return Promise.all(slugs.map(sl => idbPut(ckey(sl), null)));
+  }
+
   const ok = extra => Object.assign({ status: 'ok' }, extra || {});
   const methods = {
+    async sheetsGetRowsIds(range) { const p = parseRange(range); return ok({ rows: await getRows(p.slug) }); },
+    async sheetsDeleteIds(slug, ids) { await deleteIds(slug, JSON.parse(ids)); return ok(); },
+    async sheetsUpdateIds(slug, items) { await updateIds(slug, JSON.parse(items)); return ok(); },
     async sheetsGetRows() { return ok({ rows: (await getRows('donors')).map(r => r.cells) }); },
     async sheetsAppendRows(rows) { await appendRows('donors', JSON.parse(rows)); return ok(); },
     async sheetsUpdateRow(n, row) { await updateRowAt('donors', Number(n), JSON.parse(row)); return ok(); },
@@ -1285,7 +1341,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
       await putRows(p.slug, p.startRow === 1 ? all.slice(1) : all); return ok();
     },
     async sheetsGetSettings() {
-      const rows = (await getRows('settings')).map(r => r.cells);
+      const rows = (await getRows('settings')).map(r => r.cells).filter(r => String(r[0]).indexOf('PURGE') !== 0);
       return ok({ version: (rows[0] && rows[0][0]) || '', url: (rows[0] && rows[0][1]) || '' });
     },
     async driveUploadBackup() { return { status: 'error', code: 'unsupported', message: 'النسخ الاحتياطي إلى درايف غير متاح في هذه النسخة' }; },
@@ -1299,7 +1355,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     catch (e) { return { status: 'error', code: e.code || 'error', message: e.message || 'خطأ' }; }
   }
 
-  root.FB = { configured, state, signIn, signUp, listUsers, setUser, getInvite, setInvite, signOut, call, has: m => !!methods[m], forceNext, stats, _listRows: listAll };
+  root.FB = { configured, state, signIn, signUp, listUsers, setUser, getInvite, setInvite, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1331,8 +1387,9 @@ const TESTS = [
   { key: 'hbc', label: 'نتيجة HBC' },
 ];
 const BLOOD_TYPES = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
-const DONATION_TYPES = ['عوض','طوعي','زيادة'];
+const DONATION_TYPES = ['عوض','طوعي','زيادة','فاشل'];
 const ACCEPTED_VALUES = ['مقبول','مرفوض'];
+const BAG_TYPE_DEFAULTS = ['احادي','ثنائي','ثلاثي','رباعي','مفلتر','Reveous'];
 const GENDER_DEFAULTS = ['ذكر','أنثى'];
 const REJECTION_TYPE_DEFAULTS = ['دائمي','مؤقت'];
 // Blood components (derivatives): the manageable list lives in the
@@ -1354,7 +1411,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-07.0513';
+const BUILD_ID = '2026-12-07.0743';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -1367,17 +1424,38 @@ window.ACCESS_REQUEST_URL = '';
 // in the header under «وزارة الصحة», and auto-stamped on every donor record
 // (new registration, returning-donor updates, Excel import fill-in).
 const INSTITUTION_KEY = 'bloodDonors.institution.v1';
+// The institution (health directorate + blood bank) belongs to the signed-in
+// ACCOUNT: it is stamped on every record that account creates. A device keeps
+// one value for the first account that uses it (no extra question); another
+// account on the same device must set its own, once.
+const INST_OWNER_KEY = 'bloodDonors.institution.owner.v1';
+function instUid() { try { return (window.FB && window.FB.state().uid) || ''; } catch (e) { return ''; } }
+function instParse(raw) {
+  try { const v = JSON.parse(raw) || {}; return { healthDirectorate: String(v.healthDirectorate || '').trim(), bloodBank: String(v.bloodBank || '').trim() }; }
+  catch (e) { return { healthDirectorate: '', bloodBank: '' }; }
+}
 function loadInstitution() {
-  try {
-    const v = JSON.parse(localStorage.getItem(INSTITUTION_KEY)) || {};
-    return { healthDirectorate: String(v.healthDirectorate || '').trim(), bloodBank: String(v.bloodBank || '').trim() };
-  } catch (e) { return { healthDirectorate: '', bloodBank: '' }; }
+  const uid = instUid();
+  if (uid) {
+    const mine = localStorage.getItem(INSTITUTION_KEY + '.' + uid);
+    if (mine) return instParse(mine);
+    const owner = localStorage.getItem(INST_OWNER_KEY);
+    if (!owner || owner === uid) {
+      const dev = instParse(localStorage.getItem(INSTITUTION_KEY));
+      if (dev.healthDirectorate && dev.bloodBank) { localStorage.setItem(INSTITUTION_KEY + '.' + uid, JSON.stringify(dev)); localStorage.setItem(INST_OWNER_KEY, uid); return dev; }
+    }
+    return { healthDirectorate: '', bloodBank: '' };
+  }
+  return instParse(localStorage.getItem(INSTITUTION_KEY));
 }
 function saveInstitution(inst) {
-  localStorage.setItem(INSTITUTION_KEY, JSON.stringify({
+  const val = JSON.stringify({
     healthDirectorate: String(inst.healthDirectorate || '').trim(),
     bloodBank: String(inst.bloodBank || '').trim(),
-  }));
+  });
+  const uid = instUid();
+  if (uid) { localStorage.setItem(INSTITUTION_KEY + '.' + uid, val); if (!localStorage.getItem(INST_OWNER_KEY)) localStorage.setItem(INST_OWNER_KEY, uid); }
+  if (!uid || localStorage.getItem(INST_OWNER_KEY) === uid) localStorage.setItem(INSTITUTION_KEY, val);
 }
 function institutionComplete() {
   const i = loadInstitution();
@@ -1469,6 +1547,9 @@ const DEFAULT_LISTS = {
   rejectionType: REJECTION_TYPE_DEFAULTS.slice(),
   component: COMPONENT_DEFAULTS.slice(),
   componentStatus: COMPONENT_STATUS_DEFAULTS.slice(),
+  bagType: BAG_TYPE_DEFAULTS.slice(),
+  urgency: ['عادي', 'مستعجل', 'طارئ'],
+  compat: ['متوافق', 'غير متوافق', 'لم يُجرَ بعد'],
 };
 const LIST_TITLES = {
   blood: 'فصيلة الدم',
@@ -1477,6 +1558,9 @@ const LIST_TITLES = {
   rejectionType: 'نوع الرفض',
   component: 'أنواع المشتقات',
   componentStatus: 'حالات المشتق',
+  bagType: 'نوع الكيس',
+  urgency: 'درجة الاستعجال',
+  compat: 'نتيجة فحص التوافق',
 };
 const LIST_HEADER_TO_KEY = {
   'فصيلة الدم': 'blood',
@@ -1486,6 +1570,9 @@ const LIST_HEADER_TO_KEY = {
   'نتائج الفحوصات': 'tests',
   'نوع المشتق': 'component',
   'حالات المشتق': 'componentStatus',
+  'نوع الكيس': 'bagType',
+  'درجة الاستعجال': 'urgency',
+  'نتيجة فحص التوافق': 'compat',
 };
 function loadCustomLists() {
   try {
@@ -1495,7 +1582,7 @@ function loadCustomLists() {
       out[k] = Array.isArray(v[k]) ? v[k].map(s => String(s).trim()).filter(s => s && !DEFAULT_LISTS[k].includes(s)) : [];
     }
     return out;
-  } catch (e) { return { blood: [], donationType: [], gender: [], rejectionType: [], component: [], componentStatus: [] }; }
+  } catch (e) { return { blood: [], donationType: [], gender: [], rejectionType: [], component: [], componentStatus: [], bagType: [] }; }
 }
 function saveCustomLists(custom) {
   const clean = {};
@@ -1544,7 +1631,7 @@ function parseListsRows(rows) {
     if (key) cols[i] = key;
   });
   if (!Object.keys(cols).length) return null; // unrecognised layout: do not touch
-  const out = { blood: [], donationType: [], gender: [], rejectionType: [], component: [], componentStatus: [], tests: [] };
+  const out = { blood: [], donationType: [], gender: [], rejectionType: [], component: [], componentStatus: [], bagType: [], urgency: [], compat: [], tests: [] };
   for (let r = 1; r < rows.length; r++) {
     for (const [i, key] of Object.entries(cols)) {
       const v = String((rows[r] || [])[i] ?? '').trim();
@@ -1554,8 +1641,8 @@ function parseListsRows(rows) {
   return out;
 }
 function listsRowsForSheet(merged) {
-  const headers = ['فصيلة الدم', 'نوع التبرع', 'الجنس', 'نوع الرفض', 'نتائج الفحوصات', 'نوع المشتق', 'حالات المشتق'];
-  const keys = ['blood', 'donationType', 'gender', 'rejectionType', 'tests', 'component', 'componentStatus'];
+  const headers = ['فصيلة الدم', 'نوع التبرع', 'الجنس', 'نوع الرفض', 'نتائج الفحوصات', 'نوع المشتق', 'حالات المشتق', 'نوع الكيس', 'درجة الاستعجال', 'نتيجة فحص التوافق'];
+  const keys = ['blood', 'donationType', 'gender', 'rejectionType', 'tests', 'component', 'componentStatus', 'bagType', 'urgency', 'compat'];
   const lists = keys.map(k => (merged[k] && merged[k].length ? merged[k] : (k === 'tests' ? ['سلبي', 'إيجابي'] : DEFAULT_LISTS[k])));
   const max = Math.max(...lists.map(l => l.length));
   const rows = [headers];
@@ -1572,7 +1659,10 @@ async function syncLists() {
   try { res = await sheetsGetLists(); }
   catch (e) { return { ok: false, reason: 'error' }; }
   if (!res || res.status !== 'ok') return { ok: false, reason: (res && res.code) || 'error' };
-  const sheetLists = parseListsRows(res.rows);
+  // A brand-new Firestore project has an EMPTY lists tab: treat it as «nothing
+  // there yet» so the first added value gets uploaded and shared with everyone.
+  const emptyTab = !res.rows || !res.rows.length;
+  const sheetLists = emptyTab ? { blood: [], donationType: [], gender: [], rejectionType: [], component: [], componentStatus: [], bagType: [], urgency: [], compat: [], tests: [] } : parseListsRows(res.rows);
   if (!sheetLists) return { ok: false, reason: 'no_tab' };
   const custom = loadCustomLists();
   const merged = {};
@@ -1611,6 +1701,7 @@ function renderChoiceControls() {
   // rejection type — each a searchable combo with inline add (steer 6).
   renderFilterPanel('blood', getList('blood'), '', 'اختر فصيلة الدم', 'blood');
   renderFilterPanel('donationType', getList('donationType'), '', 'اختر نوع التبرع', 'donationType');
+  renderFilterPanel('bagType', getList('bagType'), '', 'اختر نوع الكيس', 'bagType');
   renderFilterPanel('gender', getList('gender'), '', 'اختر الجنس', 'gender');
   renderFilterPanel('accepted', FIXED_LISTS.decision, '', 'اختر…', null);
   renderFilterPanel('rejectionType', getList('rejectionType'), '', 'اختر نوع الرفض', 'rejectionType');
@@ -1630,10 +1721,10 @@ function renderChoiceControls() {
   renderFilterPanel('prepStatus', getList('componentStatus'), '', 'كل الحالات', 'componentStatus');
   renderFilterPanel('sepOtherType', getList('component'), '', 'اختر نوعاً آخر…', 'component');
   renderFilterPanel('issuePatientBlood', getList('blood'), '', 'فصيلة دم المريض', 'blood');
-  renderFilterPanel('issueCompat', FIXED_LISTS.compat, '', 'نتيجة فحص التوافق', null);
+  renderFilterPanel('issueCompat', getList('compat'), '', 'نتيجة فحص التوافق', 'compat');
   renderFilterPanel('reqBlood', getList('blood'), '', 'فصيلة الدم المطلوبة', 'blood');
   renderFilterPanel('reqComponent', getList('component'), '', 'نوع المشتق', 'component');
-  renderFilterPanel('reqUrgency', FIXED_LISTS.urgency, '', 'درجة الاستعجال', null);
+  renderFilterPanel('reqUrgency', getList('urgency'), '', 'درجة الاستعجال', 'urgency');
   renderCampaignCombo();
   syncAllSegs();
   updateBloodGridCounts();
@@ -1651,6 +1742,14 @@ function comboBox(el) { return el && el.closest ? el.closest('.combo') : null; }
 function comboHidden(box) { return box ? box.querySelector('input[type=hidden]') : null; }
 function comboInput(box) { return box ? box.querySelector('.combo-input') : null; }
 function comboPanel(box) { return box ? box.querySelector('.combo-panel') : null; }
+function comboAddKind(box) {
+  if (!box) return '';
+  if (box.dataset.list) return 'list';
+  const h = comboHidden(box), i = comboInput(box), id = (h && h.id) || (i && i.id) || '';
+  if (id === 'campaign' || id === 'campaignInput') return 'campaign';
+  if (id === 'instDirectorate' || id === 'instBloodBank') return 'inst';
+  return '';
+}
 function comboListKey(box) { return box ? (box.dataset.list || '') : ''; }
 function comboOptions(box) {
   if (!box) return [];
@@ -1691,7 +1790,7 @@ function filterCombo(box) {
     b.style.display = show ? '' : 'none';
   });
   // inline add: typed text is new and the list is editable
-  const key = comboListKey(box);
+  const key = comboAddKind(box);
   const exists = q && comboOptions(box).some(v => v === q);
   let addBtn = panel.querySelector('.combo-add');
   if (key && q && !exists) {
@@ -1722,6 +1821,22 @@ function selectComboValue(box, value, label) {
   closeCombo(box);
 }
 function addComboValue(box, value) {
+  const kind = comboAddKind(box);
+  value = String(value || '').trim();
+  if (kind && kind !== 'list') {
+    if (!value) return;
+    if (kind === 'inst') {
+      const h = loadInstHistory(), f = comboInput(box).id === 'instDirectorate' ? 'directorates' : 'bloodBanks';
+      h[f] = [value].concat((h[f] || []).filter(v => v !== value)).slice(0, 30); saveInstHistory(h); renderInstitutionCombos();
+    } else if (kind === 'campaign') {
+      addCampaign(value, new Date().toISOString().slice(0, 10), '', '', 'أُضيفت من استمارة المتبرع');
+    }
+    const hidden = comboHidden(box), inp = comboInput(box);
+    if (hidden) { hidden.value = value; hidden.dispatchEvent(new Event('input', { bubbles: true })); hidden.dispatchEvent(new Event('change', { bubbles: true })); }
+    if (inp) inp.value = value;
+    closeCombo(box); toast('تمت إضافة القيمة إلى القائمة');
+    return;
+  }
   const key = comboListKey(box);
   if (!key) return;
   const r = addListValue(key, value);
@@ -1831,6 +1946,12 @@ function renderListsUI() {
 // expiry date.
 function syncRejectionVisibility() {
   const f = $('#donorForm');
+  if (f) {
+    const failRow = $('#failReasonRow');
+    const isFail = (f.elements['donationType'] ? f.elements['donationType'].value : '') === 'فاشل';
+    if (failRow) failRow.style.display = isFail ? '' : 'none';
+    if (!isFail && f.elements['failReason']) f.elements['failReason'].value = '';
+  }
   const box = $('#rejectionFields');
   if (!box || !f) return;
   const rejected = (f.elements['accepted'] ? f.elements['accepted'].value : '') === 'مرفوض';
@@ -1944,6 +2065,9 @@ function migrateOldDonor(o) {
     },
     enteredBy: o.enteredBy || currentEnteredBy(),
     donationType: o.donationType || '',
+    failReason: o.donationType === 'فاشل' ? (o.failReason || '') : '',
+    bagType: o.bagType || '',
+    bagHist: (o.bagHist && typeof o.bagHist === 'object') ? o.bagHist : {},
     accepted: o.accepted || '',
     barcode: String(o.barcode ?? '').trim(),
     // gender was dropped in the 13-field schema and returns in v1.10:
@@ -2065,14 +2189,14 @@ function syncSeg(name) {
   if (inp) inp.value = value;
 }
 function syncAllSegs() {
-  ['blood', 'donationType', 'accepted', 'gender', 'rejectionType', 'campaign'].forEach(syncSeg);
+  ['blood', 'donationType', 'bagType', 'accepted', 'gender', 'rejectionType', 'campaign'].forEach(syncSeg);
   TESTS.forEach(t => syncSeg('test_' + t.key));
 }
 // A combo pick changes the hidden input without a click on a data-seg
 // button — so the rejection fields must also follow hidden-input changes.
 $('#donorForm').addEventListener('input', e => {
   const n = e.target && e.target.name;
-  if (n === 'accepted' || n === 'rejectionType') syncRejectionVisibility();
+  if (n === 'accepted' || n === 'rejectionType' || n === 'donationType') syncRejectionVisibility();
 });
 $('#donorForm').addEventListener('click', e => {
   const btn = e.target && e.target.closest ? e.target.closest('button[data-seg]') : null;
@@ -2082,7 +2206,7 @@ $('#donorForm').addEventListener('click', e => {
   if (!input) return;
   input.value = btn.dataset.value;
   syncSeg(btn.dataset.seg);
-  if (btn.dataset.seg === 'accepted' || btn.dataset.seg === 'rejectionType') syncRejectionVisibility();
+  if (btn.dataset.seg === 'accepted' || btn.dataset.seg === 'rejectionType' || btn.dataset.seg === 'donationType') syncRejectionVisibility();
   if (btn.dataset.seg.indexOf('test_') === 0) updateAutoStatus();
   const box = comboBox(btn);
   if (box) closeCombo(box);
@@ -2126,6 +2250,8 @@ function formData() {
   // decision is مرفوض — otherwise they are cleared (see
   // syncRejectionVisibility).
   d.donationType = (fd.get('donationType') || '').toString().trim();
+  d.bagType = (fd.get('bagType') || '').toString().trim();
+  d.failReason = d.donationType === 'فاشل' ? (fd.get('failReason') || '').toString().trim() : '';
   d.accepted = (fd.get('accepted') || '').toString().trim();
   d.barcode = (fd.get('barcode') || '').toString().trim();
   d.rejectionType = d.accepted === 'مرفوض' ? (fd.get('rejectionType') || '').toString().trim() : '';
@@ -2152,6 +2278,8 @@ function fillForm(d) {
   if (f.elements['donationDate']) f.elements['donationDate'].value = (normalizeDonations(d.donations || d.lastDonation)[0]) || '';
   TESTS.forEach(t => { if (f.elements['test_' + t.key]) f.elements['test_' + t.key].value = (d.tests && d.tests[t.key]) || 'لم يُفحص'; });
   if (f.elements['donationType']) f.elements['donationType'].value = d.donationType || '';
+  if (f.elements['bagType']) f.elements['bagType'].value = d.bagType || '';
+  if (f.elements['failReason']) f.elements['failReason'].value = d.failReason || '';
   if (f.elements['accepted']) f.elements['accepted'].value = d.accepted || '';
   if (f.elements['barcode']) f.elements['barcode'].value = d.barcode || '';
   if (f.elements['gender']) f.elements['gender'].value = d.gender || '';
@@ -2173,7 +2301,7 @@ function clearForm() {
   // explicitly so the next registration starts clean and cannot inherit
   // the previous donor's blood type, tests, donation type or decision.
   TESTS.forEach(t => { if (f.elements['test_' + t.key]) f.elements['test_' + t.key].value = 'لم يُفحص'; });
-  ['blood','donationType','accepted','gender','rejectionType','campaign'].forEach(k => { if (f.elements[k]) f.elements[k].value = ''; });
+  ['blood','donationType','bagType','accepted','gender','rejectionType','campaign'].forEach(k => { if (f.elements[k]) f.elements[k].value = ''; });
   if (f.elements['rejectionReason']) f.elements['rejectionReason'].value = '';
   if (f.elements['rejectionExpiry']) f.elements['rejectionExpiry'].value = '';
   $('#formTitle').textContent = 'تسجيل متبرع جديد';
@@ -2322,6 +2450,8 @@ function selectReturningDonor(d) {
   if (f.elements['donationDate']) f.elements['donationDate'].value = '';
   TESTS.forEach(t => { if (f.elements['test_' + t.key]) f.elements['test_' + t.key].value = (d.tests && d.tests[t.key]) || 'لم يُفحص'; });
   if (f.elements['donationType']) f.elements['donationType'].value = d.donationType || '';
+  if (f.elements['bagType']) f.elements['bagType'].value = d.bagType || '';
+  if (f.elements['failReason']) f.elements['failReason'].value = d.failReason || '';
   if (f.elements['accepted']) f.elements['accepted'].value = d.accepted || '';
   if (f.elements['barcode']) f.elements['barcode'].value = d.barcode || '';
   if (f.elements['gender']) f.elements['gender'].value = d.gender || '';
@@ -2395,6 +2525,7 @@ $('#donorForm').addEventListener('submit', e => {
       d.sheetPhone = list[i].sheetPhone || list[i].phone;
       d.donations = mergeFirstDonation(list[i].donations || list[i].lastDonation, d.donationDate);
       delete d.donationDate;
+      applyBagHist(d, list[i]);
       d.everInfected = list[i].everInfected || anyPositiveTest(d);
       d.archived = list[i].archived; d.restoreUntil = list[i].restoreUntil;
       list[i] = d;
@@ -2420,9 +2551,24 @@ $('#donorForm').addEventListener('submit', e => {
   if (syncSignedIn()) { checkSheetDuplicateThenSave(d); return; } // تحقق مباشر من الجدول (غير متزامن)
   saveNewDonor(d);
 });
+// نوع الكيس لكل تبرع: bagHist = { تاريخ: نوع }؛ التبرعات الجديدة تأخذ النوع المختار
+function applyBagHist(d, old) {
+  const hist = Object.assign({}, (old && old.bagHist) || {});
+  const oldDates = old ? normalizeDonations(old.donations || old.lastDonation) : [];
+  const dates = normalizeDonations(d.donations);
+  if (d.bagType) {
+    dates.filter(x => !oldDates.includes(x)).forEach(x => { hist[x] = d.bagType; });
+    if (old && editingId && dates[0]) hist[dates[0]] = d.bagType;
+  }
+  const out = {}; dates.forEach(x => { if (hist[x]) out[x] = hist[x]; });
+  d.bagHist = out;
+}
+function bagHistToCell(d) { const h = d.bagHist || {}; return Object.keys(h).sort().map(k => k + '=' + h[k]).join(';'); }
+function parseBagHist(v) { const o = {}; String(v || '').split(';').forEach(p => { const i = p.indexOf('='); if (i > 0) { const k = p.slice(0, i).trim(), t = p.slice(i + 1).trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(k) && t) o[k] = t; } }); return o; }
 function saveNewDonor(d) {
   d.enteredBy = currentEnteredBy();
   delete d.donationDate;
+  applyBagHist(d, null);
   if (anyPositiveTest(d)) d.everInfected = true;
   const list = load();
   list.unshift(d);
@@ -2455,6 +2601,7 @@ function saveReturningDonor(d) {
   d.sheetPhone = list[i].sheetPhone || list[i].phone;
   d.donations = returningDonations.slice();
   delete d.donationDate;
+  applyBagHist(d, list[i]);
   d.everInfected = list[i].everInfected || anyPositiveTest(d);
   delete d.archived; delete d.restoreUntil; // a donor who returns to donate is active again
   list[i] = d;
@@ -2622,11 +2769,40 @@ function renderList() {
   const list = load();
   $('#donorList').innerHTML = list.length ? list.map(donorCard).join('') : '<div class="empty">لا يوجد متبرعون بعد — سجّل أول متبرع من تبويب التسجيل.</div>';
 }
-function matchQuery(d, q, blood, infection, gender) {
-  q = (q || '').trim();
+// Search fields: «all» looks in every field at once; words are separated by
+// spaces and ALL of them must match (name + blood group + campaign, ...).
+const SEARCH_FIELDS = [
+  ['all', 'كل الحقول'], ['name', 'الاسم'], ['phone', 'الهاتف'], ['barcode', 'الباركود'], ['blood', 'فصيلة الدم'],
+  ['campaign', 'الحملة'], ['bag', 'نوع الكيس'], ['donationType', 'نوع التبرع'], ['address', 'العنوان'],
+  ['enteredBy', 'الموظف المدخِل'], ['date', 'تاريخ التبرع'], ['fail', 'سبب الفشل / الرفض'], ['inf', 'نوع الإصابة'], ['bank', 'المصرف / المركز'],
+];
+function latinDigits(s) { return String(s ?? '').replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776)); }
+function searchTexts(d, field) {
+  const bags = Array.from(new Set(Object.values(d.bagHist || {}).concat([d.bagType]).filter(Boolean)));
+  const m = {
+    name: [d.name], phone: [d.phone], barcode: [d.barcode], blood: [d.blood], campaign: [d.campaign], bag: bags,
+    donationType: [d.donationType, d.accepted], address: [d.address], enteredBy: [d.enteredBy],
+    date: normalizeDonations(d.donations || d.lastDonation).concat([d.birthdate]), fail: [d.failReason, d.rejectionReason, d.rejectionType],
+    inf: isInfected(d) ? [infectionNames(d), 'مصاب'] : [], bank: [d.bloodBank, d.healthDirectorate],
+  };
+  if (field && field !== 'all') return m[field] || [];
+  return [].concat(m.name, m.phone, m.barcode, m.blood, m.campaign, m.bag, m.donationType, m.address, m.enteredBy, m.date, m.fail, m.inf, [d.gender, d.healthDirectorate, d.bloodBank]);
+}
+function matchQuery(d, q, blood, infection, gender, field) {
+  q = latinDigits((q || '').trim());
   if (q) {
-    const hay = [d.name, d.phone, d.barcode].join(' ').toLowerCase();
-    if (!hay.includes(q.toLowerCase())) return false;
+    const texts = searchTexts(d, field).filter(Boolean).map(x => latinDigits(x));
+    const hay = texts.map(x => normPersonName(x)).join(' | ');
+    const digits = texts.map(x => normalizePhone(x)).filter(Boolean).join(' | ');
+    const rawHay = texts.join(' | ').toLowerCase();
+    const toks = /^[\d\s+\-]+$/.test(q) ? [q.replace(/[\s\-]/g, '')] : q.split(/\s+/); // a phone typed with spaces stays one word
+    const ok = toks.every(w => {
+      const nw = normPersonName(w);
+      if (hay.includes(nw) || rawHay.includes(w.toLowerCase())) return true;
+      const nd = /^[\d+\-]+$/.test(w) ? normalizePhone(w) : '';
+      return !!nd && digits.includes(nd);
+    });
+    if (!ok) return false;
   }
   if (blood && d.blood !== blood) return false;
   if (infection && (d.tests?.[infection]) !== 'إيجابي') return false;
@@ -2634,7 +2810,7 @@ function matchQuery(d, q, blood, infection, gender) {
   return true;
 }
 function renderSearch() {
-  const list = load().filter(d => matchQuery(d, $('#q').value, $('#qBlood').value, '', $('#qGender').value));
+  const list = load().filter(d => matchQuery(d, $('#q').value, $('#qBlood').value, '', $('#qGender').value, $('#qField').value));
   $('#searchResults').innerHTML = list.length ? `<p>${list.length} نتيجة</p>` + list.map(donorCard).join('') : '<div class="empty">لا توجد نتائج مطابقة.</div>';
 }
 function renderInfected() {
@@ -2645,11 +2821,18 @@ function renderInfected() {
     return `<span class="count">${t.label}: ${n}</span>`;
   }).join('');
   $('#infectedCounts').innerHTML = `<span class="count">المجموع: ${inf.length} مصاب</span>` + counts;
-  const type = $('#infType').value, blood = $('#infBlood').value, q = $('#infQ').value;
-  const filtered = inf.filter(d => matchQuery(d, q, blood, type));
+  // affiliation: the blood bank / centre the donor belongs to (donor.bloodBank, auto-stamped at registration/import)
+  const bankOf = d => (d.bloodBank || '').trim() || '— (غير محدد)';
+  const banks = {}; inf.forEach(d => { const k = bankOf(d); banks[k] = (banks[k] || 0) + 1; });
+  const bankSel = $('#infBank'), keepBank = bankSel.value;
+  bankSel.innerHTML = '<option value="">كل المصارف / المراكز</option>' + Object.keys(banks).sort((x, y) => x.localeCompare(y, 'ar')).map(k => `<option value="${esc(k)}">${esc(k)} (${banks[k]})</option>`).join('');
+  bankSel.value = banks[keepBank] ? keepBank : '';
+  $('#infectedCounts').innerHTML += Object.keys(banks).sort((x, y) => banks[y] - banks[x]).map(k => `<span class="count">🏥 ${esc(k)}: ${banks[k]}</span>`).join('');
+  const type = $('#infType').value, blood = $('#infBlood').value, q = $('#infQ').value, bank = bankSel.value;
+  const filtered = inf.filter(d => matchQuery(d, q, blood, type) && (!bank || bankOf(d) === bank));
   $('#infectedList').innerHTML = filtered.length ? filtered.map(donorCard).join('') : '<div class="empty">لا يوجد مصابون مطابقون.</div>';
 }
-function renderAll() { autoArchivePass(); renderStats(); renderList(); renderSearch(); renderInfected(); }
+function renderAll() { fillBankSelects(); autoArchivePass(); renderStats(); renderList(); renderSearch(); renderInfected(); }
 
 // ---------- tabs ----------
 function switchTab(name) {
@@ -2668,8 +2851,9 @@ function switchTab(name) {
   if (name === 'sync') renderRolesList();
 }
 $$('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-['q','qBlood','qGender'].forEach(id => $('#' + id).addEventListener('input', renderSearch));
-['infType','infBlood','infQ'].forEach(id => $('#' + id).addEventListener('input', renderInfected));
+$('#qField').innerHTML = SEARCH_FIELDS.map(x => `<option value="${x[0]}">${x[1]}</option>`).join('');
+['q','qBlood','qGender','qField'].forEach(id => $('#' + id).addEventListener('input', renderSearch));
+['infType','infBlood','infQ','infBank'].forEach(id => $('#' + id).addEventListener('input', renderInfected));
 
 // ---------- returning donor flow listeners ----------
 $('#donorForm').elements['name'].addEventListener('input', onNameInput);
@@ -2795,7 +2979,7 @@ function showDetails(d) {
     الجنس: ${esc(d.gender || '—')}<br>
     العنوان: ${esc(d.address || '—')}<br>
     تاريخ التبرع: ${esc(donDates || '—')}<br>
-    نوع التبرع: ${esc(d.donationType || '—')} • مقبول أم مرفوض: ${esc(d.accepted || '—')}<br>
+    نوع التبرع: ${esc(d.donationType || '—')} ${d.failReason ? ' (' + esc(d.failReason) + ')' : ''} • نوع الكيس: ${esc(d.bagType || '—')} • مقبول أم مرفوض: ${esc(d.accepted || '—')}<br>
     نوع الرفض: ${esc(d.rejectionType || '—')} • سبب الرفض: ${esc(d.rejectionReason || '—')}${d.rejectionType === 'مؤقت' && d.rejectionExpiry ? ' • تاريخ انتهاء الرفض: ' + esc(d.rejectionExpiry) : ''}<br>
     باركود الكيس: <span dir="ltr">${esc(d.barcode || '—')}</span><br>
     دائرة الصحة: ${esc(d.healthDirectorate || '—')}<br>
@@ -2864,7 +3048,7 @@ $('#donateAgain').addEventListener('click', () => {
 
 // ---------- Excel import / export ----------
 // The 21 columns, in the exact Sheet/template order.
-const HEADERS = ['الاسم','المواليد','فصيلة الدم','رقم الهاتف','العنوان','تاريخ التبرع','مصاب او غير مصاب','نتيجة HBS','نتيجة Hcv','نتيجة HIV','نتيجة syphilis','نتيجة HBC','الشخص الذي قام بإدخال البيانات','نوع التبرع','مقبول أم مرفوض','باركود الكيس','دائرة الصحة','اسم المصرف أو المركز','الجنس','نوع الرفض','سبب الرفض','تاريخ انتهاء الرفض','الحملة'];
+const HEADERS = ['الاسم','المواليد','فصيلة الدم','رقم الهاتف','العنوان','تاريخ التبرع','مصاب او غير مصاب','نتيجة HBS','نتيجة Hcv','نتيجة HIV','نتيجة syphilis','نتيجة HBC','الشخص الذي قام بإدخال البيانات','نوع التبرع','مقبول أم مرفوض','باركود الكيس','دائرة الصحة','اسم المصرف أو المركز','الجنس','نوع الرفض','سبب الرفض','تاريخ انتهاء الرفض','الحملة','نوع الكيس','أنواع الأكياس حسب التبرع','سبب الفشل'];
 const HEADER_MAP = {
   'الاسم':'name','الاسم الكامل':'name','name':'name',
   'المواليد':'birthdate','تاريخ الميلاد':'birthdate',
@@ -2875,6 +3059,7 @@ const HEADER_MAP = {
   'نتيجة hbs':'tests.hbs','نتيجة hcv':'tests.hcv','نتيجة hiv':'tests.hiv',
   'نتيجة syphilis':'tests.syphilis','نتيجة hbc':'tests.hbc',
   'الشخص الذي قام بإدخال البيانات':'enteredBy',
+  'مصاب او غير مصاب':'infFlag','مصاب أو غير مصاب':'infFlag',
   'نوع التبرع':'donationType','مقبول أم مرفوض':'accepted',
   'باركود الكيس':'barcode','باركود':'barcode','barcode':'barcode',
   'دائرة الصحة':'healthDirectorate','دائره الصحه':'healthDirectorate',
@@ -2882,7 +3067,7 @@ const HEADER_MAP = {
   'المصرف أو المركز':'bloodBank','المصرف او المركز':'bloodBank','اسم المصرف':'bloodBank','اسم المركز':'bloodBank',
   'الجنس':'gender','gender':'gender',
   'نوع الرفض':'rejectionType','سبب الرفض':'rejectionReason',
-  'تاريخ انتهاء الرفض':'rejectionExpiry','الحملة':'campaign',
+  'تاريخ انتهاء الرفض':'rejectionExpiry','الحملة':'campaign','نوع الكيس':'bagType','أنواع الأكياس حسب التبرع':'bagHistRaw','سبب الفشل':'failReason',
 };
 function normHeader(h) { return String(h ?? '').replace(/\*/g, '').trim().toLowerCase(); }
 function excelDate(v) {
@@ -2900,10 +3085,10 @@ function excelDate(v) {
   if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
   return s;
 }
-let pendingImport = [];
+let pendingImport = [], importParsed = [], importErrors = [];
 $('#importFile').addEventListener('change', async e => {
   const file = e.target.files[0];
-  $('#importResult').textContent = ''; $('#importPreview').innerHTML = ''; pendingImport = [];
+  $('#importResult').textContent = ''; $('#importPreview').innerHTML = ''; pendingImport = []; importParsed = [];
   if (!file) return;
   try {
     let rows = [];
@@ -2952,6 +3137,9 @@ $('#importFile').addEventListener('change', async e => {
         rejectionReason: get('accepted') === 'مرفوض' ? get('rejectionReason') : '',
         rejectionExpiry: get('accepted') === 'مرفوض' ? excelDate(getRaw('rejectionExpiry')) : '',
         campaign: get('campaign'),
+        bagType: getList('bagType').includes(get('bagType')) ? get('bagType') : '',
+        failReason: get('donationType') === 'فاشل' ? get('failReason') : '',
+        bagHist: (() => { const h = parseBagHist(get('bagHistRaw')), bt = getList('bagType').includes(get('bagType')) ? get('bagType') : '', ds = parseDonationDates(getRaw('lastDonation')); if (bt && !Object.keys(h).length && ds.length) h[ds[ds.length - 1]] = bt; return h; })(),
         // institution: from the file when present, otherwise auto-stamped
         // from the saved institution settings (rows without it still belong
         // to this institution).
@@ -2960,59 +3148,93 @@ $('#importFile').addEventListener('change', async e => {
         createdAt: new Date().toISOString(), tests: {} };
       TESTS.forEach(t => { const v = get('tests.' + t.key); d.tests[t.key] = (v === 'إيجابي' || v === 'سلبي') ? v : 'لم يُفحص'; });
       // infection status is always computed from the tests — never read from the file
+      d.infFlag = get('infFlag') === 'مصاب'; // only used by «المصابين فقط»
       parsed.push(d);
     });
-    pendingImport = parsed;
-    $('#importPreview').innerHTML = parsed.length
-      ? `<table class="preview"><tr><th>الاسم</th><th>الهاتف</th><th>الفصيلة</th><th>الحالة</th></tr>${parsed.slice(0, 5).map(d => `<tr><td>${esc(d.name)}</td><td dir="ltr">${esc(d.phone)}</td><td>${esc(d.blood)}</td><td>${esc(infectionStatus(d))}</td></tr>`).join('')}</table><p>جاهز للاستيراد: ${parsed.length} متبرع${parsed.length > 5 ? ' (عرض أول 5)' : ''}</p>`
-      : '<p>لم يتم العثور على صفوف صالحة للاستيراد.</p>';
-    if (errors.length) $('#importResult').textContent = 'ملاحظات: ' + errors.slice(0, 5).join('؛ ');
-    $('#doImport').disabled = !parsed.length;
+    importParsed = parsed; importErrors = errors;
+    renderImportPreview();
   } catch (err) {
     $('#importResult').textContent = 'تعذّرت قراءة الملف: ' + err.message;
   }
 });
+function renderImportPreview() {
+  try {
+    const only = $('#importInfOnly') && $('#importInfOnly').checked;
+    const all = importParsed, errors = importErrors;
+    const parsed = only ? all.filter(d => anyPositiveTest(d) || d.infFlag) : all;
+    pendingImport = parsed;
+    $('#importPreview').innerHTML = (only ? `<p>صفوف الملف: ${all.length} — مصابون (سيُستوردون): ${parsed.length} — متخطّون (غير مصابين): ${all.length - parsed.length}</p>` : '') + (parsed.length
+      ? `<table class="preview"><tr><th>الاسم</th><th>الهاتف</th><th>الفصيلة</th><th>الحالة</th></tr>${parsed.slice(0, 5).map(d => `<tr><td>${esc(d.name)}</td><td dir="ltr">${esc(d.phone)}</td><td>${esc(d.blood)}</td><td>${esc(infectionStatus(d))}</td></tr>`).join('')}</table><p>جاهز للاستيراد: ${parsed.length} متبرع${parsed.length > 5 ? ' (عرض أول 5)' : ''}</p>`
+      : '<p>' + (only ? 'لا يوجد مصابون في الملف.' : 'لم يتم العثور على صفوف صالحة للاستيراد.') + '</p>');
+    if (errors.length) $('#importResult').textContent = 'ملاحظات: ' + errors.slice(0, 5).join('؛ ');
+    $('#doImport').disabled = !parsed.length;
+  } catch (err) {
+    $('#importResult').textContent = 'تعذّر العرض: ' + err.message;
+  }
+}
+$('#importInfOnly').addEventListener('change', () => { if (importParsed.length) renderImportPreview(); });
 $('#doImport').addEventListener('click', async () => {
   if (!pendingImport.length) return;
   const btn = $('#doImport'); btn.disabled = true;
   const res = $('#importResult'); res.textContent = 'جارٍ الفحص…';
   try {
-    // duplicates: same phone or barcode already on this device, in the shared
-    // database (cached + incremental, no full read) or repeated inside the file
-    const phones = new Set(), codes = new Set();
-    load().forEach(d => { phones.add(normalizePhone(d.phone)); if (d.barcode) codes.add(normalizeBarcode(d.barcode)); });
+    // A row is a DUPLICATE when any of these matches a donor already on this
+    // device, in the shared database (cached, incremental, no full read) or
+    // earlier in the same file: the phone number (compared by its digits, so
+    // 0770.., +964 770.. and 770.. are equal), the bag barcode, or the same
+    // name with the same birth date. Duplicates are not added; for donors on
+    // this device any NEW donation dates in the file are added to that donor.
+    const byPhone = new Map(), byCode = new Map(), byNB = new Map();
+    const reg = (d, own) => {
+      const p = normalizePhone(d.phone); if (p && !byPhone.has(p)) byPhone.set(p, own);
+      const c = d.barcode ? normalizeBarcode(d.barcode) : ''; if (c && !byCode.has(c)) byCode.set(c, own);
+      const k = nameBirthKey(d.name, d.birthdate); if (k && !byNB.has(k)) byNB.set(k, own);
+    };
+    const localList = load();
+    localList.forEach(d => reg(d, d));
     let cloudNote = '';
     if (syncSignedIn() && navigator.onLine !== false) {
       try {
         const cr = await sheetsGetRows();
-        if (cr.status === 'ok') (cr.rows || []).forEach(r => { phones.add(normalizePhone(r[3])); if (r[15]) codes.add(normalizeBarcode(r[15])); });
+        if (cr.status === 'ok') (cr.rows || []).forEach(r => reg({ phone: r[3], barcode: r[15], name: r[0], birthdate: excelDate(r[1] ?? '') }, null));
         else cloudNote = ' (تعذّر فحص قاعدة البيانات المشتركة)';
       } catch (e) { cloudNote = ' (تعذّر فحص قاعدة البيانات المشتركة)'; }
     } else cloudNote = ' (فُحص التكرار على هذا الجهاز فقط؛ سجّل الدخول لفحص القاعدة المشتركة)';
-    const fresh = [], dups = [];
+    const fresh = [], dups = []; let merged = 0;
     pendingImport.forEach(d => {
-      const p = normalizePhone(d.phone), c = d.barcode ? normalizeBarcode(d.barcode) : '';
-      if (phones.has(p) || (c && codes.has(c))) { dups.push(d); return; }
-      phones.add(p); if (c) codes.add(c); fresh.push(d);
+      const p = normalizePhone(d.phone), c = d.barcode ? normalizeBarcode(d.barcode) : '', k = nameBirthKey(d.name, d.birthdate);
+      const hit = (p && byPhone.has(p)) ? byPhone.get(p) : (c && byCode.has(c)) ? byCode.get(c) : (k && byNB.has(k)) ? byNB.get(k) : undefined;
+      const isDup = (p && byPhone.has(p)) || (c && byCode.has(c)) || (k && byNB.has(k));
+      if (isDup) {
+        dups.push(d);
+        if (hit) { // donor on this device: add donation dates it does not have yet
+          const have = new Set(hit.donations || []);
+          const extra = (d.donations || []).filter(x => x && !have.has(x));
+          if (extra.length) { hit.donations = Array.from(new Set([...(hit.donations || []), ...extra])).sort(); hit.pendingSheetUpdate = true; merged++; }
+        }
+        return;
+      }
+      reg(d, d); fresh.push(d);
     });
-    fresh.forEach(d => { if (anyPositiveTest(d)) d.everInfected = true; });
-    if (fresh.length) {
-      save([...fresh, ...load()]);
-      auditLog('استيراد من إكسل', 'استيراد ' + fresh.length + ' متبرع من ملف إكسل، تخطي ' + dups.length + ' مكرر');
+    const infOnly = $('#importInfOnly') && $('#importInfOnly').checked;
+    fresh.forEach(d => { if (anyPositiveTest(d) || (infOnly && d.infFlag)) d.everInfected = true; delete d.infFlag; });
+    if (fresh.length || merged) {
+      save([...fresh, ...localList]);
+      auditLog('استيراد من إكسل', 'استيراد ' + fresh.length + ' متبرع من ملف إكسل، تخطي ' + dups.length + ' مكرر، تحديث تبرعات ' + merged);
     }
     toast('تم استيراد ' + fresh.length + ' متبرع' + (dups.length ? '، وتخطي ' + dups.length + ' مكرر' : ''));
-    res.textContent = 'تم استيراد ' + fresh.length + ' متبرع بنجاح' + (dups.length ? '، وتخطي ' + dups.length + ' لأنهم مسجلين من قبل (نفس الهاتف أو الباركود): ' + dups.slice(0, 5).map(d => d.name).join('، ') + (dups.length > 5 ? '…' : '') : '') + '.' + cloudNote + (fresh.length && syncSignedIn() ? ' جارٍ رفعهم للقاعدة المشتركة…' : '');
+    res.textContent = 'تم استيراد ' + fresh.length + ' متبرع جديد' + (dups.length ? '، وتخطي ' + dups.length + ' لأنهم مسجلين من قبل (نفس الهاتف أو الباركود أو نفس الاسم وتاريخ الميلاد): ' + dups.slice(0, 5).map(d => d.name).join('، ') + (dups.length > 5 ? '…' : '') : '') + (merged ? '. أضفنا تواريخ تبرع جديدة لـ ' + merged + ' متبرع موجود' : '') + '.' + cloudNote + ((fresh.length || merged) && syncSignedIn() ? ' جارٍ رفع التغييرات…' : '');
     pendingImport = []; $('#importPreview').innerHTML = ''; $('#importFile').value = ''; renderAll();
-    if (fresh.length && syncSignedIn() && navigator.onLine !== false) doSync(true).then(() => { res.textContent += ' تم الرفع.'; }).catch(() => { res.textContent += ' تعذّر الرفع الآن، اضغط «مزامنة الآن» لاحقاً.'; });
+    if ((fresh.length || merged) && syncSignedIn() && navigator.onLine !== false) doSync(true).then(() => { res.textContent += ' تم الرفع.'; }).catch(() => { res.textContent += ' تعذّر الرفع الآن، اضغط «مزامنة الآن» لاحقاً.'; });
   } catch (e) { res.textContent = 'تعذّر الاستيراد: ' + (e.message || ''); btn.disabled = false; }
 });
 
 function donorToRow(d) {
   return [d.name, d.birthdate, d.blood, d.phone, d.address, joinDonations(d),
-    infectionStatus(d), d.tests?.hbs, d.tests?.hcv, d.tests?.hiv, d.tests?.syphilis,
+    (d.everInfected || isInfected(d)) ? 'مصاب' : 'غير مصاب', d.tests?.hbs, d.tests?.hcv, d.tests?.hiv, d.tests?.syphilis,
     d.tests?.hbc, d.enteredBy, d.donationType || '', d.accepted || '', d.barcode || '',
     d.healthDirectorate || '', d.bloodBank || '',
-    d.gender || '', d.rejectionType || '', d.rejectionReason || '', d.rejectionExpiry || '', d.campaign || ''];
+    d.gender || '', d.rejectionType || '', d.rejectionReason || '', d.rejectionExpiry || '', d.campaign || '', d.bagType || '', bagHistToCell(d), d.failReason || ''];
 }
 function fileName(ext) {
   const d = new Date();
@@ -3201,7 +3423,16 @@ async function pushDonorUpdateToSheet(d) {
     return { ok: false, reason: err.message || 'خطأ غير معروف' };
   }
 }
-function normalizePhone(p) { return String(p ?? '').replace(/[\s\-()]/g, ''); }
+// Canonical phone for comparing: Arabic digits -> Latin, digits only, no
+// country code (+964 / 00964) and no leading zeros, so 0770 111 0001,
+// +964 770 111 0001, 7701110001 (Excel dropped the 0) and ٠٧٧٠١١١٠٠٠١ are equal.
+function normalizePhone(p) {
+  let s = String(p ?? '').replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776)).replace(/\D/g, '');
+  if (s.indexOf('00964') === 0) s = s.slice(5); else if (s.indexOf('964') === 0 && s.length >= 12) s = s.slice(3);
+  return s.replace(/^0+/, '');
+}
+function normPersonName(s) { return String(s || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function nameBirthKey(name, birth) { const n = normPersonName(name), b = String(birth || '').trim().slice(0, 10); return n && /^\d{4}-\d{2}-\d{2}$/.test(b) ? n + '|' + b : ''; }
 function loadSyncCache() { try { return JSON.parse(localStorage.getItem(SYNC_CACHE_KEY)) || {}; } catch (e) { return {}; } }
 function saveSyncCache(c) { localStorage.setItem(SYNC_CACHE_KEY, JSON.stringify(c)); }
 function rowToDonor(row) {
@@ -3211,7 +3442,7 @@ function rowToDonor(row) {
     donationType: g(13), accepted: g(14), barcode: g(15),
     healthDirectorate: g(16), bloodBank: g(17),
     gender: g(18), rejectionType: g(19), rejectionReason: g(20),
-    rejectionExpiry: g(21), campaign: g(22),
+    rejectionExpiry: g(21), campaign: g(22), bagType: g(23), bagHist: parseBagHist(g(24)), failReason: g(13) === 'فاشل' ? g(25) : '',
     everInfected: g(6) === 'مصاب', // once infected, always blocked — local flag (see plan)
     sheetPhone: g(3), // the phone this donor is stored under in the Sheet
     createdAt: new Date().toISOString(), tests: {} };
@@ -3230,6 +3461,7 @@ async function doSync(quiet) {
   const resEl = $('#syncResult');
   if (resEl) resEl.textContent = 'جارٍ المزامنة…';
   try {
+    if (window.applyPurgeMarkers) await window.applyPurgeMarkers();
     const res = await sheetsGetRows();
     if (res.status !== 'ok') throw new Error(res.message || 'تعذّرت قراءة الجدول');
     const sheetRows = res.rows || [];
@@ -3627,6 +3859,38 @@ function queryReportHtml(rep) {
   html += '<p class="hint">ملاحظة: نوع التبرع ومقبول/مرفوض هما قيمتا آخر زيارة مسجلة للمتبرع.</p>';
   return html;
 }
+// ---------- permanent bank filter (next to the dates in every statistic / query) ----------
+// One saved choice shared by the query builder, the old period statistics and
+// the monthly reports: «all banks», one blood bank / centre, or records with
+// no bank recorded. Matches donor.bloodBank and unit.bloodBank.
+const BANK_FILTER_KEY = 'bloodDonors.bankFilter.v1', BANK_NONE = '__none__';
+function getBankFilter() { return localStorage.getItem(BANK_FILTER_KEY) || ''; }
+function bankMatch(x) {
+  const f = getBankFilter(); if (!f) return true;
+  const b = String((x && x.bloodBank) || '').trim();
+  return f === BANK_NONE ? !b : b === f;
+}
+function allBanks() {
+  const set = new Set();
+  load().forEach(d => { const b = String(d.bloodBank || '').trim(); if (b) set.add(b); });
+  try { loadComponents().forEach(u => { const b = String(u.bloodBank || '').trim(); if (b) set.add(b); }); } catch (e) { /* ignore */ }
+  return Array.from(set).sort((a, b) => a.localeCompare(b, 'ar'));
+}
+function bankSelectHtml(id) { return '<label>المصرف / المركز <select class="bankSel" id="' + id + '"></select></label>'; }
+function fillBankSelects() {
+  const cur = getBankFilter(), banks = allBanks();
+  document.querySelectorAll('select.bankSel').forEach(sel => {
+    sel.innerHTML = '<option value="">كل المصارف</option>' + banks.map(b => '<option value="' + esc(b) + '">' + esc(b) + '</option>').join('') + '<option value="' + BANK_NONE + '">غير محدد</option>';
+    sel.value = cur;
+    if (sel.value !== cur) sel.value = '';
+  });
+}
+document.addEventListener('change', e => {
+  if (!e.target.classList || !e.target.classList.contains('bankSel')) return;
+  try { localStorage.setItem(BANK_FILTER_KEY, e.target.value); } catch (er) { /* ignore */ }
+  fillBankSelects();
+  document.dispatchEvent(new CustomEvent('bankfilter'));
+});
 function runPeriodQuery() {
   const from = ($('#qFrom').value || '').trim();
   const to = ($('#qTo').value || '').trim();
@@ -3634,12 +3898,13 @@ function runPeriodQuery() {
   if (!out) return;
   if (!from || !to) { out.innerHTML = '<div class="empty">اختر تاريخ البداية وتاريخ النهاية أولاً.</div>'; return; }
   if (from > to) { out.innerHTML = '<div class="empty">تاريخ البداية بعد تاريخ النهاية — صحّح التواريخ.</div>'; return; }
-  const donors = applyQueryFilters(donorsInPeriod(from, to), readQueryFilters());
+  const donors = applyQueryFilters(donorsInPeriod(from, to).filter(bankMatch), readQueryFilters());
   const rep = buildQueryReport(donors, from, to, readQueryFilters());
   lastQuery = { from, to, donors, filters: rep.filters, report: rep };
   out.innerHTML = queryReportHtml(rep);
 }
 $('#btnRunQuery').addEventListener('click', runPeriodQuery);
+document.addEventListener('bankfilter', () => { const o = $('#periodResults'); if (o && o.innerHTML.trim()) runPeriodQuery(); });
 
 // ---------- save query results to Excel or Word ----------
 let lastQuery = null; // { from, to, donors, filters, report } of the last run query
@@ -5456,7 +5721,906 @@ renderAll();
 refreshSyncUI();
 renderInstitution();
 ensureInstitutionSetup();
+// an account that has no institution of its own (second account on a shared device) must set it once
+setInterval(() => { try { const dlg = $('#institutionDialog'); if (syncSignedIn() && !institutionComplete() && dlg && !dlg.open) { openInstitutionDialog(true); } } catch (e) { /* ignore */ } }, 2500);
 setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true).catch(() => {}); }, 1500);
+
+</script>
+<script>
+/* qb.js: «منشئ الاستعلام» (free query builder). Runs on the donors stored on
+ * this device, so it costs no cloud reads. Saved queries stay on this device. */
+(function () {
+  'use strict';
+  const tab = document.querySelector('#tab-stats');
+  if (!tab || typeof load !== 'function') return;
+  const SAVED_KEY = 'bloodDonors.savedQueries.v1';
+  const dates = d => normalizeDonations(d.donations || d.lastDonation).slice().sort();
+  const today = () => todayStr();
+  const lastOf = d => { const a = dates(d); return a.length ? a[a.length - 1] : ''; };
+  const firstOf = d => { const a = dates(d); return a.length ? a[0] : ''; };
+  const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+  // donation type / decision / campaign are stored for the LAST visit only: on an older donation row they are unknown (blank), never copied from the last visit
+  const lastVisitOnly = (d, r, v) => ((r && r.date && r.date !== lastOf(d)) ? '' : v);
+  const TEST_STATES = ['إيجابي', 'سلبي', 'لم يُفحص'];
+  // t: text | phone | list | num | date. get(d, row) returns a value or an array of values.
+  const F = [
+    { k: 'name', l: 'الاسم', t: 'text', get: d => d.name },
+    { k: 'phone', l: 'الهاتف', t: 'phone', get: d => d.phone },
+    { k: 'barcode', l: 'الباركود', t: 'text', get: d => d.barcode },
+    { k: 'blood', l: 'فصيلة الدم', t: 'list', list: () => getList('blood'), get: d => d.blood },
+    { k: 'gender', l: 'الجنس', t: 'list', list: () => getList('gender'), get: d => d.gender },
+    { k: 'age', l: 'العمر (اليوم)', t: 'num', get: d => (d.birthdate ? ageOn(d.birthdate, today()) : null) },
+    { k: 'birthdate', l: 'تاريخ الميلاد', t: 'date', get: d => d.birthdate },
+    { k: 'address', l: 'العنوان / المنطقة', t: 'text', get: d => d.address },
+    { k: 'campaign', l: 'الحملة', t: 'text', get: (d, r) => lastVisitOnly(d, r, d.campaign) },
+    { k: 'failReason', l: 'سبب الفشل', t: 'text', get: (d, r) => lastVisitOnly(d, r, d.failReason) },
+    { k: 'enteredBy', l: 'الموظف المدخِل', t: 'text', get: d => d.enteredBy },
+    { k: 'healthDirectorate', l: 'دائرة الصحة', t: 'text', get: d => d.healthDirectorate },
+    { k: 'bloodBank', l: 'المصرف / المركز', t: 'text', get: d => d.bloodBank },
+    { k: 'donationType', l: 'نوع التبرع', t: 'list', list: () => getList('donationType'), get: (d, r) => lastVisitOnly(d, r, d.donationType) },
+    { k: 'accepted', l: 'القبول', t: 'list', list: () => ACCEPTED_VALUES, get: (d, r) => lastVisitOnly(d, r, d.accepted) },
+    { k: 'rejectionType', l: 'نوع الرفض', t: 'list', list: () => getList('rejectionType'), get: d => d.rejectionType },
+    { k: 'rejectionReason', l: 'سبب الرفض', t: 'text', get: d => d.rejectionReason },
+    { k: 'infection', l: 'الإصابة', t: 'list', list: () => ['مصاب', 'غير مصاب'], get: d => infectionStatus(d) },
+    { k: 'infType', l: 'نوع الإصابة', t: 'list', multi: true, list: () => TESTS.map(t => t.label), get: d => positiveTests(d).map(t => t.label), cell: d => positiveTests(d).map(t => t.label).join('، ') },
+    { k: 'everInf', l: 'أصيب سابقاً (علامة)', t: 'list', list: () => ['نعم', 'لا'], get: d => (d.everInfected || isInfected(d)) ? 'نعم' : 'لا' },
+  ].concat(TESTS.map(t => ({ k: 'test_' + t.key, l: 'فحص ' + t.label, t: 'list', list: () => TEST_STATES, get: d => (d.tests && d.tests[t.key]) || 'لم يُفحص' })))
+    .concat([
+      { k: 'bagType', l: 'نوع الكيس', t: 'list', list: () => getList('bagType'), multi: true, get: (d, r) => (r && r.date ? [(d.bagHist || {})[r.date] || ''] : (dates(d).map(x => (d.bagHist || {})[x] || '').filter((v, i, a2) => a2.indexOf(v) === i))), cell: (d, r) => (r && r.date ? ((d.bagHist || {})[r.date] || '') : Array.from(new Set(dates(d).map(x => (d.bagHist || {})[x]).filter(Boolean))).join(', ')) },
+      { k: 'donCount', l: 'عدد التبرعات', t: 'num', get: d => dates(d).length },
+      { k: 'lastDon', l: 'تاريخ آخر تبرع', t: 'date', get: d => lastOf(d) },
+      { k: 'firstDon', l: 'تاريخ أول تبرع', t: 'date', get: d => firstOf(d) },
+      { k: 'daysSince', l: 'أيام منذ آخر تبرع', t: 'num', get: d => (lastOf(d) ? daysBetween(lastOf(d), today()) : null) },
+      { k: 'created', l: 'تاريخ التسجيل', t: 'date', get: d => (d.createdAt || '').slice(0, 10) },
+      { k: 'donDate', l: 'تاريخ التبرع', t: 'date', multi: true, get: (d, r) => (r && r.date ? [r.date] : dates(d)), cell: (d, r) => (r && r.date ? r.date : dates(d).join(', ')) },
+      { k: 'donMonth', l: 'شهر التبرع', t: 'text', multi: true, get: (d, r) => (r && r.date ? [r.date.slice(0, 7)] : Array.from(new Set(dates(d).map(x => x.slice(0, 7))))), cell: (d, r) => (r && r.date ? r.date.slice(0, 7) : Array.from(new Set(dates(d).map(x => x.slice(0, 7)))).join(', ')) },
+      { k: 'donYear', l: 'سنة التبرع', t: 'text', multi: true, get: (d, r) => (r && r.date ? [r.date.slice(0, 4)] : Array.from(new Set(dates(d).map(x => x.slice(0, 4))))), cell: (d, r) => (r && r.date ? r.date.slice(0, 4) : Array.from(new Set(dates(d).map(x => x.slice(0, 4)))).join(', ')) },
+    ]);
+  // ----- blood units («مشتقات الدم») as a source: stock = متاح, issued = مصروف -----
+  let bcMap = null;
+  const barcodeOwner = (() => { return u => { let m = bcMap; if (!m) { m = bcMap = {}; m = {}; load().forEach(d => { if (d.barcode) m[normalizeBarcode(d.barcode)] = d; }); } return (u.bagBarcode && m[normalizeBarcode(u.bagBarcode)]) || null; }; })();
+  const UF = [
+    { k: 'type', l: 'نوع المشتق', t: 'list', list: () => getList('component'), get: u => u.type },
+    { k: 'blood', l: 'فصيلة الدم', t: 'list', list: () => getList('blood'), get: u => u.blood },
+    { k: 'status', l: 'الحالة (الفعلية)', t: 'list', list: () => ['متاح', 'مصروف', 'منتهي'], get: u => effectiveStatus(u) },
+    { k: 'quantity', l: 'الكمية', t: 'num', get: u => u.quantity },
+    { k: 'sepDate', l: 'تاريخ الفصل', t: 'date', get: u => u.separationDate },
+    { k: 'expDate', l: 'تاريخ الانتهاء', t: 'date', get: u => u.expiryDate },
+    { k: 'issDate', l: 'تاريخ الصرف', t: 'date', get: u => u.issueDate },
+    { k: 'bagBarcode', l: 'باركود الكيس', t: 'text', get: u => u.bagBarcode },
+    { k: 'donorName', l: 'اسم المتبرع', t: 'text', get: u => u.donorName },
+    { k: 'storage', l: 'مكان الخزن', t: 'text', get: u => u.storage },
+    { k: 'issuedTo', l: 'المريض', t: 'text', get: u => u.issuedTo },
+    { k: 'hospital', l: 'المستشفى', t: 'text', get: u => u.hospital },
+    { k: 'compat', l: 'نتيجة التوافق', t: 'text', get: u => u.compatResult },
+    { k: 'campaign', l: 'حملة التبرع (من المتبرع)', t: 'text', get: u => { const o = barcodeOwner(u); return o ? o.campaign : ''; } },
+    { k: 'uBag', l: 'نوع الكيس (من المتبرع)', t: 'text', get: u => { const o = barcodeOwner(u); return o ? ((o.bagHist || {})[u.separationDate] || o.bagType || '') : ''; } },
+    { k: 'enteredBy', l: 'الموظف المدخِل', t: 'text', get: u => u.enteredBy },
+    { k: 'sepMonth', l: 'شهر الفصل', t: 'text', get: u => (u.separationDate || '').slice(0, 7) },
+    { k: 'issMonth', l: 'شهر الصرف', t: 'text', get: u => (u.issueDate || '').slice(0, 7) },
+  ];
+  const FK = {}; F.forEach(f => { FK[f.k] = f; });
+  const UFK = {}; UF.forEach(f => { UFK[f.k] = f; });
+  let Fa = F, FKa = FK;
+  const setView = v => { Fa = v === 'unit' ? UF : F; FKa = v === 'unit' ? UFK : FK; };
+  const OPS = {
+    text: [['contains', 'يحتوي'], ['eq', 'يساوي'], ['neq', 'لا يساوي'], ['starts', 'يبدأ بـ'], ['ncontains', 'لا يحتوي'], ['empty', 'فارغ'], ['nempty', 'غير فارغ']],
+    list: [['eq', 'يساوي'], ['neq', 'لا يساوي'], ['empty', 'فارغ'], ['nempty', 'غير فارغ']],
+    num: [['eq', '='], ['neq', '≠'], ['gt', 'أكبر من'], ['gte', 'أكبر أو يساوي'], ['lt', 'أصغر من'], ['lte', 'أصغر أو يساوي'], ['between', 'بين'], ['empty', 'فارغ'], ['nempty', 'غير فارغ']],
+    date: [['on', 'في تاريخ'], ['after', 'بعد'], ['before', 'قبل'], ['between', 'بين'], ['empty', 'فارغ'], ['nempty', 'غير فارغ']],
+  };
+  OPS.phone = OPS.text;
+  const defaultCols = ['name', 'phone', 'blood', 'gender', 'age', 'address', 'donCount', 'lastDon'];
+  const unitCols = ['type', 'blood', 'status', 'quantity', 'sepDate', 'expDate', 'issDate', 'bagBarcode'];
+  const viewDefaults = v => (v === 'unit' ? { cols: unitCols.slice(), sort: { f: 'sepDate', dir: 'asc' }, period: { on: 'sepDate', from: '', to: '', preset: '' } } : { cols: defaultCols.slice(), sort: { f: 'name', dir: 'asc' }, period: { on: 'donDate', from: '', to: '', preset: '' } });
+  const state = { view: 'donor', logic: 'and', period: { on: 'donDate', from: '', to: '', preset: '' }, conds: [], cols: defaultCols.slice(), sort: { f: 'name', dir: 'asc' }, group: '', group2: '' };
+  let last = null;
+
+  // ----- evaluation -----
+  const nz = s => (typeof normPersonName === 'function' ? normPersonName(s) : String(s || '').trim().toLowerCase());
+  const toArr = v => (Array.isArray(v) ? v : [v]);
+  const isEmpty = v => v == null || String(v).trim() === '';
+  function testOne(f, op, v, v2, x) {
+    if (f.t === 'num') {
+      const n = Number(x), a = Number(v), b = Number(v2);
+      if (x == null || x === '' || isNaN(n)) return false;
+      return { eq: n === a, neq: n !== a, gt: n > a, gte: n >= a, lt: n < a, lte: n <= a, between: n >= Math.min(a, b) && n <= Math.max(a, b) }[op];
+    }
+    if (f.t === 'date') {
+      const s = String(x || '').slice(0, 10); if (!s) return false;
+      return { on: s === v, after: s > v, before: s < v, between: s >= (v < v2 ? v : v2) && s <= (v < v2 ? v2 : v) }[op];
+    }
+    const s = f.t === 'phone' ? normalizePhone(x) : nz(x), q = f.t === 'phone' ? normalizePhone(v) : nz(v);
+    return { contains: s.includes(q), ncontains: !s.includes(q), eq: s === q, neq: s !== q, starts: s.startsWith(q) }[op];
+  }
+  function condMatch(c, row) {
+    const f = FKa[c.f]; if (!f) return true;
+    const vs = toArr(f.get(row.d, row)).filter(x => !isEmpty(x));
+    if (c.op === 'empty') return vs.length === 0;
+    if (c.op === 'nempty') return vs.length > 0;
+    const neg = c.op === 'neq' || c.op === 'ncontains';
+    if (isEmpty(c.v) && f.t !== 'num') return true; // an empty value does not filter
+    if (neg) return vs.every(x => testOne(f, c.op, c.v, c.v2, x));
+    return vs.some(x => testOne(f, c.op, c.v, c.v2, x));
+  }
+  function periodMatch(p, row) {
+    if (!p.from && !p.to) return true;
+    const f = FKa[p.on]; const vs = toArr(f.get(row.d, row)).map(x => String(x || '').slice(0, 10)).filter(Boolean);
+    return vs.some(s => (!p.from || s >= p.from) && (!p.to || s <= p.to));
+  }
+  function run(s) {
+    setView(s.view); bcMap = null;
+    let rows = [];
+    if (s.view === 'unit') loadComponents().filter(bankMatch).forEach(u => rows.push({ d: u }));
+    else load().filter(bankMatch).forEach(d => {
+      if (s.view === 'donation') dates(d).forEach(x => rows.push({ d, date: x }));
+      else rows.push({ d });
+    });
+    const conds = s.conds.filter(c => c.f);
+    rows = rows.filter(r => {
+      if (!periodMatch(s.period, r)) return false;
+      if (!conds.length) return true;
+      return s.logic === 'or' ? conds.some(c => condMatch(c, r)) : conds.every(c => condMatch(c, r));
+    });
+    const sf = FKa[s.sort.f];
+    if (sf) {
+      const key = r => { const v = toArr(sf.get(r.d, r))[0]; return v == null ? '' : v; };
+      rows.sort((a, b) => {
+        const x = key(a), y = key(b);
+        const c = sf.t === 'num' ? (Number(x) || 0) - (Number(y) || 0) : String(x).localeCompare(String(y), 'ar');
+        return s.sort.dir === 'desc' ? -c : c;
+      });
+    }
+    let groups = null;
+    if (s.group && FKa[s.group]) {
+      const g = FKa[s.group], m = {};
+      rows.forEach(r => {
+        const keys = Array.from(new Set(toArr(g.get(r.d, r)).filter(x => !isEmpty(x)).map(String)));
+        (keys.length ? keys : ['—']).forEach(k => { m[k] = m[k] || { n: 0, donors: new Set() }; m[k].n++; m[k].donors.add(r.d.id); });
+      });
+      groups = Object.entries(m).map(([k, v]) => [k, v.n, v.donors.size]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ar'));
+    }
+    let cross = null;
+    if (s.group && s.group2 && FKa[s.group] && FKa[s.group2]) {
+      const g1 = FKa[s.group], g2 = FKa[s.group2], m = {}, c2 = new Set();
+      const keysOf = (g, r) => { const k = Array.from(new Set(toArr(g.get(r.d, r)).filter(x => !isEmpty(x)).map(String))); return k.length ? k : ['—']; };
+      rows.forEach(r => keysOf(g1, r).forEach(a => keysOf(g2, r).forEach(b => { c2.add(b); m[a] = m[a] || {}; m[a][b] = (m[a][b] || 0) + 1; })));
+      const cl = Array.from(c2).sort((a, b) => a.localeCompare(b, 'ar')), rl = Object.keys(m).sort((a, b) => a.localeCompare(b, 'ar'));
+      cross = { rowLabel: g1.l, colLabel: g2.l, cols: cl, rows: rl.map(a => [a].concat(cl.map(b => m[a][b] || 0), [cl.reduce((t, b) => t + (m[a][b] || 0), 0)])) };
+      cross.total = ['المجموع'].concat(cl.map((b, i) => cross.rows.reduce((t, r) => t + r[i + 1], 0)), [cross.rows.reduce((t, r) => t + r[r.length - 1], 0)]);
+    }
+    const cols = s.cols.filter(k => FKa[k]);
+    const head = cols.map(k => FKa[k].l);
+    const body = rows.map(r => cols.map(k => { const f = FKa[k]; if (f.cell) return f.cell(r.d, r); const v = toArr(f.get(r.d, r)); return v.map(x => (x == null ? '' : x)).join(', '); }));
+    return { rows, head, body, groups, cross, distinct: new Set(rows.map(r => r.d.id)).size, state: JSON.parse(JSON.stringify(s)) };
+  }
+
+  // ready cross-tabs (period and extra conditions stay as the user set them)
+  const PRESETS = [
+    { l: 'فصيلة الدم × نوع التبرع (طوعي/عوض/زيادة)', view: 'donation', group: 'blood', group2: 'donationType', conds: [] },
+    { l: 'فصيلة الدم × نوع الكيس', view: 'donation', group: 'blood', group2: 'bagType', conds: [] },
+    { l: 'الحملة × فصيلة الدم', view: 'donation', group: 'campaign', group2: 'blood', conds: [] },
+    { l: 'المصابون: نوع الإصابة × فصيلة الدم', view: 'donor', group: 'infType', group2: 'blood', conds: [{ f: 'infection', op: 'eq', v: 'مصاب', v2: '' }] },
+    { l: 'المصابون: المصرف / المركز × نوع الإصابة', view: 'donor', group: 'bloodBank', group2: 'infType', conds: [{ f: 'infection', op: 'eq', v: 'مصاب', v2: '' }] },
+    { l: 'المصابون حسب فصيلة الدم', view: 'donor', group: 'blood', group2: '', conds: [{ f: 'infection', op: 'eq', v: 'مصاب', v2: '' }] },
+    { l: 'الرصيد (متاح): نوع المشتق × فصيلة الدم', view: 'unit', group: 'type', group2: 'blood', conds: [{ f: 'status', op: 'eq', v: 'متاح', v2: '' }], on: 'sepDate' },
+    { l: 'المصروف: نوع المشتق × فصيلة الدم (بتاريخ الصرف)', view: 'unit', group: 'type', group2: 'blood', conds: [{ f: 'status', op: 'eq', v: 'مصروف', v2: '' }], on: 'issDate' },
+    { l: 'المصروف: نوع المشتق × المستشفى', view: 'unit', group: 'type', group2: 'hospital', conds: [{ f: 'status', op: 'eq', v: 'مصروف', v2: '' }], on: 'issDate' },
+    { l: 'وحدات الدم: نوع المشتق × الحالة', view: 'unit', group: 'type', group2: 'status', conds: [], on: 'sepDate' },
+  ];
+  // ----- UI -----
+  const box = document.createElement('div');
+  box.className = 'io-box'; box.id = 'qbBox';
+  const h2 = tab.querySelector('h2');
+  (h2 ? h2.after(box) : tab.prepend(box));
+  const opt = (v, l, sel) => '<option value="' + esc(v) + '"' + (sel ? ' selected' : '') + '>' + esc(l) + '</option>';
+  const fieldOpts = (sel, only) => Fa.filter(f => !only || only(f)).map(f => opt(f.k, f.l, f.k === sel)).join('');
+  function condRow(c, i) {
+    const f = FKa[c.f] || F[0], ops = OPS[f.t];
+    if (!ops.some(o => o[0] === c.op)) c.op = ops[0][0];
+    let val = '';
+    if (c.op === 'empty' || c.op === 'nempty') val = '';
+    else if (f.t === 'list') val = '<select class="qbV">' + opt('', 'اختر…', !c.v) + f.list().map(x => opt(x, x, x === c.v)).join('') + '</select>';
+    else if (f.t === 'date') val = '<input type="date" class="qbV" value="' + esc(c.v || '') + '">' + (c.op === 'between' ? ' <input type="date" class="qbV2" value="' + esc(c.v2 || '') + '">' : '');
+    else if (f.t === 'num') val = '<input type="number" class="qbV" value="' + esc(c.v || '') + '" style="width:90px">' + (c.op === 'between' ? ' <input type="number" class="qbV2" value="' + esc(c.v2 || '') + '" style="width:90px">' : '');
+    else val = '<input type="text" class="qbV" value="' + esc(c.v || '') + '" placeholder="القيمة">';
+    return '<div class="filters qbCond" data-i="' + i + '"><select class="qbF">' + fieldOpts(c.f) + '</select> <select class="qbOp">' + ops.map(o => opt(o[0], o[1], o[0] === c.op)).join('') + '</select> ' + val + ' <button class="qbDel" title="حذف الشرط">✖</button></div>';
+  }
+  function render() {
+    const s = state;
+    box.innerHTML = '<h3>🧩 منشئ الاستعلام (حسب الاحتياج)</h3>' +
+      '<p class="hint">اختر الشروط والأعمدة والفترة، ثم «تشغيل». يعمل على البيانات الموجودة بجهازك (اضغط «مزامنة الآن» أولاً لتصلك آخر بيانات الزملاء). لا يستهلك قراءات من القاعدة المشتركة.</p>' +
+      '<div class="filters"><label>العرض <select id="qbView">' + opt('donor', 'سطر لكل متبرع', s.view === 'donor') + opt('donation', 'سطر لكل تبرع', s.view === 'donation') + opt('unit', 'وحدات الدم (الرصيد والمصروف)', s.view === 'unit') + '</select></label>' +
+      '<label>الربط بين الشروط <select id="qbLogic">' + opt('and', 'كل الشروط (و)', s.logic === 'and') + opt('or', 'أي شرط (أو)', s.logic === 'or') + '</select></label></div>' +
+      '<h4>📅 الفترة والمصرف (دائماً)</h4><div class="filters">' + bankSelectHtml('qbBank') + '<label>على أي تاريخ <select id="qbPOn">' + fieldOpts(s.period.on, f => f.t === 'date') + '</select></label>' +
+      '<label>فترة سريعة <select id="qbPre">' + opt('', 'مخصصة', !s.period.preset) + opt('today', 'اليوم', s.period.preset === 'today') + opt('month', 'هذا الشهر', s.period.preset === 'month') + opt('lastmonth', 'الشهر الماضي', s.period.preset === 'lastmonth') + opt('year', 'هذه السنة', s.period.preset === 'year') + opt('last30', 'آخر 30 يوم', s.period.preset === 'last30') + opt('last90', 'آخر 90 يوم', s.period.preset === 'last90') + '</select></label>' +
+      '<label>من <input type="date" id="qbPFrom" value="' + esc(s.period.from) + '"></label><label>إلى <input type="date" id="qbPTo" value="' + esc(s.period.to) + '"></label></div>' +
+      '<h4>🔎 الشروط</h4><div id="qbConds">' + (s.conds.length ? s.conds.map(condRow).join('') : '<p class="hint">لا توجد شروط (كل المتبرعين ضمن الفترة).</p>') + '</div>' +
+      '<div class="actions"><button id="qbAdd">➕ إضافة شرط</button></div>' +
+      '<h4>📋 الأعمدة</h4><div class="filters" id="qbCols">' + Fa.map(f => '<label style="min-width:130px"><input type="checkbox" class="qbCol" value="' + esc(f.k) + '"' + (s.cols.includes(f.k) ? ' checked' : '') + '> ' + esc(f.l) + '</label>').join('') + '</div>' +
+      '<div class="filters"><label>الترتيب حسب <select id="qbSort">' + fieldOpts(s.sort.f) + '</select></label><label>الاتجاه <select id="qbDir">' + opt('asc', 'تصاعدي', s.sort.dir === 'asc') + opt('desc', 'تنازلي', s.sort.dir === 'desc') + '</select></label>' +
+      '<label>تجميع وعدّ حسب <select id="qbGroup">' + opt('', 'بدون', !s.group) + fieldOpts(s.group) + '</select></label>' +
+      '<label>وبعدين حسب (جدول متقاطع) <select id="qbGroup2">' + opt('', 'بدون', !s.group2) + fieldOpts(s.group2) + '</select></label></div>' +
+      '<div class="filters"><label>📊 جداول جاهزة <select id="qbPreset">' + opt('', 'اختر جدولاً جاهزاً…', true) + PRESETS.map((x, i) => opt(String(i), x.l)).join('') + '</select></label></div>' +
+      '<div class="actions"><button id="qbRun" class="primary">▶ تشغيل الاستعلام</button><button id="qbReset">↺ تفريغ</button></div>' +
+      '<div id="qbOut"></div>' +
+      '<h4>💾 الاستعلامات المحفوظة (على هذا الجهاز)</h4><div class="filters"><input type="text" id="qbName" placeholder="اسم الاستعلام"><button id="qbSave">💾 حفظ هذا الاستعلام</button>' +
+      '<select id="qbSaved"></select><button id="qbLoad">📂 فتح</button><button id="qbRm">🗑️ حذف</button></div><p id="qbMsg" class="hint"></p>';
+    refreshSaved(); fillBankSelects();
+  }
+  function readUI() {
+    const s = state, g = id => box.querySelector(id);
+    s.view = g('#qbView').value; s.logic = g('#qbLogic').value;
+    s.period = { on: g('#qbPOn').value, from: g('#qbPFrom').value, to: g('#qbPTo').value, preset: g('#qbPre').value };
+    s.conds = Array.from(box.querySelectorAll('.qbCond')).map(r => ({ f: r.querySelector('.qbF').value, op: r.querySelector('.qbOp').value, v: (r.querySelector('.qbV') || {}).value || '', v2: (r.querySelector('.qbV2') || {}).value || '' }));
+    s.cols = Array.from(box.querySelectorAll('.qbCol:checked')).map(x => x.value);
+    s.sort = { f: g('#qbSort').value, dir: g('#qbDir').value }; s.group = g('#qbGroup').value; s.group2 = g('#qbGroup2').value;
+  }
+  function applyPreset(p) {
+    const now = new Date(), iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const y = now.getFullYear(), m = now.getMonth();
+    const r = { today: [now, now], month: [new Date(y, m, 1), new Date(y, m + 1, 0)], lastmonth: [new Date(y, m - 1, 1), new Date(y, m, 0)], year: [new Date(y, 0, 1), new Date(y, 11, 31)], last30: [new Date(now - 29 * 864e5), now], last90: [new Date(now - 89 * 864e5), now] }[p];
+    return r ? { from: iso(r[0]), to: iso(r[1]) } : null;
+  }
+  function showResult() {
+    const out = box.querySelector('#qbOut');
+    const r = last = run(state);
+    let h = '<p class="big-count">النتيجة: <b>' + r.rows.length + '</b> ' + (state.view === 'donation' ? 'تبرع (من ' + r.distinct + ' متبرع)' : state.view === 'unit' ? 'وحدة (إجمالي الكمية ' + r.rows.reduce((t, x) => t + (Number(x.d.quantity) || 0), 0) + ')' : 'متبرع') + '</p>';
+    if (r.cross) h += '<h3>' + esc(r.cross.rowLabel) + ' × ' + esc(r.cross.colLabel) + '</h3><div style="overflow:auto"><table class="preview"><tr><th></th>' + r.cross.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '<th>المجموع</th></tr>' + r.cross.rows.concat([r.cross.total]).map(x => '<tr>' + x.map((c, i) => (i ? '<td>' : '<th>') + esc(c) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table></div>';
+    else if (r.groups) h += '<h3>العدد حسب ' + esc(FKa[state.group].l) + '</h3><div class="counts">' + r.groups.map(g => '<span class="count">' + esc(g[0]) + ': ' + g[1] + (state.view === 'donation' ? ' (' + g[2] + ' متبرع)' : '') + '</span>').join('') + '</div>';
+    if (r.head.length && r.rows.length) {
+      const MAX = 300;
+      h += '<h3>القائمة</h3><div style="overflow:auto"><table class="preview"><tr>' + r.head.map(x => '<th>' + esc(x) + '</th>').join('') + '</tr>' + r.body.slice(0, MAX).map(row => '<tr>' + row.map(x => '<td>' + esc(x) + '</td>').join('') + '</tr>').join('') + '</table></div>';
+      if (r.body.length > MAX) h += '<p class="hint">يعرض أول ' + MAX + ' سطر؛ الملف المحفوظ يحتوي كل ' + r.body.length + ' سطر.</p>';
+      h += '<div class="actions"><button id="qbXlsx" class="primary">📊 حفظ إكسل</button><button id="qbCsv">📄 حفظ CSV</button><button id="qbDoc">📝 حفظ وورد</button></div>';
+    } else if (!r.rows.length) h += '<div class="empty">لا توجد نتائج مطابقة.</div>';
+    else h += '<p class="hint">اختر عموداً واحداً على الأقل لعرض القائمة.</p>';
+    out.innerHTML = h;
+  }
+  function saveFile(kind) {
+    if (!last) return;
+    const name = 'query-' + today() + '.' + (kind === 'doc' ? 'doc' : kind);
+    const aoa = [last.head].concat(last.body);
+    const msg = box.querySelector('#qbMsg');
+    let data, mime;
+    if (kind === 'xlsx') {
+      if (typeof XLSX === 'undefined') { msg.textContent = 'مكتبة إكسل ما تحمّلت بعد، انتظر قليلاً وأعد المحاولة.'; return; }
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'الاستعلام');
+      if (last.cross) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([[last.cross.rowLabel + ' × ' + last.cross.colLabel].concat(last.cross.cols, ['المجموع'])].concat(last.cross.rows, [last.cross.total])), 'جدول متقاطع');
+      if (last.groups) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['القيمة', 'العدد', 'عدد المتبرعين']].concat(last.groups)), 'التجميع');
+      data = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }); mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    } else if (kind === 'csv') {
+      const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      data = '\ufeff' + aoa.map(r => r.map(q).join(',')).join('\r\n'); mime = 'text/csv;charset=utf-8';
+    } else {
+      data = '<html dir="rtl"><head><meta charset="utf-8"></head><body><h2>نتيجة الاستعلام (' + last.rows.length + ')</h2>' +
+        (last.cross ? '<table border="1" cellpadding="4"><tr><th>' + esc(last.cross.rowLabel + ' × ' + last.cross.colLabel) + '</th>' + last.cross.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '<th>المجموع</th></tr>' + last.cross.rows.concat([last.cross.total]).map(x => '<tr>' + x.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table><br>' : '') +
+        (last.groups ? '<table border="1" cellpadding="4"><tr><th>القيمة</th><th>العدد</th></tr>' + last.groups.map(g => '<tr><td>' + esc(g[0]) + '</td><td>' + g[1] + '</td></tr>').join('') + '</table><br>' : '') +
+        '<table border="1" cellpadding="4">' + aoa.map((r, i) => '<tr>' + r.map(x => (i ? '<td>' : '<th>') + esc(x) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table></body></html>'; mime = 'application/msword';
+    }
+    Promise.resolve(typeof saveFileViaCapacitor === 'function' ? saveFileViaCapacitor(name, data, mime) : false).then(done => {
+      if (!done) downloadBlob(new Blob([data], { type: mime }), name);
+      msg.textContent = 'تم حفظ الملف ' + name + ' (' + last.rows.length + ' سطر).';
+    });
+  }
+  // saved queries (device only)
+  const getSaved = () => { try { return JSON.parse(localStorage.getItem(SAVED_KEY)) || {}; } catch (e) { return {}; } };
+  const putSaved = o => { try { localStorage.setItem(SAVED_KEY, JSON.stringify(o)); } catch (e) { /* ignore */ } };
+  function refreshSaved() { const sel = box.querySelector('#qbSaved'); if (sel) sel.innerHTML = opt('', 'اختر استعلاماً محفوظاً…', true) + Object.keys(getSaved()).map(k => opt(k, k)).join(''); }
+
+  box.addEventListener('change', e => {
+    const t = e.target;
+    if (t.id === 'qbView') { readUI(); const dv = viewDefaults(state.view); Object.assign(state, { cols: dv.cols, sort: dv.sort, period: dv.period, conds: [], group: '', group2: '' }); setView(state.view); render(); return; }
+    if (t.id === 'qbPreset') {
+      readUI(); const x = PRESETS[+t.value]; if (!x) return;
+      const dv = viewDefaults(x.view), per = state.period, keep = per.on === (x.on || dv.period.on) ? per : Object.assign({}, dv.period, { from: per.from, to: per.to, on: x.on || dv.period.on });
+      Object.assign(state, { view: x.view, cols: dv.cols, sort: dv.sort, period: keep, conds: JSON.parse(JSON.stringify(x.conds)), group: x.group, group2: x.group2 }); setView(x.view); render(); showResult(); return;
+    }
+    if (t.id === 'qbPre') { readUI(); const p = applyPreset(t.value); if (p) { state.period.from = p.from; state.period.to = p.to; } render(); return; }
+    if (t.id === 'qbPFrom' || t.id === 'qbPTo') { box.querySelector('#qbPre').value = ''; return; }
+    if (t.classList.contains('qbF') || t.classList.contains('qbOp')) {
+      readUI(); const i = +t.closest('.qbCond').dataset.i;
+      if (t.classList.contains('qbF')) { state.conds[i].op = ''; state.conds[i].v = ''; state.conds[i].v2 = ''; }
+      render(); return;
+    }
+  });
+  box.addEventListener('click', e => {
+    const id = e.target.id;
+    if (e.target.classList.contains('qbDel')) { readUI(); state.conds.splice(+e.target.closest('.qbCond').dataset.i, 1); render(); return; }
+    if (id === 'qbAdd') { readUI(); state.conds.push({ f: 'blood', op: 'eq', v: '', v2: '' }); render(); return; }
+    if (id === 'qbRun') { readUI(); if (!state.cols.length) state.cols = defaultCols.slice(); showResult(); return; }
+    if (id === 'qbReset') { Object.assign(state, { view: 'donor', logic: 'and', period: { on: 'donDate', from: '', to: '', preset: '' }, conds: [], cols: defaultCols.slice(), sort: { f: 'name', dir: 'asc' }, group: '', group2: '' }); setView('donor'); render(); return; }
+    if (id === 'qbXlsx') { saveFile('xlsx'); return; }
+    if (id === 'qbCsv') { saveFile('csv'); return; }
+    if (id === 'qbDoc') { saveFile('doc'); return; }
+    const msg = box.querySelector('#qbMsg');
+    if (id === 'qbSave') {
+      readUI(); const name = box.querySelector('#qbName').value.trim();
+      if (!name) { msg.textContent = 'اكتب اسماً للاستعلام أولاً.'; return; }
+      const all = getSaved(); all[name] = JSON.parse(JSON.stringify(state)); putSaved(all); refreshSaved(); msg.textContent = 'تم حفظ الاستعلام «' + name + '» على هذا الجهاز.'; return;
+    }
+    if (id === 'qbLoad' || id === 'qbRm') {
+      const name = box.querySelector('#qbSaved').value; if (!name) { msg.textContent = 'اختر استعلاماً من القائمة.'; return; }
+      const all = getSaved();
+      if (id === 'qbRm') { delete all[name]; putSaved(all); refreshSaved(); msg.textContent = 'تم حذف «' + name + '».'; return; }
+      if (all[name]) { Object.assign(state, JSON.parse(JSON.stringify(all[name]))); render(); box.querySelector('#qbName').value = name; showResult(); box.querySelector('#qbMsg').textContent = 'تم فتح «' + name + '».'; }
+    }
+  });
+  document.addEventListener('bankfilter', () => { if (last) { try { showResult(); } catch (e) { /* ignore */ } } });
+  render();
+  window.QB = { run: s => run(s || state), state, fields: F, unitFields: UF, presets: PRESETS };
+})();
+
+</script>
+<script>
+/* ms.js: «الإحصائيات الشهرية». Two independent reports (donation unit, blood
+ * bank). Built from the device copy (0 cloud reads). Manual cells are saved per
+ * month and per report on this device only. */
+(function () {
+  'use strict';
+  if (typeof load !== 'function' || !document.querySelector('.tabs, nav, #tabs, .tab')) return;
+  const KEY = 'bloodDonors.monthly.v1';
+  const BG = ['A+', 'B+', 'O+', 'AB+', 'A-', 'B-', 'O-', 'AB-'];
+  const MONTHS = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
+  const T_RBC = 'كريات حمراء مركزة', T_WB = 'دم كامل', T_PLT = 'صفائح دموية', T_PLA = 'بلازما', T_CRY = 'راسب بارد';
+  const store = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const putStore = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* ignore */ } };
+  const ym = s => String(s || '').slice(0, 7);
+  const monthsBetween = (a, b) => { const r = []; if (!a || !b || a > b) return r; let [y, m] = a.split('-').map(Number); const [y2, m2] = b.split('-').map(Number); while (y < y2 || (y === y2 && m <= m2)) { r.push(y + '-' + String(m).padStart(2, '0')); m++; if (m > 12) { m = 1; y++; } if (r.length > 60) break; } return r; };
+  const prevMonth = s => { let [y, m] = s.split('-').map(Number); m--; if (m < 1) { m = 12; y--; } return y + '-' + String(m).padStart(2, '0'); };
+  const monthLabel = s => { const [y, m] = s.split('-').map(Number); return MONTHS[m - 1] + ' ' + y; };
+  const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+  const dd = d => normalizeDonations(d.donations || d.lastDonation);
+
+  const st = { rep: 'unit', from: '', to: '', out: null };
+
+  // ----- manual values (per report, per month) -----
+  function mget(rep, month, k) { const s = store(); return ((s[rep] || {})[month] || {})[k]; }
+  function mset(rep, month, k, v) { const s = store(); s[rep] = s[rep] || {}; s[rep][month] = s[rep][month] || {}; if (v === '' || v == null) delete s[rep][month][k]; else s[rep][month][k] = v; putStore(s); }
+  function msum(rep, months, k) { let t = 0, any = false; months.forEach(m => { const v = mget(rep, m, k); if (v !== undefined && v !== '') { t += num(v); any = true; } }); return any ? t : ''; }
+  function mtext(rep, months, k) { let r = ''; months.forEach(m => { const v = mget(rep, m, k); if (v) r = v; }); return r; }
+
+  // ----- data from the device copy -----
+  function donationsIn(months) {
+    const set = new Set(months), out = [];
+    load().filter(bankMatch).forEach(d => { const ds = dd(d).slice().sort(), last = ds[ds.length - 1], bad = d.accepted === 'مرفوض'; ds.forEach(date => { if (set.has(ym(date)) && !(bad && date === last)) out.push({ d, date }); }); });
+    return out;
+  }
+  const isCamp = d => !!String(d.campaign || '').trim();
+  const posOf = (d, k) => (d.tests && d.tests[k]) === 'إيجابي';
+  const units = () => loadComponents().filter(bankMatch);
+  const isBloodType = t => t === T_WB || t === T_RBC;
+  const expiredIn = (u, set) => (u.status === 'منتهي' || (u.status === 'متاح' && u.expiryDate && u.expiryDate < todayStr())) && set.has(ym(u.expiryDate));
+  // discarded units: from an infected donor and not issued (reason inf), or expired and not issued (reason exp)
+  function discards(set) {
+    const idx = {}; load().filter(bankMatch).forEach(d => { if (d.barcode) idx['b' + d.barcode] = d; idx['n' + normPersonName(d.name)] = d; });
+    const out = [];
+    units().forEach(u => {
+      const d = idx['b' + (u.bagBarcode || '')] || idx['n' + normPersonName(u.donorName)];
+      if (d && isInfected(d) && u.status !== 'مصروف' && set.has(ym(u.separationDate))) out.push({ u, r: 'inf' });
+      else if (expiredIn(u, set)) out.push({ u, r: 'exp' });
+    });
+    return out;
+  }
+  const qOf = l => l.reduce((s, x) => s + (x.u.quantity || 1), 0);
+  const POLY = /polycyt|بوليسا|كثرة الدم|كثره الدم|ارتفاع.*(هيموغلوبين|هيموكلوبين)/i, QCRE = /q\.?\s?c|فحص الجودة|ضبط الجودة|السيطرة النوعية|سيطرة نوعية/i;
+  const issuedIn = (u, set) => u.status === 'مصروف' && set.has(ym(u.issueDate));
+
+  // ----- block model -----
+  // block: { label, head:[], cells:[{a: autoValue} | {m: key, kind?:'text'} | {sum: true}] , note }
+  const A = v => ({ a: v }), M = (k, kind) => ({ m: k, kind }), SUM = () => ({ sum: true });
+
+  function unitBlocks(months) {
+    const BAGT = getList('bagType'), BAGN = new Set(BAGT);
+    const set = new Set(months), dons = donationsIn(months), cnt = f => dons.filter(f).length;
+    const male = cnt(x => x.d.gender === 'ذكر'), female = cnt(x => x.d.gender === 'أنثى');
+    const lastOfD = d => { const a = dd(d).slice().sort(); return a[a.length - 1]; };
+    const typeOf = x => (x.date === lastOfD(x.d) ? x.d.donationType : '');
+    const tAw = cnt(x => x.d.donationType === 'عوض'), tVo = cnt(x => x.d.donationType === 'طوعي'), tEx = cnt(x => x.d.donationType === 'زيادة'), tFa = cnt(x => x.d.donationType === 'فاشل');
+    const camp = cnt(x => isCamp(x.d));
+    const nCamps = loadCampaigns().filter(c => set.has(ym(c.date))).length;
+    const posN = k => new Set(dons.filter(x => posOf(x.d, k)).map(x => x.d.id || x.d.name)).size;
+    const us = units().filter(u => set.has(ym(u.separationDate)));
+    const byT = t => us.filter(u => u.type === t).reduce((s, u) => s + (u.quantity || 1), 0);
+    const dis = discards(set);
+    const expT = t => qOf(dis.filter(x => x.u.type === t));
+    const expBlood = qOf(dis.filter(x => x.r === 'exp' && isBloodType(x.u.type)));
+    // rejected visits with a drawn date: failed / Polycytemia / Q.C by the rejection reason text
+    let rejDraw = 0, polyN = 0, qcN = 0;
+    load().filter(bankMatch).forEach(d => { if (d.donationType === 'فاشل') { const ds = dd(d).slice().sort(), x = ds[ds.length - 1]; if (x && set.has(ym(x))) { rejDraw++; const t = String(d.failReason || ''); if (POLY.test(t)) polyN++; else if (QCRE.test(t)) qcN++; } } });
+    const failN = rejDraw - polyN - qcN;
+    const infBags = dons.filter(x => isInfected(x.d)).length;
+    const rej = new Set(), rejT = new Set(), rejP = new Set();
+    load().filter(bankMatch).forEach(d => { if (d.accepted === 'مرفوض') { const inP = dd(d).some(x => set.has(ym(x))) || set.has(ym(d.createdAt)); if (inP) { const id = d.id || d.name; rej.add(id); if (d.rejectionType === 'مؤقت') rejT.add(id); if (d.rejectionType === 'دائمي') rejP.add(id); } } });
+    const T5 = [['HBs Ag', 'hbs'], ['Anti-HCV', 'hcv'], ['Anti-HIV', 'hiv'], ['TPHA', 'syphilis'], ['HB core', 'hbc']];
+    return [
+      { label: 'عدد المتبرعين الكلي', head: ['الذكور', 'الاناث', 'المجموع الكلي'], cells: [A(male), A(female), A(male + female)] },
+      { label: 'انواع المتبرعين', head: ['متبرع عوض', 'متبرع طوعي', 'المجموع الكلي'], cells: [A(tAw), A(tVo), A(dons.length)], note: (tEx || tFa) ? 'المجموع الكلي يشمل ايضاً: زيادة ' + tEx + '، فاشل ' + tFa + '.' : '' },
+      { label: 'عدد متبرعي الحملات ومراكز جمع الدم الثابتة', head: ['حملات التبرع', 'مراكز جمع الدم الثابتة', 'المجموع الكلي'], cells: [A(camp), A(dons.length - camp), A(dons.length)] },
+      { label: 'الحملات', head: ['عدد الحملات', 'الدم المسحوب'], cells: [A(nCamps), A(camp)] },
+      { label: 'عدد الحالات الموجبة المؤكدة للامراض الانتقالية', head: T5.map(t => t[0]), cells: T5.map(t => A(posN(t[1]))) },
+      { label: 'عدد الكتات الخاصة بفحوصات الامراض الانتقالية المتوفرة', head: T5.map(t => t[0]).concat(['تاريخ النفاذ']), cells: T5.map(t => M('kit_' + t[1])).concat([M('kit_exp', 'text')]) },
+      { label: 'عدد السيتات المتوفرة لجهاز فصل خلايا الدم', head: ['العدد', 'نوع السيت', 'تاريخ النفاذ'], cells: [M('set_n'), M('set_t', 'text'), M('set_e', 'text')] },
+      { label: 'عدد اكياس سحب الدم المتوفرة في المخازن', head: ['احادي', 'ثنائي', 'رباعي', 'مفلتر', 'Reveous', 'المجموع الكلي'], cells: [M('bag_1'), M('bag_2'), M('bag_4'), M('bag_f'), M('bag_r'), SUM()] },
+      { label: 'اكياس السحب حسب النوع (من التبرعات المسجلة)', head: BAGT.concat(['غير محدد', 'المجموع الكلي']), cells: BAGT.map(t => A(dons.filter(x => (x.d.bagHist || {})[x.date] === t).length)).concat([A(dons.filter(x => !BAGN.has((x.d.bagHist || {})[x.date])).length), A(dons.length)]), note: 'من حقل «نوع الكيس» بنموذج التسجيل لكل تبرع.' },
+      { label: 'الموقف الانتاجي لوحدة فصل مكونات الدم (فصل تقليدي)', head: ['كريات دم حمراء مركزة', 'مفلتر', 'بلازما', 'اقراص', 'راسب بارد'], cells: [A(byT(T_RBC)), M('conv_f'), A(byT(T_PLA)), A(byT(T_PLT)), A(byT(T_CRY))] },
+      { label: 'الموقف الانتاجي لوحدة فصل مكونات الدم بأجهزة Reveous', head: ['دم', 'اقراص', 'بلازما'], cells: [M('rev_b'), M('rev_p'), M('rev_pl')] },
+      { label: 'شعبة التبرع الالي', head: ['السحب الكلي', 'عدد الاقراص المجهزة جرعة علاجية', 'عدد قناني الدم المجهزة'], cells: [M('ap_t'), M('ap_p'), M('ap_b')] },
+      { label: 'قناني الدم التالفة', head: ['العدد الكلي', 'امراض انتقالية', 'نفاذ صلاحية', 'فاشل', 'Polycytemia', 'Q.C', 'اسباب اخرى'], cells: [SUM(), A(infBags), A(expBlood), A(failN), A(polyN), A(qcN), M('dis_oth')], sumOf: [1, 2, 3, 4, 5, 6], note: 'تُحسب تلقائياً: امراض انتقالية (تبرعات المتبرعين المصابين)، نفاذ الصلاحية (غير مصروف)، فاشل / Polycytemia / Q.C (التبرعات المسجلة بنوع «فاشل»، وسبب الفشل المكتوب يحدد Polycytemia او Q.C، والباقي فاشل). «اسباب اخرى» تكتبها بيدك.' },
+      { label: 'مشتقات الدم التالفة', head: ['راسب بارد', 'اقراص', 'بلازما'], cells: [A(expT(T_CRY)), A(expT(T_PLT)), A(expT(T_PLA))] },
+      { label: 'وحدة تجهيز الدم ومشتقاته', head: ['وحدات الدم الاحادي المجهزة', 'وحدات الدم المركز الغير مفلتر', 'وحدات الدم المركز المفلتر', 'البلازما', 'الاقراص الدموية', 'الراسب البارد'], cells: [M('pr_1'), M('pr_u'), M('pr_f'), M('pr_pl'), M('pr_plt'), M('pr_c')] },
+      { label: 'اكياس الدم المصروفة من المخزن', head: ['احادي', 'ثنائي', 'رباعي', 'مفلتر', 'Reveous'], cells: [M('is_1'), M('is_2'), M('is_4'), M('is_f'), M('is_r')] },
+      { label: 'المتابعة والزيارات الميدانية', head: ['عدد الزيارات الميدانية لمراكز التبرع', 'عدد الزيارات الميدانية لمصارف الدم الفرعية في المستشفيات'], cells: [M('fv_c'), M('fv_b')] },
+      { label: 'احصائية المرفوضين من التبرع', head: ['العدد الكلي', 'مرفوض مؤقت', 'مرفوض دائمي'], cells: [A(rej.size), A(rejT.size), A(rejP.size)] },
+    ];
+  }
+
+  const REACTIONS = [
+    ['r1', '1. ثقب الشرايين (دم أحمر فاتح، سرعة جمع الدم، الإبرة نابضة)'], ['r2', '2. إصابة العصب Local Nerve Injury'],
+    ['r3a', '3. النوبة أو الاستجابة الوعائية المبهمة Vasovagal: الشعور بالدوار'], ['r3b', 'التعرق'], ['r3c', 'الغثيان'], ['r3d', 'التقيؤ'], ['r3e', 'الشحوب'], ['r3f', 'هبوط ضغط الدم'], ['r3g', 'تباطؤ دقات القلب'], ['r3h', 'تشنجات'], ['r3i', 'فقدان السيطرة على الادرار'], ['r3j', 'فقدان الوعي'],
+    ['r4', '4. الكدمة أو الورم الدموي Bruise or Hematoma'], ['r5a', '5. Allergic Reaction: رد فعل تحسسي موضعي Localized'], ['r5b', 'حساسية مفرطة Generalized Anaphylactic Reaction'],
+    ['r6', '6. التهاب الوريد الخثري السطحي Superficial thrombophlebitis'], ['r7a', '7. الاصابات بعد اكمال التبرع: الجروح'], ['r7b', 'الكسور'], ['r7c', 'إصابة الاسنان'], ['r7d', 'إصابة الراس'], ['r7e', 'اخرى'],
+    ['r8', '8. نزف متأخر من مكان السحب Delayed Bleeding'], ['r9a', '9. مضاعفات جهاز الفصد الالي Apheresis: التسمم بالسترات Citrate Reaction'], ['r9b', 'التحلل Hemolysis'], ['r9c', 'رد فعل تحسسي عام Generalized Allergic reaction'],
+  ];
+
+  // closing balance per blood group for one month (recursive, stops at a manually-set opening)
+  function bankMonthFigures(m, depth) {
+    const set = new Set([m]), us = units();
+    const sumQ = l => l.reduce((s, u) => s + (u.quantity || 1), 0);
+    return BG.map(g => {
+      const manualOpen = mget('bank', m, 'open_' + g);
+      let open;
+      if (manualOpen !== undefined && manualOpen !== '') open = num(manualOpen);
+      else if (depth > 0 && hasBankData(prevMonth(m))) open = bankMonthFigures(prevMonth(m), depth - 1).find(x => x.g === g).close;
+      else open = 0;
+      const rec = num(mget('bank', m, 'rec_' + g));
+      const issued = sumQ(us.filter(u => issuedIn(u, set) && isBloodType(u.type) && u.blood === g));
+      const disc = qOf(discards(set).filter(x => isBloodType(x.u.type) && x.u.blood === g));
+      const xm = us.filter(u => issuedIn(u, set) && isBloodType(u.type) && u.blood === g && u.compatResult).length + num(mget('bank', m, 'xm_' + g));
+      return { g, open, rec, issued, disc, xm, close: open + rec - issued - disc };
+    });
+  }
+  function hasBankData(m) {
+    const s = (store().bank || {})[m]; if (s && Object.keys(s).length) return true;
+    return units().some(u => ym(u.issueDate) === m || ym(u.expiryDate) === m);
+  }
+
+  // ----- rendering helpers -----
+  const css = '#msOut table.msb{width:100%;border-collapse:collapse;margin:0 0 6px;table-layout:fixed}#msOut td,#msOut th{border:1px solid #333;padding:5px 4px;text-align:center;font-size:13px;word-break:break-word}#msOut th{background:#d9d9d9;font-weight:normal}#msOut td.lab{background:#4f8bd6;color:#fff;width:22%;font-weight:bold}#msOut .ttl{background:#c00000;color:#fff;text-align:center;padding:12px;font-weight:bold;margin:8px 0 0}#msOut input.mi{width:100%;box-sizing:border-box;border:1px dashed #888;text-align:center;padding:3px;background:#fffbe6;font-size:13px}#msOut .sheet{margin:0 0 18px}#msOut h4{margin:10px 0 4px}#msOut .note{font-size:12px;color:#555;margin:2px 0 8px}@media print{body *{visibility:hidden}#msOut,#msOut *{visibility:visible}#msOut{position:absolute;right:0;top:0;width:100%}#msOut input.mi{border:0;background:none}}';
+  const styleEl = document.createElement('style'); styleEl.textContent = css; document.head.appendChild(styleEl);
+
+  // returns {html, aoa} for one block
+  function renderBlock(rep, months, b, editable) {
+    const vals = b.cells.map((c, i) => {
+      if (c.a !== undefined) return { v: c.a, ed: false };
+      if (c.sum) {
+        const idxs = b.sumOf || b.cells.map((x, j) => j).filter(j => j < b.cells.length - 1 && !b.cells[j].sum);
+        let t = 0; idxs.forEach(j => { const x = b.cells[j]; t += x.a !== undefined ? num(x.a) : num(msum(rep, months, x.m)); });
+        return { v: t, ed: false };
+      }
+      if (c.kind === 'text') return { v: mtext(rep, months, c.m), ed: editable, k: c.m, text: true };
+      return { v: msum(rep, months, c.m), ed: editable, k: c.m };
+    });
+    const cellHtml = x => {
+      if (x.ed) return '<td><input class="mi" data-k="' + x.k + '" ' + (x.text ? '' : 'type="number" min="0" inputmode="numeric" ') + 'value="' + esc(x.v) + '"></td>';
+      return '<td>' + (x.v === '' ? '' : esc(x.v)) + '</td>';
+    };
+    const html = '<table class="msb"><tr><td class="lab" rowspan="2">' + esc(b.label) + '</td>' + b.head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr><tr>' + vals.map(cellHtml).join('') + '</tr></table>' + (b.note ? '<div class="note">' + esc(b.note) + '</div>' : '');
+    return { html, aoa: [[b.label].concat(b.head), [''].concat(vals.map(x => x.v))] };
+  }
+
+  function buildUnit(months, editable) {
+    const rep = 'unit', blocks = unitBlocks(months), parts = [], aoaS1 = [];
+    const title = 'استمارة الموقف الشهري لمصارف الدم الرئيسية و مراكز التبرع';
+    let s1 = '<div class="sheet"><div class="ttl">' + title + '</div>';
+    blocks.forEach(b => { const r = renderBlock(rep, months, b, editable); s1 += r.html; aoaS1.push.apply(aoaS1, r.aoa); aoaS1.push([]); });
+    s1 += '</div>';
+    // sheet 3: hemovigilance
+    let s3 = '<div class="sheet"><h4>الإحصائية الشهرية لمتابعة المتبرع اثناء وبعد التبرع / وحدة مركز التبرع بالدم / مستشفى</h4><h4>Donor Hemovigilance: نوع المضاعفات Types of Adverse Reactions</h4><table class="msb"><tr><th style="width:70%">نوع المضاعفة</th><th>العدد</th></tr>';
+    const aoaS3 = [['نوع المضاعفة', 'العدد']];
+    REACTIONS.forEach(r => {
+      const v = msum(rep, months, r[0]);
+      s3 += '<tr><td style="text-align:right">' + esc(r[1]) + '</td>' + (editable ? '<td><input class="mi" type="number" min="0" inputmode="numeric" data-k="' + r[0] + '" value="' + esc(v) + '"></td>' : '<td>' + (v === '' || v === 0 ? 'لايوجد' : v) + '</td>') + '</tr>';
+      aoaS3.push([r[1], v === '' || v === 0 ? 'لايوجد' : v]);
+    });
+    s3 += '</table></div>';
+    // sheet 4: infected donors in period
+    const set = new Set(months), seen = new Set(), rows = [];
+    donationsIn(months).forEach(x => {
+      if (!isInfected(x.d)) return; const id = x.d.id || x.d.name; if (seen.has(id)) return; seen.add(id);
+      rows.push([x.d.name || '', (x.d.birthdate || '').slice(0, 4), positiveTests(x.d).map(t => t.label.replace('نتيجة ', '')).join(' + '), x.d.address || '', x.d.phone || '']);
+    });
+    const head4 = ['ت', 'اسم المصاب', 'المواليد', 'نوع الاصابة', 'العنوان', 'رقم الهاتف'];
+    let s4 = '<div class="sheet"><h4>قاعدة بيانات المتبرعين المصابين للفترة ' + esc(rangeLabel(months)) + '</h4><table class="msb"><tr>' + head4.map(h => '<th>' + h + '</th>').join('') + '</tr>' +
+      (rows.length ? rows.map((r, i) => '<tr><td>' + (i + 1) + '</td>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') : '<tr><td colspan="6">لا يوجد مصابون</td></tr>') + '</table></div>';
+    return { title: 'احصائية مركز التبرع', sheets: [{ name: 'الموقف الشهري', html: s1, aoa: aoaS1 }, { name: 'المضاعفات', html: s3, aoa: aoaS3 }, { name: 'المصابون', html: s4, aoa: [head4].concat(rows.map((r, i) => [i + 1].concat(r))) }] };
+  }
+
+  function rangeLabel(months) { return months.length === 1 ? monthLabel(months[0]) : monthLabel(months[0]) + ' إلى ' + monthLabel(months[months.length - 1]); }
+
+  function buildBank(months, editable) {
+    const rep = 'bank', set = new Set(months), single = months.length === 1, us = units();
+    const sumQ = l => l.reduce((s, u) => s + (u.quantity || 1), 0);
+    // per group figures: for a range, opening = first month's opening, closing flows through months
+    const perMonth = months.map(m => bankMonthFigures(m, 24));
+    const grp = BG.map((g, i) => {
+      const f = perMonth.map(pm => pm[i]);
+      return { g, open: f[0].open, rec: f.reduce((s, x) => s + x.rec, 0), xm: f.reduce((s, x) => s + x.xm, 0), issued: f.reduce((s, x) => s + x.issued, 0), disc: f.reduce((s, x) => s + x.disc, 0), close: f[f.length - 1].close };
+    });
+    const ord = ['A+', 'B+', 'O+', 'AB+', 'A-', 'B-', 'O-', 'AB-'];
+    const T = k => grp.reduce((s, x) => s + x[k], 0);
+    const cellIn = (k, v, ed) => ed ? '<td><input class="mi" type="number" min="0" inputmode="numeric" data-k="' + k + '" value="' + esc(v) + '"></td>' : '<td>' + esc(v) + '</td>';
+    const rowDef = [
+      ['الرصيد المدور', x => x.open, 'open_', single],
+      ['عدد قناني الدم المستلمة', x => x.rec, 'rec_', single],
+      ['عدد فحوصات المطابقة', x => x.xm, null, false],
+      ['عدد قناني الدم المعطاة فعليا للمرضى', x => x.issued, null, false],
+      ['عدد قناني الدم التالفة', x => x.disc, null, false],
+      ['الرصيد المتبقي (يُرحَّل للشهر التالي)', x => x.close, null, false],
+    ];
+    let h1 = '<div class="sheet"><h4>وزارة الصحة / دائرة صحة الانبار</h4><h4>استمارة الإحصائية الشهرية لمنتج الدم للمستشفيات الحكومية والأهلية</h4><h4>اسم المستشفى: ' + esc(typeof loadInstitution === 'function' ? (loadInstitution().bloodBank || 'مستشفى العامرية العام') : 'مستشفى العامرية العام') + ' &nbsp; الشهر: ' + esc(rangeLabel(months)) + '</h4>';
+    h1 += '<table class="msb"><tr><td class="lab"></td>' + ord.map(g => '<th>' + g + '</th>').join('') + '<th>المجموع الكلي</th></tr>';
+    const aoa1 = [[''].concat(ord, ['المجموع الكلي'])];
+    rowDef.forEach(rd => {
+      h1 += '<tr><td class="lab">' + rd[0] + '</td>' + grp.map(x => cellIn(rd[2] + x.g, rd[1](x), editable && rd[3] && rd[2])).join('') + '<td>' + grp.reduce((s, x) => s + rd[1](x), 0) + '</td></tr>';
+      aoa1.push([rd[0]].concat(grp.map(x => rd[1](x)), [grp.reduce((s, x) => s + rd[1](x), 0)]));
+    });
+    // extra crossmatch (manual add) and discard reason
+    const dsB = discards(set).filter(x => isBloodType(x.u.type)), nExp = qOf(dsB.filter(x => x.r === 'exp')), nInf = qOf(dsB.filter(x => x.r === 'inf'));
+    const auto = [nExp ? 'انتهاء الصلاحية: ' + nExp : '', nInf ? 'امراض انتقالية (متبرع مصاب): ' + nInf : ''].filter(Boolean).join('، ');
+    const reason = mtext(rep, months, 'reason');
+    h1 += '<tr><td class="lab">سبب الاتلاف</td><td colspan="9">' + esc(auto || 'لا يوجد تالف') + (editable ? '<input class="mi" data-k="reason" value="' + esc(reason) + '" placeholder="ملاحظة اضافية (اختياري)">' : (reason ? ' — ' + esc(reason) : '')) + '</td></tr>';
+    aoa1.push(['سبب الاتلاف', (auto || 'لا يوجد تالف') + (reason ? ' — ' + reason : '')]);
+    h1 += '</table>' + (editable ? '<div class="note">الخانات الصفراء تكتبها بيدك (الرصيد المدور للشهر الاول فقط، وبعدها ينتقل تلقائياً). الباقي من سجلات المشتقات المجهزة.</div>' : (single ? '' : '<div class="note">الفترة أكثر من شهر: الرصيد المدور هو رصيد أول شهر، والمتبقي رصيد آخر شهر. للتعديل اختر شهراً واحداً.</div>')) + '</div>';
+    // page 3 derivatives
+    const dsAll = discards(set);
+    const pr = t => ({ issued: sumQ(us.filter(u => issuedIn(u, set) && u.type === t)), disc: qOf(dsAll.filter(x => x.u.type === t)) });
+    const D = [['الاقراص', T_PLT, 'p'], ['البلازما', T_PLA, 'l'], ['الراسب البارد', T_CRY, 'c']];
+    let h3 = '<div class="sheet"><h4>إحصائية التقرير الشهري لمشتقات الدم لدوائر الصحة</h4><table class="msb"><tr><th rowspan="2">اسم المؤسسة</th>' + D.map(x => '<th colspan="3">' + x[0] + '</th>').join('') + '</tr><tr>' + D.map(() => '<th>مستلم</th><th>معطى</th><th>تالف</th>').join('') + '</tr><tr><td>' + esc(typeof loadInstitution === 'function' ? (loadInstitution().bloodBank || 'مستشفى العامرية العام') : 'مستشفى العامرية العام') + '</td>';
+    const aoa3 = [['اسم المؤسسة', 'اقراص مستلم', 'اقراص معطى', 'اقراص تالف', 'بلازما مستلم', 'بلازما معطى', 'بلازما تالف', 'راسب بارد مستلم', 'راسب بارد معطى', 'راسب بارد تالف']], r3 = ['مستشفى العامرية العام'];
+    D.forEach(x => {
+      const p = pr(x[1]), rec = msum(rep, months, 'prec_' + x[2]);
+      h3 += cellIn('prec_' + x[2], rec === '' ? 0 : rec, editable && single) + '<td>' + p.issued + '</td><td>' + p.disc + '</td>'; r3.push(rec === '' ? 0 : rec, p.issued, p.disc);
+    });
+    h3 += '</tr></table></div>'; aoa3.push(r3);
+    // page 4 reactions of transfusion
+    const wb = sumQ(us.filter(u => issuedIn(u, set) && isBloodType(u.type))), pl = pr(T_PLA).issued, pt = pr(T_PLT).issued;
+    const R = [['forms', 'عدد استمارات مضاعفات نقل الدم الراجعة الى مصرف الدم'], ['rx_b', 'عدد المضاعفات: قناني الدم'], ['rx_pl', 'عدد المضاعفات: البلازما'], ['rx_pt', 'عدد المضاعفات: الاقراص'], ['ga', 'نوع المضاعفات (أ) شديدة'], ['gb', '(ب) متوسطة'], ['gc', '(ج) بسيطة'], ['gd', '(د) لا توجد مضاعفات']];
+    let h4 = '<div class="sheet"><h4>موقف شهري مضاعفات نقل الدم لشهر ' + esc(rangeLabel(months)) + '</h4><table class="msb"><tr><th>منتج الدم او مكوناته: قناني الدم</th><th>البلازما</th><th>الاقراص</th></tr><tr><td>' + wb + '</td><td>' + pl + '</td><td>' + pt + '</td></tr></table><table class="msb"><tr>' + R.map(r => '<th>' + r[1] + '</th>').join('') + '</tr><tr>' + R.map(r => { const v = msum(rep, months, r[0]); return cellIn(r[0], v === '' ? 0 : v, editable && single); }).join('') + '</tr></table>' +
+      '<div class="note">أ) مضاعفات شديدة: ضيق التنفس، انخفاض ضغط الدم، النزف، اختناق، ازرقاق، ادرار دموي، قلة او توقف الادرار، عدم انتظام دقات القلب، الوفاة. ب) متوسطة: ارتفاع درجة حرارة، حساسية شديدة. ج) بسيطة: تغير الفعاليات الحيوية، طفح جلدي موضعي بسيط، تحسس بسيط لا يحتاج الى علاج. د) لا توجد مضاعفات.</div></div>';
+    const aoa4 = [['قناني الدم', 'البلازما', 'الاقراص'], [wb, pl, pt], [], R.map(r => r[1]), R.map(r => { const v = msum(rep, months, r[0]); return v === '' ? 0 : v; })];
+    return { title: 'احصائية مصرف الدم', sheets: [{ name: 'منتج الدم', html: h1, aoa: aoa1 }, { name: 'مشتقات الدم', html: h3, aoa: aoa3 }, { name: 'مضاعفات النقل', html: h4, aoa: aoa4 }] };
+  }
+
+  // ----- UI -----
+  const nav = document.querySelector('.tab').parentNode;
+  const btn = document.createElement('button'); btn.className = 'tab'; btn.dataset.tab = 'monthly'; btn.textContent = '📅 الإحصائيات الشهرية';
+  const ioBtn = nav.querySelector('[data-tab="stats"]'); nav.insertBefore(btn, ioBtn ? ioBtn.nextSibling : null);
+  const sec = document.createElement('section'); sec.id = 'tab-monthly'; sec.className = 'panel';
+  tab_anchor();
+  function tab_anchor() { const ref = document.querySelector('#tab-stats'); ref.parentNode.insertBefore(sec, ref.nextSibling); }
+  sec.innerHTML = '<h2>📅 الإحصائيات الشهرية</h2><p class="hint">اختر الاستمارة والشهر. البرنامج يعبي ما يعرفه من سجلاته، والخانات الصفراء تكتبها بيدك وتنحفظ على هذا الجهاز لكل شهر. الاستمارتان منفصلتان تماماً.</p>' +
+    '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label>الاستمارة <select id="msRep"><option value="unit">احصائية مركز التبرع (4 اوراق)</option><option value="bank">احصائية مصرف الدم (3 اوراق)</option></select></label>' +
+    '' + bankSelectHtml('msBank') + '<label>من شهر <input type="month" id="msFrom"></label><label>إلى شهر <input type="month" id="msTo"></label><button type="button" id="msRun">عرض</button></div>' +
+    '<div class="row" style="margin-top:8px"><button type="button" id="msXlsx">Excel</button> <button type="button" id="msDoc">Word</button> <button type="button" id="msPrint">طباعة / PDF</button> <span id="msMsg" class="hint"></span></div><div id="msOut"></div>';
+  const $q = s => sec.querySelector(s);
+  fillBankSelects();
+  document.addEventListener('bankfilter', () => { if ($q('#msOut').innerHTML.trim()) $q('#msRun').click(); });
+  (function init() { const t = todayStr(), cur = t.slice(0, 7); st.from = st.to = cur; $q('#msFrom').value = cur; $q('#msTo').value = cur; })();
+  function months() { st.from = $q('#msFrom').value; st.to = $q('#msTo').value || st.from; st.rep = $q('#msRep').value; return monthsBetween(st.from, st.to); }
+  function run() {
+    const ms = months(), out = $q('#msOut');
+    if (!ms.length) { out.innerHTML = '<div class="empty">اختر الشهر (من، إلى).</div>'; st.out = null; return; }
+    const ed = ms.length === 1, rep = st.rep;
+    const r = rep === 'unit' ? buildUnit(ms, ed) : buildBank(ms, ed);
+    st.out = r; st.months = ms;
+    out.innerHTML = '<h3>' + esc(r.title) + ' — ' + esc(rangeLabel(ms)) + '</h3>' + (ed ? '' : '<p class="hint">فترة أكثر من شهر: الأرقام مجموع الأشهر (للتعديل اختر شهراً واحداً).</p>') + r.sheets.map(s => s.html).join('');
+  }
+  sec.addEventListener('change', e => {
+    const t = e.target;
+    if (t.id === 'msRep' || t.id === 'msFrom' || t.id === 'msTo') { if (t.id === 'msFrom' && (!$q('#msTo').value || $q('#msTo').value < t.value)) $q('#msTo').value = t.value; run(); return; }
+    if (t.classList && t.classList.contains('mi')) { const ms = months(); if (ms.length === 1) { mset(st.rep, ms[0], t.dataset.k, t.value); const y = window.scrollY; run(); window.scrollTo(0, y); } }
+  });
+  sec.addEventListener('click', e => {
+    const id = e.target.id;
+    if (id === 'msRun') run();
+    else if (id === 'msPrint') { run(); window.print(); }
+    else if (id === 'msXlsx' || id === 'msDoc') saveFile(id === 'msXlsx' ? 'xlsx' : 'doc');
+  });
+  btn.addEventListener('click', () => { switchTab('monthly'); run(); });
+  function saveFile(kind) {
+    if (!st.out) run(); if (!st.out) return;
+    const msg = $q('#msMsg'), name = (st.rep === 'unit' ? 'احصائية مركز التبرع ' : 'احصائية مصرف الدم ') + st.from + (st.to !== st.from ? '_' + st.to : '') + '.' + kind;
+    let data, mime;
+    if (kind === 'xlsx') {
+      if (typeof XLSX === 'undefined') { msg.textContent = 'مكتبة إكسل ما تحمّلت بعد، انتظر قليلاً وأعد المحاولة.'; return; }
+      const wb = XLSX.utils.book_new();
+      st.out.sheets.forEach(s => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s.aoa), s.name));
+      if (wb.Workbook === undefined) wb.Workbook = { Views: [{ RTL: true }] };
+      data = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }); mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    } else {
+      const tmp = document.createElement('div'); tmp.innerHTML = st.out.sheets.map(s => s.html).join('<br style="page-break-after:always">');
+      tmp.querySelectorAll('input').forEach(i => { const td = i.parentNode; td.textContent = i.value; });
+      tmp.querySelectorAll('table').forEach(t => { t.setAttribute('border', '1'); t.setAttribute('cellpadding', '4'); t.setAttribute('width', '100%'); });
+      data = '<html dir="rtl"><head><meta charset="utf-8"><style>td,th{text-align:center;border:1px solid #000}.lab{background:#4f8bd6;color:#fff}.ttl{background:#c00000;color:#fff;text-align:center;padding:8px}</style></head><body>' + tmp.innerHTML + '</body></html>';
+      mime = 'application/msword;charset=utf-8';
+    }
+    Promise.resolve(typeof saveFileViaCapacitor === 'function' ? saveFileViaCapacitor(name, data, mime) : false).then(done => {
+      if (!done) downloadBlob(new Blob([data], { type: mime }), name);
+      msg.textContent = 'تم حفظ الملف ' + name;
+    });
+  }
+  window.MS = { run, buildUnit, buildBank, mset, mget, st };
+})();
+
+</script>
+<script>
+/* purge.js: «تنظيف البيانات» (admin only). Deletes donors by a rule: everyone
+ * except infected, or a date range (optionally keeping infected). Safeguards:
+ * sync first, preview, forced export, tick, typed phrase, audit, a "purge
+ * marker" row in the cloud settings tab (written BEFORE deleting) that makes
+ * every other device apply the same rule to its own copy. */
+(function () {
+  'use strict';
+  if (typeof load !== 'function' || !window.FB) return;
+  const $ = s => document.querySelector(s);
+  const APPLIED_KEY = 'bloodDonors.purgeApplied.v1';
+  const MAX_OPS = 15000; // free tier: 20,000 writes a day
+  const SETTINGS_RANGE = 'الإعدادات!A2:E';
+  const infected = d => isInfected(d) || !!d.everInfected;
+  const inR = (x, r) => x >= r.from && x <= r.to;
+
+  // ---- the rule: same function on every device ----
+  function decide(d, rule) {
+    if (rule.keepInfected && infected(d)) return { a: 'inf' };
+    if (rule.kind === 'all') return { a: 'del' };
+    const ds = normalizeDonations(d.donations || d.lastDonation);
+    if (!ds.length) return { a: 'keep', why: 'nodate' };
+    const inn = ds.filter(x => inR(x, rule));
+    if (!inn.length) return { a: 'keep', why: 'outside' };
+    if (inn.length === ds.length) return { a: 'del' };
+    if (rule.mode === 'A') return { a: 'keep', why: 'partial' };
+    const out = ds.filter(x => !inR(x, rule));
+    const n = Object.assign({}, d, { tests: Object.assign({}, d.tests) });
+    n.donations = out; delete n.lastDonation;
+    const bh = Object.assign({}, d.bagHist || {});
+    Object.keys(bh).forEach(k => { if (inR(k, rule)) delete bh[k]; });
+    n.bagHist = bh;
+    const lastOld = ds[ds.length - 1];
+    if (inR(lastOld, rule)) { // last-visit fields described a visit that is gone
+      n.donationType = ''; n.accepted = ''; n.rejectionType = ''; n.rejectionReason = ''; n.rejectionExpiry = '';
+      n.barcode = ''; n.failReason = ''; n.campaign = '';
+    }
+    n.bagType = bh[out[out.length - 1]] || '';
+    return { a: 'trim', n };
+  }
+
+  // ---- apply on this device ----
+  const applied = () => { try { return JSON.parse(localStorage.getItem(APPLIED_KEY)) || []; } catch (e) { return []; } };
+  const setApplied = a => localStorage.setItem(APPLIED_KEY, JSON.stringify(a));
+  function applyLocal(rule, markerAt, keys) {
+    const list = load(), out = []; let del = 0, trim = 0; const names = new Set();
+    list.forEach(d => {
+      // only donors that were in the admin's snapshot, and never donors with unsynced edits
+      if (!keys || !keys.has(normalizePhone(d.phone)) || d.pendingSheetUpdate || (markerAt && !d.sheetPhone && d.createdAt && d.createdAt > markerAt)) { out.push(d); return; }
+      const r = decide(d, rule);
+      if (r.a === 'del') { del++; names.add(normPersonName(d.name)); }
+      else if (r.a === 'trim') { trim++; out.push(r.n); }
+      else out.push(d);
+    });
+    save(out);
+    let units = 0;
+    if (rule.blankNames && names.size) {
+      const cl = loadComponents();
+      cl.forEach(u => { if (u.donorName && names.has(normPersonName(u.donorName))) { u.donorName = ''; units++; } });
+      if (units) saveComponents(cl);
+    }
+    return { del, trim, units };
+  }
+  let lastCheck = 0;
+  window.applyPurgeMarkers = async function () { // checked on EVERY sync: a stale device must see a purge before it uploads anything
+    window.FB.dropSmall('settings');
+    const r = await sheetsGetRange(SETTINGS_RANGE);
+    if (!r || r.status !== 'ok') throw new Error('تعذّر فحص عمليات التنظيف السابقة، أعد المزامنة');
+    lastCheck = Date.now();
+    const marks = (r.rows || []).filter(x => x[0] === 'PURGE').sort((a, b) => String(a[3]).localeCompare(String(b[3])));
+    const chunks = {};
+    (r.rows || []).filter(x => x[0] === 'PURGEKEYS').forEach(x => { (chunks[x[1]] = chunks[x[1]] || {})[x[2]] = x[3]; });
+    const done = applied(); let any = false;
+    for (const m of marks) {
+      if (done.includes(m[1])) continue;
+      let rule; try { rule = JSON.parse(m[2]); } catch (e) { continue; }
+      const need = parseInt(m[4] || '0', 10), have = chunks[m[1]] || {};
+      if (Object.keys(have).length < need) continue; // incomplete marker: wait, never guess
+      const keys = new Set();
+      for (let i = 0; i < need; i++) { try { JSON.parse(have[i]).forEach(k => keys.add(k)); } catch (e) { continue; } }
+      const res = applyLocal(rule, m[3], keys);
+      await window.FB.resetCache(['donors', 'archive']);
+      done.push(m[1]); setApplied(done); any = true;
+      auditLog('تطبيق تنظيف البيانات على هذا الجهاز', 'حُذف ' + res.del + ' وعُدّل ' + res.trim + ' متبرع محلياً' + (res.units ? '، وأُزيل اسم المتبرع من ' + res.units + ' وحدة' : ''));
+    }
+    if (any && typeof renderAll === 'function') renderAll();
+  };
+
+  // ---- UI ----
+  const tab = $('#tab-sync'); if (!tab) return;
+  const box = document.createElement('div');
+  box.className = 'io-box danger'; box.id = 'purgeBox'; box.style.display = 'none';
+  box.innerHTML = '<h3>🧹 تنظيف البيانات (المدير فقط)</h3>' +
+    '<p>حذف <b>نهائي</b> من قاعدة البيانات المشتركة ومن كل أجهزة الموظفين (عند أول مزامنة لكل جهاز بعد التحديث). لا يمكن التراجع: الملف المصدَّر هو النسخة الوحيدة. الإحصائيات الشهرية القديمة تتغير بعد الحذف، فاطبعها أو صدّرها قبل.</p>' +
+    '<label>نوع الحذف <select id="pgKind"><option value="all">كل المتبرعين ماعدا المصابين</option><option value="range">المتبرعون بفترة (من تاريخ إلى تاريخ)</option></select></label>' +
+    '<div id="pgRange" style="display:none"><label>من <input type="date" id="pgFrom"></label> <label>إلى <input type="date" id="pgTo"></label>' +
+    '<label>متبرع بعض تبرعاته داخل الفترة <select id="pgMode"><option value="B">ب) احذف تواريخ الفترة فقط وابقِ الباقي</option><option value="A">أ) لا تلمسه إلا إذا كل تبرعاته داخل الفترة</option></select></label>' +
+    '<label class="chk"><input type="checkbox" id="pgKeepInf" checked> ماعدا المصابين (يبقى كل من أصيب بأي وقت)</label></div>' +
+    '<label class="chk"><input type="checkbox" id="pgBlank"> حذف اسماء المتبرعين من وحدات الدم أيضاً (الافتراضي: تبقى الأسماء)</label>' +
+    '<p class="hint">الاحتفاظ بالمصاب: من نتيجته إيجابية الآن أو أصيب سابقاً. وحدات الدم والمرضى والحملات لا تُحذف. متبرع بلا أي تاريخ تبرع لا يدخل في حذف الفترة.</p>' +
+    '<div class="actions"><button id="pgPreview" class="primary">1) مزامنة ومعاينة العدد</button></div><div id="pgOut"></div>' +
+    '<div class="actions"><button id="pgExport" disabled>2) تصدير نسخة كاملة (إكسل + JSON)</button></div><div id="pgExpMsg" class="hint"></div>' +
+    '<label class="chk"><input type="checkbox" id="pgTick" disabled> فتحت الملف المصدَّر وتأكدت أنه سليم</label>' +
+    '<label>3) اكتب العبارة للتأكيد: <b id="pgPhrase" dir="auto"></b> <input type="text" id="pgType" disabled autocomplete="off"></label>' +
+    '<div class="actions"><button id="pgGo" disabled>🗑️ حذف نهائي</button></div><div id="pgRes" class="hint"></div>';
+  tab.appendChild(box);
+
+  let pv = null, exported = false, busy = false;
+  const arDigits = s => String(s || '').replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776));
+  const phrase = () => pv ? 'احذف ' + pv.total : '';
+  function getRule() {
+    const kind = $('#pgKind').value;
+    if (kind === 'all') return { kind: 'all', keepInfected: true, blankNames: $('#pgBlank').checked };
+    return { kind: 'range', from: $('#pgFrom').value, to: $('#pgTo').value, mode: $('#pgMode').value, keepInfected: $('#pgKeepInf').checked, blankNames: $('#pgBlank').checked };
+  }
+  function ruleError(r) {
+    if (r.kind === 'range') {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(r.from) || !/^\d{4}-\d{2}-\d{2}$/.test(r.to)) return 'اختر تاريخ البداية والنهاية';
+      if (r.from > r.to) return 'تاريخ البداية بعد تاريخ النهاية';
+    }
+    return '';
+  }
+  function resetFlow() {
+    pv = null; exported = false;
+    $('#pgOut').innerHTML = ''; $('#pgExpMsg').textContent = ''; $('#pgRes').textContent = '';
+    $('#pgExport').disabled = true; $('#pgTick').checked = false; $('#pgTick').disabled = true;
+    $('#pgType').value = ''; $('#pgType').disabled = true; $('#pgPhrase').textContent = ''; $('#pgGo').disabled = true;
+  }
+  function updateGo() {
+    const okTyped = pv && arDigits($('#pgType').value).replace(/\s+/g, ' ').trim() === phrase();
+    $('#pgTick').disabled = !exported;
+    $('#pgType').disabled = !(exported && $('#pgTick').checked);
+    $('#pgGo').disabled = !(pv && pv.total > 0 && !pv.tooBig && exported && $('#pgTick').checked && okTyped) || busy;
+  }
+  ['pgKind', 'pgFrom', 'pgTo', 'pgMode', 'pgKeepInf', 'pgBlank'].forEach(id => $('#' + id).addEventListener('change', () => {
+    $('#pgRange').style.display = $('#pgKind').value === 'range' ? '' : 'none';
+    resetFlow();
+  }));
+  $('#pgTick').addEventListener('change', updateGo);
+  $('#pgType').addEventListener('input', updateGo);
+
+  const hash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0; return h.toString(36) + str.length; };
+  function plan(rows, rule, toRow) {
+    const c = { total: rows.length, del: [], trim: [], inf: 0, keep: 0, nodate: 0, partial: 0 };
+    rows.forEach(r => {
+      const d = rowToDonor(r.cells), x = decide(d, rule);
+      const sg = '#' + hash(JSON.stringify(r.cells));
+      if (x.a === 'del') c.del.push({ id: r.id, name: d.name, phone: d.phone, sig: sg });
+      else if (x.a === 'trim') c.trim.push({ id: r.id, ts: r.ts, cells: toRow(x.n), phone: d.phone, sig: sg });
+      else if (x.a === 'inf') c.inf++;
+      else { c.keep++; if (x.why === 'nodate') c.nodate++; if (x.why === 'partial') c.partial++; }
+    });
+    return c;
+  }
+  async function compute() {
+    try { window.FB.forceNext(); } catch (e) { /* ignore */ }
+    await doSync(true); // applies earlier purges first and uploads unsynced donors
+    const rule = getRule();
+    const ar = await callBridgeAsync('sheetsGetRowsIds', 'الأرشيف!A2:V');
+    const dd = await callBridgeAsync('sheetsGetRowsIds', 'المتبرعون!A2:Z');
+    if (ar.status !== 'ok' || dd.status !== 'ok') throw new Error('تعذّرت قراءة القاعدة المشتركة');
+    const donors = plan(dd.rows, rule, donorToRow);
+    const arch = plan(ar.rows, rule, donorToArchiveRow);
+    let units = [];
+    if (rule.blankNames) {
+      const names = new Set(donors.del.concat(arch.del).map(x => normPersonName(x.name)));
+      const cr = await callBridgeAsync('sheetsGetRowsIds', 'مشتقات الدم!A2:L');
+      if (cr.status !== 'ok') throw new Error('تعذّرت قراءة وحدات الدم');
+      units = cr.rows.filter(r => r.cells[1] && names.has(normPersonName(r.cells[1]))).map(r => { const c = r.cells.slice(); c[1] = ''; return { id: r.id, ts: r.ts, cells: c }; });
+    }
+    const keyList = Array.from(new Set(donors.del.concat(donors.trim).concat(arch.del).concat(arch.trim).map(x => normalizePhone(x.phone)).filter(Boolean))).sort();
+    const sig = hash(JSON.stringify([donors.del.map(x => x.id + x.sig), donors.trim.map(x => x.id + x.sig), arch.del.map(x => x.id + x.sig), arch.trim.map(x => x.id + x.sig), units.map(x => x.id + x.cells.join('|'))]));
+    const ops = donors.del.length + donors.trim.length + arch.del.length + arch.trim.length + units.length;
+    return { rule, sig, keyList, donors, arch, units, rows: { donors: dd.rows, archive: ar.rows }, total: donors.del.length + donors.trim.length, ops, tooBig: ops > MAX_OPS };
+  }
+  function line(t, c) {
+    return '<tr><td>' + t + '</td><td>' + c.total + '</td><td>' + c.del.length + '</td><td>' + c.trim.length + '</td><td>' + c.inf + '</td><td>' + c.keep + '</td></tr>';
+  }
+  function showPreview(p) {
+    const r = p.rule;
+    let h = '<p><b>القاعدة:</b> ' + (r.kind === 'all' ? 'حذف كل المتبرعين ماعدا المصابين' : 'فترة ' + esc(r.from) + ' إلى ' + esc(r.to) + (r.mode === 'B' ? ' — حذف تواريخ الفترة فقط' : ' — لا حذف إلا لمن كل تبرعاته داخل الفترة') + (r.keepInfected ? ' — ماعدا المصابين' : ' — بما فيهم المصابون')) + '</p>';
+    h += '<table class="tbl"><tr><th></th><th>الإجمالي</th><th>يُحذف كلياً</th><th>تُحذف تواريخه فقط</th><th>يبقى (مصاب)</th><th>يبقى (غيره)</th></tr>' + line('المتبرعون', p.donors) + line('الأرشيف', p.arch) + '</table>';
+    h += '<p>بين من يبقون: ' + p.donors.nodate + ' بلا تاريخ تبرع، ' + p.donors.partial + ' بعض تبرعاتهم خارج الفترة (النمط أ).</p>';
+    h += '<p>أسماء المتبرعين على وحدات الدم: ' + (r.blankNames ? 'ستُحذف من ' + p.units.length + ' وحدة' : 'تبقى') + '.</p>';
+    h += '<p>عدد عمليات الكتابة على قاعدة البيانات: <b>' + p.ops + '</b> من حد يومي مجاني 20000' + (p.tooBig ? ' — <b>كبير جداً لمرة واحدة. قسّم الحذف إلى فترات أصغر على أيام مختلفة.</b>' : '') + '.</p>';
+    h += p.total ? '<p>سيتأثر <b>' + p.total + '</b> متبرع في جدول المتبرعين.</p>' : '<p>لا يوجد ما يُحذف بهذه القاعدة.</p>';
+    $('#pgOut').innerHTML = h;
+  }
+  $('#pgPreview').addEventListener('click', async () => {
+    if (busy) return; resetFlow();
+    const rule = getRule(), er = ruleError(rule);
+    if (er) { $('#pgOut').textContent = er; return; }
+    if (!syncSignedIn()) { $('#pgOut').textContent = 'سجّل الدخول أولاً'; return; }
+    busy = true; $('#pgOut').textContent = 'جارٍ المزامنة وحساب المعاينة…';
+    try {
+      pv = await compute(); showPreview(pv);
+      $('#pgExport').disabled = !(pv.total > 0 && !pv.tooBig);
+      $('#pgPhrase').textContent = phrase();
+    } catch (e) { pv = null; $('#pgOut').textContent = 'تعذّرت المعاينة: ' + (e.message || ''); }
+    finally { busy = false; updateGo(); }
+  });
+  $('#pgExport').addEventListener('click', async () => {
+    if (!pv) return;
+    const out = $('#pgExpMsg'); out.textContent = 'جارٍ التصدير…';
+    try {
+      if (typeof XLSX === 'undefined') throw new Error('مكتبة إكسل ما تحمّلت بعد، انتظر قليلاً وأعد المحاولة');
+      const day = todayStr();
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([HEADERS, ...pv.rows.donors.map(r => r.cells)]), 'المتبرعون');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([HEADERS.slice(0, 22), ...pv.rows.archive.map(r => r.cells)]), 'الأرشيف');
+      const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      const xn = 'purge-backup-' + day + '.xlsx', jn = 'purge-backup-' + day + '.json';
+      const json = JSON.stringify({ app: 'bloodDonors', kind: 'purge-backup', exportedAt: new Date().toISOString(), rule: pv.rule, donors: pv.rows.donors.map(r => r.cells), archive: pv.rows.archive.map(r => r.cells) });
+      const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      if (!(await saveFileViaCapacitor(xn, buf, mime))) downloadBlob(new Blob([buf], { type: mime }), xn);
+      if (!(await saveFileViaCapacitor(jn, json, 'application/json'))) downloadBlob(new Blob([json], { type: 'application/json' }), jn);
+      exported = true;
+      out.textContent = 'تم تصدير ' + pv.rows.donors.length + ' متبرع و ' + pv.rows.archive.length + ' من الأرشيف إلى ' + xn + ' و ' + jn + '. افتح الملف وتأكد منه ثم علّم المربع.';
+    } catch (e) { exported = false; out.textContent = 'تعذّر التصدير: ' + (e.message || ''); }
+    updateGo();
+  });
+  window.FBPurgeProgress = (slug, n, tot) => { const el = $('#pgRes'); if (el && busy) el.textContent = 'جارٍ الحذف… ' + slug + ' ' + n + '/' + tot; };
+  $('#pgGo').addEventListener('click', async () => {
+    if (busy || !pv) return;
+    if (getAuth().role !== 'admin') { $('#pgRes').textContent = 'للمدير فقط'; return; }
+    busy = true; updateGo();
+    const res = $('#pgRes'); const old = pv;
+    try {
+      res.textContent = 'إعادة الفحص قبل الحذف…';
+      const fresh = await compute();
+      if (JSON.stringify(fresh.rule) !== JSON.stringify(old.rule) || fresh.total !== old.total || fresh.ops !== old.ops || fresh.sig !== old.sig) {
+        pv = fresh; exported = false; showPreview(pv); $('#pgPhrase').textContent = phrase();
+        throw new Error('تغيّرت البيانات منذ المعاينة (عدد المتأثرين الآن ' + fresh.total + '). صدّر نسخة جديدة وأعد التأكيد.');
+      }
+      const id = 'p' + Date.now().toString(36);
+      auditLog('تنظيف البيانات - بدء', 'قاعدة: ' + JSON.stringify(old.rule) + ' — حذف كلي ' + old.donors.del.length + ' وتعديل ' + old.donors.trim.length + ' من المتبرعين، الأرشيف: حذف ' + old.arch.del.length + ' وتعديل ' + old.arch.trim.length + ' — معرف ' + id);
+      try { await syncAudit(); } catch (e) { /* uploaded later */ }
+      res.textContent = 'كتابة علامة التنظيف…';
+      const CH = 1000, nch = Math.ceil(old.keyList.length / CH);
+      const rowsM = [];
+      for (let i = 0; i < nch; i++) rowsM.push(['PURGEKEYS', id, String(i), JSON.stringify(old.keyList.slice(i * CH, (i + 1) * CH))]);
+      rowsM.push(['PURGE', id, JSON.stringify(old.rule), new Date().toISOString(), String(nch)]); // head row last: complete marker
+      const mk = await sheetsAppendRange('الإعدادات!A:E', rowsM);
+      if (!mk || mk.status !== 'ok') throw new Error('تعذّر كتابة العلامة، لم يُحذف شيء: ' + ((mk && mk.message) || ''));
+      const call = async (m, slug, arr) => { if (!arr.length) return; const r = await callBridgeAsync(m, slug, JSON.stringify(arr)); if (r.status !== 'ok') throw new Error(r.message || 'فشل'); };
+      await call('sheetsUpdateIds', 'donors', old.donors.trim);
+      await call('sheetsUpdateIds', 'archive', old.arch.trim);
+      await call('sheetsDeleteIds', 'donors', old.donors.del.map(x => x.id));
+      await call('sheetsDeleteIds', 'archive', old.arch.del.map(x => x.id));
+      await call('sheetsUpdateIds', 'components', old.units);
+      applyLocal(old.rule, null, new Set(old.keyList));
+      const ap = applied(); ap.push(id); setApplied(ap);
+      auditLog('تنظيف البيانات - انتهاء', 'حُذف ' + old.donors.del.length + ' وعُدّل ' + old.donors.trim.length + ' (المتبرعون)، حُذف ' + old.arch.del.length + ' وعُدّل ' + old.arch.trim.length + ' (الأرشيف)' + (old.units.length ? '، أُزيل الاسم من ' + old.units.length + ' وحدة' : '') + ' — معرف ' + id);
+      try { await syncAudit(); } catch (e) { /* later */ }
+      renderAll();
+      res.textContent = 'تم. حُذف ' + old.donors.del.length + ' متبرع وعُدّل ' + old.donors.trim.length + ' من القاعدة المشتركة، وطُبّق على هذا الجهاز. بقية الأجهزة تُنظَّف عند أول مزامنة لها.';
+      pv = null; exported = false; $('#pgOut').innerHTML = ''; $('#pgPhrase').textContent = '';
+      $('#pgTick').checked = false; $('#pgType').value = ''; $('#pgExport').disabled = true;
+    } catch (e) {
+      res.textContent = 'لم يكتمل: ' + (e.message || '') + ' — إذا بدأ الحذف أعد المعاينة والحذف لإكمال ما تبقى (نفس القاعدة).';
+    } finally { busy = false; updateGo(); }
+  });
+
+  function show() { box.style.display = (getAuth().status === 'signed_in' && getAuth().role === 'admin') ? '' : 'none'; }
+  setInterval(show, 1500); show();
+})();
 
 </script>
 <script>
@@ -5482,7 +6646,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
 
   const adm = document.createElement('div');
   adm.className = 'io-box'; adm.id = 'fbAdminBox'; adm.style.display = 'none';
-  adm.innerHTML = '<h3>👥 المستخدمون (المدير فقط)</h3><p>وافق على الحسابات الجديدة وحدّد الدور: مدير، مدخل (يسجل ويعدّل)، قارئ (يبحث فقط).</p>' +
+  adm.innerHTML = '<h3>👥 المستخدمون (المدير فقط)</h3><p>وافق على الحسابات الجديدة الموظف الجديد يُسجَّل تلقائياً بقراءة وكتابة (مدخل). الدور الآخر: مدير.</p>' +
     '<div class="actions"><button id="btnUsersRefresh">🔄 تحديث القائمة</button></div><div id="fbUsers"></div>' +
     '<h3 style="margin-top:16px">🔐 كود الدعوة للتسجيل</h3><p>بدون كود: أي واحد يقدر يسجل حساب (وينتظر موافقتك). مع كود: لازم يكتب الكود الصحيح حتى ينشأ حسابه. اترك الحقل فارغاً واحفظ لإلغاء الكود.</p>' +
     '<div class="actions"><input type="text" id="inviteCode" dir="ltr" placeholder="مثال: Dm-2026-xyz" style="text-align:left"><button id="btnSaveInvite" class="primary">💾 حفظ الكود</button></div><p id="inviteMsg" class="hint"></p>';
@@ -5505,11 +6669,14 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     try {
       const list = await window.FB.listUsers();
       list.sort((a, b) => Number(a.active) - Number(b.active) || a.name.localeCompare(b.name));
-      box.innerHTML = '<table class="tbl"><tr><th>الاسم</th><th>المستخدم</th><th>الدور</th><th>الحالة</th><th></th></tr>' + list.map(u =>
+      const viewers = list.filter(u => u.role === 'viewer');
+      box.innerHTML = (viewers.length ? '<p class="hint">يوجد ' + viewers.length + ' حساب بصلاحية قراءة فقط (قديمة). <button id="btnViewersToEntry" class="primary">منحهم القراءة والكتابة</button></p>' : '') + '<table class="tbl"><tr><th>الاسم</th><th>المستخدم</th><th>الدور</th><th>الحالة</th><th></th></tr>' + list.map(u =>
         '<tr data-uid="' + esc(u.uid) + '"><td>' + esc(u.name) + '</td><td dir="ltr">' + esc(u.username) + '</td>' +
-        '<td><select class="uRole"><option value="entry"' + (u.role === 'entry' ? ' selected' : '') + '>مدخل</option><option value="viewer"' + (u.role === 'viewer' ? ' selected' : '') + '>قارئ</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>مدير</option></select></td>' +
+        '<td><select class="uRole"><option value="entry"' + (u.role !== 'admin' ? ' selected' : '') + '>مدخل (قراءة وكتابة)</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>مدير</option></select></td>' +
         '<td>' + (u.active ? '✅ مفعّل' : '⏳ بانتظار الموافقة') + '</td>' +
         '<td><button class="uSave primary" data-act="' + (u.active ? 'off' : 'on') + '">' + (u.active ? 'تعطيل' : 'موافقة') + '</button> <button class="uRoleSave">حفظ الدور</button></td></tr>').join('') + '</table>';
+      const bv = $('#btnViewersToEntry');
+      if (bv) bv.addEventListener('click', async () => { try { for (const u of viewers) await window.FB.setUser(u.uid, u.active, 'entry'); } catch (e) { alert('تعذّر الحفظ: ' + (e.message || '')); } renderUsers(); });
     } catch (e) { box.textContent = 'تعذّر تحميل المستخدمين: ' + (e.message || ''); }
   }
   $('#btnUsersRefresh').addEventListener('click', renderUsers);
