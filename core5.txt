@@ -204,7 +204,6 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
-<div style="background:#b45309;color:#fff;text-align:center;padding:6px;font-weight:700">نسخة تجريبية: بيانات وهمية فقط، لا تدخل بيانات حقيقية</div>
 <header>
   <div class="moh-band">
     <div class="moh-titles">
@@ -701,7 +700,7 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
   <section id="tab-sync" class="panel">
     <h2>قاعدة البيانات المشتركة</h2>
     <div class="io-box">
-      <h3>☁️ قاعدة البيانات المشتركة (نسخة تجريبية)</h3>
+      <h3>☁️ قاعدة البيانات المشتركة</h3>
       <p>المزامنة ترفع المتبرعين الجدد من هذا الجهاز إلى قاعدة البيانات المشتركة، وتنزّل المتبرعين المسجلين في الجدول من المخولين الآخرين. الحفظ في قاعدة البيانات يكون بإضافة صفوف جديدة فقط، فلا يمسح أحد بيانات الآخر. قبل إضافة متبرع جديد يفحص التطبيق رقم الهاتف في الجدول ويحذّر إذا كان مسجلاً.</p>
       <p id="syncStatus">جارٍ التحقق من حالة تسجيل الدخول…</p>
       <p id="syncSetupNote" class="hint" style="display:none">المزامنة غير مفعّلة بعد: أضف إعدادات Firebase في ملف firebase-config.js.</p>
@@ -763,6 +762,19 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
   <!-- ===== Import / Export ===== -->
   <section id="tab-io" class="panel">
     <h2>استيراد وتصدير إكسل</h2>
+    <div class="io-box" id="ioFilterBox">
+      <h3>🔎 فلاتر الاستيراد والتصدير (اختياري)</h3>
+      <p class="hint">بدون أي فلتر = كل البيانات. الفلاتر تُطبَّق على التصدير وعلى الاستيراد معاً. الأعمدة تبقى 26 عموداً.</p>
+      <div class="filters">
+        <label>من تاريخ تبرع <input type="date" id="ioFrom"></label>
+        <label>إلى تاريخ <input type="date" id="ioTo"></label>
+        <label>المصرف / المركز <select id="ioBank"></select></label>
+        <label>فلتر بقيمة معينة <select id="ioField"></select></label>
+        <label>القيمة <select id="ioValue"></select></label>
+        <button type="button" id="ioClear">مسح الفلاتر</button>
+      </div>
+      <p id="ioFilterNote" class="hint"></p>
+    </div>
     <div class="io-box">
       <h3>📥 استيراد من إكسل</h3>
       <p>ارفع ملف إكسل (.xlsx أو .csv) بنفس أعمدة جدول الاستيراد (26 عموداً). الصفوف التي فيها الاسم ورقم الهاتف وفصيلة الدم تُستورد، والصفوف الناقصة تُتجاهل مع تقرير بالأخطاء. حالة «مصاب او غير مصاب» تُحسب تلقائياً من نتائج الفحوصات ولا تُقرأ من الملف. عمود «تاريخ التبرع» قد يحتوي عدة تواريخ مفصولة بفاصلة (مثال: 2026-09-10, 2026-12-03). عمودا «دائرة الصحة» و«اسم المصرف أو المركز» إذا كانا فارغين في الملف يُملآن تلقائياً من بيانات المؤسسة المحفوظة في التطبيق.</p>
@@ -774,7 +786,7 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
     </div>
     <div class="io-box">
       <h3>📤 تصدير إلى إكسل</h3>
-      <p>تصدير كل المتبرعين المسجلين إلى ملف إكسل (.xlsx) بالأعمدة الـ23 نفسها.</p>
+      <p>تصدير كل المتبرعين المسجلين إلى ملف إكسل (.xlsx) بالأعمدة الـ26 نفسها.</p>
       <button id="doExport" class="primary">تصدير كل المتبرعين إلى إكسل</button>
       <button id="doExportCsv">تصدير كملف CSV</button>
       <div id="exportResult"></div>
@@ -819,6 +831,7 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
       <p><b>ز2) التبرع الفاشل وزيادة.</b> بنموذج التسجيل اختر نوع التبرع «فاشل» فيظهر مربع «سبب الفشل» (اكتب السبب). التبرع الفاشل وتبرع «زيادة» يُحسبان ضمن إجمالي التبرعات بالإحصائيات الشهرية؛ والمرفوض بالفحص الاولي ليس تبرعاً ولا كيس مُتلف. سبب الفشل يحدد سبب الإتلاف تلقائياً.</p>
       <p><b>ز3) أعمدة الاستيراد والتصدير (26 عموداً).</b> كل ملف تصدير او نسخة احتياطية فيه: الاسم، المواليد، فصيلة الدم، الهاتف، العنوان، تاريخ التبرع، مصاب او غير مصاب، نتائج الفحوصات الخمسة، المدخل، نوع التبرع، مقبول أم مرفوض، باركود الكيس، دائرة الصحة، المصرف أو المركز، الجنس، نوع الرفض، سبب الرفض، تاريخ انتهاء الرفض، الحملة، نوع الكيس، أنواع الأكياس حسب التبرع، سبب الفشل. نفس الأعمدة تُقرأ عند الاستيراد، فالملف المصدَّر يرجع كما هو.</p>
       <p><b>ز4) استيراد المصابين فقط.</b> بتبويب «استيراد / تصدير» علّم «استيراد المصابين فقط» قبل الاستيراد: يُستورد فقط من نتيجته «إيجابي» او عموده «مصاب او غير مصاب» = مصاب، والباقي يُتخطى. المعاينة تعرض: صفوف الملف، المصابون، المتخطّون. منع التكرار نفسه (الهاتف او الباركود او الاسم + المواليد).</p>
+      <p><b>ز6) فلاتر الاستيراد والتصدير.</b> أعلى تبويب «استيراد / تصدير» ثلاثة فلاتر اختيارية: فترة تاريخ التبرع، قائمة المصرف / المركز، وقائمة «فلتر بقيمة معينة» (اختر الحقل ثم القيمة، مثل الفصيلة أو الجنس أو نوع التبرع أو الحملة أو الحالة مصاب/غير مصاب). تُطبَّق على التصدير (يُصدَّر المطابقون فقط) وعلى الاستيراد (يُستورد المطابقون فقط، ومعها «المصابين فقط» إن علّمتها). بدون فلاتر = كل البيانات. النسخة الاحتياطية الكاملة لا تتأثر بالفلاتر.</p>
       <p><b>ز5) تنظيف البيانات (للمدير فقط، حذف نهائي).</b> تبويب «قاعدة البيانات المشتركة» آخر قسم. اختر: حذف كل المتبرعين ماعدا المصابين، او حذف بفترة من تاريخ إلى تاريخ (النمط ب: تُحذف تواريخ الفترة فقط ويبقى المتبرع بتبرعاته الأخرى ويُحذف كلياً اذا كل تبرعاته داخل الفترة؛ النمط أ: لا يُمس إلا من كل تبرعاته داخل الفترة). من أصيب بأي وقت يبقى دائماً. الخطوات: 1) مزامنة ومعاينة العدد، 2) تصدير نسخة كاملة (إكسل + JSON) وافتحها وتأكد، علّم المربع، 3) اكتب «احذف» + العدد. اسماء المتبرعين على وحدات الدم تبقى إلا اذا علّمت مربع حذفها. بقية الأجهزة تتنظف عند اول مزامنة لها، لذلك حدّث التطبيق على كل الأجهزة قبل التنظيف. الإحصائيات الشهرية القديمة تتغير بعد الحذف، اطبعها قبل.</p>
       <p><b>ح) التحديث.</b> اذا جاء تحديث جديد يتغير الزر الاعلى الى «تحديث متوفر». اضغطه (او اضغط «التحقق من وجود تحديث» بتبويب المزامنة) ثم «تطبيق التحديث الآن». بياناتك ما تضيع. ما تحتاج تغيّر اي شي بالمستودع.</p>
       <p><b>ط) المزامنة.</b> «مزامنة الآن» ترفع تسجيلاتك وتنزل تسجيلات الزملاء. تلقائياً تتم عند الدخول وبعد الحفظ. القراءات قليلة لأن التطبيق ينزل التغييرات الجديدة فقط.</p>
@@ -1411,7 +1424,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-07.0743';
+const BUILD_ID = '2026-12-07.0845';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -2839,6 +2852,7 @@ function switchTab(name) {
   hideNameSuggestions();
   $$('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+  if (name === 'io' && typeof ioFillSelects === 'function') ioFillSelects();
   if (name === 'list') renderList();
   if (name === 'search') renderSearch();
   if (name === 'infected') renderInfected();
@@ -3157,11 +3171,48 @@ $('#importFile').addEventListener('change', async e => {
     $('#importResult').textContent = 'تعذّرت قراءة الملف: ' + err.message;
   }
 });
+// ---------- import / export filters (date range, bank, one field = value) ----------
+const IO_FIELDS = [['', 'بدون'], ['blood', 'فصيلة الدم'], ['gender', 'الجنس'], ['donationType', 'نوع التبرع'], ['bagType', 'نوع الكيس'], ['accepted', 'القبول'], ['campaign', 'الحملة'], ['enteredBy', 'أدخله'], ['rejectionType', 'نوع الرفض'], ['inf', 'مصاب / غير مصاب']];
+function ioFieldVal(d, f) {
+  if (f === 'inf') return (d.everInfected || isInfected(d) || anyPositiveTest(d) || d.infFlag) ? 'مصاب' : 'غير مصاب';
+  return String(d[f] ?? '').trim();
+}
+function ioFilterOf() { return { from: $('#ioFrom').value, to: $('#ioTo').value, bank: $('#ioBank').value, field: $('#ioField').value, value: $('#ioValue').value }; }
+function ioActive(f) { return !!(f.from || f.to || f.bank || (f.field && f.value)); }
+function ioMatch(d, f) {
+  if (f.from || f.to) {
+    const ds = (d.donations || []).filter(Boolean);
+    if (!ds.some(x => (!f.from || x >= f.from) && (!f.to || x <= f.to))) return false;
+  }
+  if (f.bank) { const b = String(d.bloodBank || '').trim(); if (f.bank === BANK_NONE ? b : b !== f.bank) return false; }
+  if (f.field && f.value && ioFieldVal(d, f.field) !== f.value) return false;
+  return true;
+}
+function ioApply(list) { const f = ioFilterOf(); return ioActive(f) ? list.filter(d => ioMatch(d, f)) : list; }
+function ioFillSelects() {
+  if (!$('#ioBank')) return;
+  const fs = $('#ioField'), fb = $('#ioBank'), fv = $('#ioValue');
+  if (!fs.options.length) fs.innerHTML = IO_FIELDS.map(x => '<option value="' + x[0] + '">' + x[1] + '</option>').join('');
+  const src = load().concat(importParsed || []);
+  const banks = Array.from(new Set(src.map(d => String(d.bloodBank || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'ar'));
+  const cb = fb.value; fb.innerHTML = '<option value="">كل المصارف</option>' + banks.map(b => '<option value="' + esc(b) + '">' + esc(b) + '</option>').join('') + '<option value="' + BANK_NONE + '">غير محدد</option>'; fb.value = cb;
+  if (fb.value !== cb) fb.value = '';
+  const cv = fv.value, f = fs.value;
+  const vals = f ? Array.from(new Set(src.map(d => ioFieldVal(d, f)).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'ar')) : [];
+  fv.innerHTML = '<option value="">' + (f ? 'اختر القيمة' : '—') + '</option>' + vals.map(v => '<option value="' + esc(v) + '">' + esc(v) + '</option>').join(''); fv.value = cv;
+  if (fv.value !== cv) fv.value = '';
+  fv.disabled = !f;
+  const act = ioActive(ioFilterOf());
+  $('#ioFilterNote').textContent = act ? '⚠️ فلاتر مفعّلة: المصدَّر والمستورد سيكون المطابق فقط.' : '';
+}
+['ioFrom', 'ioTo', 'ioBank', 'ioField', 'ioValue'].forEach(id => $('#' + id).addEventListener('change', () => { if (id === 'ioField') $('#ioValue').value = ''; ioFillSelects(); if (importParsed.length) renderImportPreview(); }));
+$('#ioClear').addEventListener('click', () => { ['ioFrom', 'ioTo', 'ioBank', 'ioField', 'ioValue'].forEach(id => { $('#' + id).value = ''; }); ioFillSelects(); if (importParsed.length) renderImportPreview(); });
 function renderImportPreview() {
   try {
     const only = $('#importInfOnly') && $('#importInfOnly').checked;
     const all = importParsed, errors = importErrors;
-    const parsed = only ? all.filter(d => anyPositiveTest(d) || d.infFlag) : all;
+    const parsed = ioApply(only ? all.filter(d => anyPositiveTest(d) || d.infFlag) : all);
+    ioFillSelects();
     pendingImport = parsed;
     $('#importPreview').innerHTML = (only ? `<p>صفوف الملف: ${all.length} — مصابون (سيُستوردون): ${parsed.length} — متخطّون (غير مصابين): ${all.length - parsed.length}</p>` : '') + (parsed.length
       ? `<table class="preview"><tr><th>الاسم</th><th>الهاتف</th><th>الفصيلة</th><th>الحالة</th></tr>${parsed.slice(0, 5).map(d => `<tr><td>${esc(d.name)}</td><td dir="ltr">${esc(d.phone)}</td><td>${esc(d.blood)}</td><td>${esc(infectionStatus(d))}</td></tr>`).join('')}</table><p>جاهز للاستيراد: ${parsed.length} متبرع${parsed.length > 5 ? ' (عرض أول 5)' : ''}</p>`
@@ -3277,8 +3328,8 @@ function downloadBlob(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 $('#doExport').addEventListener('click', async () => {
-  const list = load();
-  if (!list.length) { toast('لا يوجد متبرعون للتصدير'); return; }
+  const list = ioApply(load());
+  if (!list.length) { toast(ioActive(ioFilterOf()) ? 'لا يوجد متبرعون يطابقون الفلاتر' : 'لا يوجد متبرعون للتصدير'); return; }
   const name = fileName('xlsx');
   if (typeof XLSX !== 'undefined') {
     const ws = XLSX.utils.aoa_to_sheet([HEADERS, ...list.map(donorToRow)]);
@@ -3293,8 +3344,8 @@ $('#doExport').addEventListener('click', async () => {
   }
 });
 $('#doExportCsv').addEventListener('click', async () => {
-  const list = load();
-  if (!list.length) { toast('لا يوجد متبرعون للتصدير'); return; }
+  const list = ioApply(load());
+  if (!list.length) { toast(ioActive(ioFilterOf()) ? 'لا يوجد متبرعون يطابقون الفلاتر' : 'لا يوجد متبرعون للتصدير'); return; }
   const escCsv = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const csv = '﻿' + [HEADERS, ...list.map(donorToRow)].map(r => r.map(escCsv).join(',')).join('\r\n');
   const name = fileName('csv');
@@ -6724,7 +6775,6 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
  g.id='fbGate';
  g.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:#7f1d1d;display:none;overflow:auto;direction:rtl;font-family:Tajawal,sans-serif');
  g.innerHTML='<div style="max-width:420px;margin:0 auto;padding:24px 16px">'+
- '<div style="background:#b45309;color:#fff;text-align:center;padding:6px;font-weight:700;border-radius:8px;margin-bottom:14px">نسخة تجريبية: بيانات وهمية فقط</div>'+
  '<div style="background:#fff;border-radius:16px;padding:20px">'+
  '<h2 style="margin:0 0 12px;color:#166534;text-align:center">سجل المتبرعين بالدم</h2>'+
  '<div id="gLogin"><h3 style="margin:0 0 8px">تسجيل الدخول</h3>'+
