@@ -198,6 +198,10 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
 /* min-stock table inputs */
 .min-stock{width:64px;min-height:36px;padding:4px 6px;font-size:14px;text-align:center}
 
+.selbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.selchk{font-size:13px;font-weight:400;background:#fef3c7;border-radius:6px;padding:2px 6px}
+
+.logo-box{width:64px;height:64px;flex:0 0 64px;border:2px dashed rgba(255,255,255,.6);border-radius:12px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;line-height:1.3;color:#fff;cursor:pointer;overflow:hidden;margin-inline-end:10px}.logo-box.has{border-style:solid;background:#fff}.logo-box img{width:100%;height:100%;object-fit:contain}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -206,6 +210,11 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
 <body>
 <header>
   <div class="moh-band">
+    <div id="logoBox" class="logo-box" title="اضغط لاختيار صورة / شعار من المعرض">
+      <img id="logoImg" alt="" style="display:none">
+      <span id="logoHint">🖼️<br>اضغط لاختيار<br>صورة</span>
+      <input type="file" id="logoFile" accept="image/*" style="display:none">
+    </div>
     <div class="moh-titles">
       <div class="moh-name">سجل المتبرعين بالدم</div>
       <div class="moh-inst"><span id="headerDirectorate">دائرة الصحة: —</span> • <span id="headerBloodBank">المصرف / المركز: —</span></div>
@@ -709,6 +718,7 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
       <div class="actions">
         <button id="btnSignIn" class="primary">🔑 تسجيل الدخول</button>
         <button id="btnSignOut" style="display:none">تسجيل الخروج</button>
+        <button id="btnChangePw" style="display:none">🔒 تغيير كلمة المرور</button>
         <button id="btnSync" class="primary" disabled>🔄 مزامنة الآن</button>
       </div>
       <p id="lastSync" class="hint"></p>
@@ -833,6 +843,8 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
       <p><b>ز4) استيراد المصابين فقط.</b> بتبويب «استيراد / تصدير» علّم «استيراد المصابين فقط» قبل الاستيراد: يُستورد فقط من نتيجته «إيجابي» او عموده «مصاب او غير مصاب» = مصاب، والباقي يُتخطى. المعاينة تعرض: صفوف الملف، المصابون، المتخطّون. منع التكرار نفسه (الهاتف او الباركود او الاسم + المواليد).</p>
       <p><b>ز6) فلاتر الاستيراد والتصدير.</b> أعلى تبويب «استيراد / تصدير» ثلاثة فلاتر اختيارية: فترة تاريخ التبرع، قائمة المصرف / المركز، وقائمة «فلتر بقيمة معينة» (اختر الحقل ثم القيمة، مثل الفصيلة أو الجنس أو نوع التبرع أو الحملة أو الحالة مصاب/غير مصاب). تُطبَّق على التصدير (يُصدَّر المطابقون فقط) وعلى الاستيراد (يُستورد المطابقون فقط، ومعها «المصابين فقط» إن علّمتها). بدون فلاتر = كل البيانات. النسخة الاحتياطية الكاملة لا تتأثر بالفلاتر.</p>
       <p><b>ز7) إزالة المكررين.</b> بتبويب «قاعدة البيانات المشتركة» (للمدير) قسم «إزالة المتبرعين المكررين»: اضغط «معاينة» ثم «حذف المكررات». يُبقي نسخة واحدة لكل متبرع مع كل تبرعاته ويحذف الزائد.</p>
+      <p><b>ز8) حذف المتبرعين المحددين.</b> للمدير: بتبويب «قائمة المتبرعون» ضع علامة ✓ على كل متبرع (أو «تحديد الكل»). عند وجود تحديد يظهر زر «حذف المحددين». يفتح قسم «تنظيف البيانات» بنفس الضوابط: مزامنة ومعاينة العدد، تصدير نسخة كاملة، تأكيد، كتابة العبارة «احذف N». من أصيب بأي وقت يبقى دائماً حتى مع تحديد الكل.</p>
+      <p><b>ز9) صورة الشعار.</b> مربع صغير بأعلى التطبيق: اضغط عليه واختر صورة من المعرض في أي وقت (واضغط مطولاً لإزالتها). الصورة تُصغَّر تلقائياً وتبقى محفوظة على الجهاز. إذا غيّرها المدير تنتقل لكل أجهزة الموظفين عند المزامنة. أما غير المدير فتتغير صورته على جهازه فقط.</p>
       <p><b>ز5) تنظيف البيانات (للمدير فقط، حذف نهائي).</b> تبويب «قاعدة البيانات المشتركة» آخر قسم. اختر: حذف كل المتبرعين ماعدا المصابين، او حذف بفترة من تاريخ إلى تاريخ (النمط ب: تُحذف تواريخ الفترة فقط ويبقى المتبرع بتبرعاته الأخرى ويُحذف كلياً اذا كل تبرعاته داخل الفترة؛ النمط أ: لا يُمس إلا من كل تبرعاته داخل الفترة). من أصيب بأي وقت يبقى دائماً. الخطوات: 1) مزامنة ومعاينة العدد، 2) تصدير نسخة كاملة (إكسل + JSON) وافتحها وتأكد، علّم المربع، 3) اكتب «احذف» + العدد. اسماء المتبرعين على وحدات الدم تبقى إلا اذا علّمت مربع حذفها. بقية الأجهزة تتنظف عند اول مزامنة لها، لذلك حدّث التطبيق على كل الأجهزة قبل التنظيف. الإحصائيات الشهرية القديمة تتغير بعد الحذف، اطبعها قبل.</p>
       <p><b>ح) التحديث.</b> اذا جاء تحديث جديد يتغير الزر الاعلى الى «تحديث متوفر». اضغطه (او اضغط «التحقق من وجود تحديث» بتبويب المزامنة) ثم «تطبيق التحديث الآن». بياناتك ما تضيع. ما تحتاج تغيّر اي شي بالمستودع.</p>
       <p><b>ط) المزامنة.</b> «مزامنة الآن» ترفع تسجيلاتك وتنزل تسجيلات الزملاء. تلقائياً تتم عند الدخول وبعد الحفظ. القراءات قليلة لأن التطبيق ينزل التغييرات الجديدة فقط.</p>
@@ -1128,6 +1140,29 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     saveSession();
     return state();
   }
+  async function changePassword(oldPass, newPass) {
+    if (!session) throw new Error('سجّل الدخول أولاً');
+    newPass = String(newPass || '');
+    if (newPass.length < 8) throw new Error('كلمة المرور الجديدة 8 أحرف على الأقل');
+    if (newPass === String(oldPass || '')) throw new Error('الجديدة لازم تختلف عن القديمة');
+    const email = session.email; let r;
+    try { // fresh sign-in with the old password = proof of identity (covers "recent login required")
+      r = await jfetch(authHost() + '/v1/accounts:signInWithPassword?key=' + encodeURIComponent(CFG().apiKey), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: String(oldPass || ''), returnSecureToken: true }) });
+    } catch (e) { throw new Error(/TOO_MANY/.test(e.message) ? 'محاولات كثيرة، انتظر قليلاً' : 'كلمة المرور القديمة غير صحيحة'); }
+    let u;
+    try {
+      u = await jfetch(authHost() + '/v1/accounts:update?key=' + encodeURIComponent(CFG().apiKey), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: r.idToken, password: newPass, returnSecureToken: true }) });
+    } catch (e) {
+      if (/WEAK_PASSWORD/.test(e.message)) throw new Error('كلمة المرور الجديدة ضعيفة');
+      if (/CREDENTIAL_TOO_OLD|TOKEN_EXPIRED/.test(e.message)) throw new Error('سجّل الخروج ثم ادخل من جديد وأعد المحاولة');
+      throw e;
+    }
+    session.idToken = u.idToken || r.idToken; session.refreshToken = u.refreshToken || r.refreshToken;
+    session.exp = Date.now() + (parseInt(u.expiresIn || r.expiresIn, 10) || 3600) * 1000; saveSession();
+    return true;
+  }
   function signOut() { clearSession(); Object.keys(caches).forEach(k => delete caches[k]); Object.keys(small).forEach(k => delete small[k]); }
 
   // ----- virtual sheet on Firestore -----
@@ -1369,7 +1404,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     catch (e) { return { status: 'error', code: e.code || 'error', message: e.message || 'خطأ' }; }
   }
 
-  root.FB = { configured, state, signIn, signUp, listUsers, setUser, getInvite, setInvite, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
+  root.FB = { configured, state, signIn, signUp, changePassword, listUsers, setUser, getInvite, setInvite, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1425,7 +1460,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-07.0855';
+const BUILD_ID = '2026-12-07.0943';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -2766,8 +2801,10 @@ function donorCard(d) {
   const badge = elig.ok ? '<span class="badge ok">✅ مؤهل للتبرع</span>' : '<span class="badge bad">⛔ ' + esc(elig.reason) + '</span>';
   const rare = RARE_BLOOD.includes(d.blood) ? ' <span class="badge rare">💎 فصيلة نادرة</span>' : '';
   const archived = d.archived ? ' <span class="badge archived">📦 مؤرشف</span>' : '';
+  const sk = syncKey(d.phone, d.name);
+  const selBox = (isListAdmin() && sk) ? `<label class="selchk"><input type="checkbox" class="selDonor" data-key="${esc(sk)}"${selKeys.has(sk) ? ' checked' : ''}> تحديد</label> ` : '';
   return `<div class="card">
-    <h3>${esc(displayName)} <span class="blood">${esc(d.blood)}</span> ${statusBadge(d)}${missing}</h3>
+    <h3>${selBox}${esc(displayName)} <span class="blood">${esc(d.blood)}</span> ${statusBadge(d)}${missing}</h3>
     <div class="meta">${badge}${rare}${archived}<br>📞 <span dir="ltr">${esc(d.phone)}</span>${d.birthdate ? ' • 🎂 ' + esc(d.birthdate) : ''}${d.gender ? ' • ' + esc(d.gender) : ''}${d.barcode ? '<br>🏷️ باركود: <span dir="ltr">' + esc(d.barcode) + '</span>' : ''}${d.donationType ? ' • ' + esc(d.donationType) : ''}${d.accepted ? ' • ' + esc(d.accepted) : ''}${d.accepted === 'مرفوض' && d.rejectionType ? ' (' + esc(d.rejectionType) + ')' : ''}${d.accepted === 'مرفوض' && d.rejectionReason ? ' • سبب الرفض: ' + esc(d.rejectionReason) : ''}${d.accepted === 'مرفوض' && d.rejectionType === 'مؤقت' && d.rejectionExpiry ? ' • حتى: ' + esc(d.rejectionExpiry) : ''}${isInfected(d) ? '<br>🦠 الإصابة: ' + esc(infectionNames(d)) : ''}${donDates ? '<br>🩸 تاريخ التبرع: ' + esc(donDates) : ''}${(d.healthDirectorate || d.bloodBank) ? '<br>🏥 ' + esc(d.healthDirectorate || '—') + ' — ' + esc(d.bloodBank || '—') : ''}${d.campaign ? '<br>🎪 الحملة: ' + esc(d.campaign) : ''}</div>
     <div class="row-btns">
       <button data-act="view" data-id="${d.id}">عرض التفاصيل</button>
@@ -2779,8 +2816,35 @@ function donorCard(d) {
     </div>
   </div>`;
 }
+// ---- record selection (admin only): tick donors, then «حذف المحددين» appears ----
+const selKeys = new Set();
+function isListAdmin() { try { const a = getAuth(); return a.status === 'signed_in' && a.role === 'admin'; } catch (e) { return false; } }
+function renderSelBar() {
+  let bar = $('#selBar');
+  if (!bar) { bar = document.createElement('div'); bar.id = 'selBar'; bar.className = 'selbar'; $('#donorList').parentNode.insertBefore(bar, $('#donorList')); }
+  if (!isListAdmin()) { bar.style.display = 'none'; selKeys.clear(); return; }
+  bar.style.display = '';
+  const n = selKeys.size;
+  bar.innerHTML = '<button type="button" id="selAll">☑ تحديد الكل</button> ' + (n ? '<button type="button" id="selNone">إلغاء التحديد</button> <b>' + n + ' محدد</b> <button type="button" id="selDelete" class="danger">🗑️ حذف المحددين (' + n + ')</button>' : '<span class="hint">ضع علامة ✓ على المتبرعين المطلوبين فيظهر زر الحذف.</span>');
+}
+document.addEventListener('change', e => {
+  const c = e.target; if (!c.classList || !c.classList.contains('selDonor')) return;
+  if (c.checked) selKeys.add(c.dataset.key); else selKeys.delete(c.dataset.key);
+  renderSelBar();
+});
+document.addEventListener('click', e => {
+  const t = e.target; if (!t || !t.id) return;
+  if (t.id === 'selAll') { load().forEach(d => { const k = syncKey(d.phone, d.name); if (k) selKeys.add(k); }); renderList(); }
+  else if (t.id === 'selNone') { selKeys.clear(); renderList(); }
+  else if (t.id === 'selDelete') {
+    if (!isListAdmin() || !selKeys.size) return;
+    const total = load().filter(d => syncKey(d.phone, d.name)).length;
+    if (window.PurgeSelected) window.PurgeSelected(Array.from(selKeys), selKeys.size >= total);
+  }
+});
 function renderList() {
   const list = load();
+  renderSelBar();
   $('#donorList').innerHTML = list.length ? list.map(donorCard).join('') : '<div class="empty">لا يوجد متبرعون بعد — سجّل أول متبرع من تبويب التسجيل.</div>';
 }
 // Search fields: «all» looks in every field at once; words are separated by
@@ -3513,6 +3577,71 @@ function rowToDonor(row) {
   // infection status is always computed from the tests — column 6 is ignored
   return d;
 }
+// ---------- header logo (picked from the gallery, changeable any time) ----------
+// Stored on the device as a small downscaled image. When an ADMIN picks it, it is
+// also written once to the shared «الإعدادات» tab (a LOGO row, <= ~18 KB) so every
+// device gets it on its next sync. Other roles change their own device only.
+const LOGO_KEY = 'bloodDonors.logo.v1';
+function loadLogo() { try { return JSON.parse(localStorage.getItem(LOGO_KEY)) || null; } catch (e) { return null; } }
+function renderLogo() {
+  const l = loadLogo(), img = $('#logoImg'), box = $('#logoBox'); if (!img || !box) return;
+  if (l && l.data) { img.src = l.data; img.style.display = ''; $('#logoHint').style.display = 'none'; box.classList.add('has'); }
+  else { img.removeAttribute('src'); img.style.display = 'none'; $('#logoHint').style.display = ''; box.classList.remove('has'); }
+}
+function downscaleImage(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      try {
+        for (const [max, q] of [[200, .8], [160, .75], [128, .7], [96, .6]]) {
+          const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+          const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+          const d = c.toDataURL('image/jpeg', q);
+          if (d.length <= 18000) { URL.revokeObjectURL(url); return res(d); }
+        }
+        URL.revokeObjectURL(url); rej(new Error('الصورة كبيرة'));
+      } catch (e) { rej(e); }
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('تعذّر قراءة الصورة')); };
+    im.src = url;
+  });
+}
+async function setLogo(data) {
+  const admin = isListAdmin(), at = new Date().toISOString();
+  localStorage.setItem(LOGO_KEY, JSON.stringify(data ? { data, at, own: !admin } : { data: '', at, own: !admin }));
+  renderLogo();
+  if (admin && syncSignedIn() && navigator.onLine !== false) {
+    try { await sheetsAppendRange('الإعدادات!A:E', [['LOGO', data || '', at]]); toast('تم حفظ الصورة وستصل لباقي الأجهزة عند المزامنة'); }
+    catch (e) { toast('حُفظت على هذا الجهاز فقط، تعذّر رفعها الآن'); }
+  } else toast(admin ? 'تم حفظ الصورة على هذا الجهاز' : 'تم تغيير الصورة على هذا الجهاز');
+}
+async function syncLogo() {
+  try {
+    const l = loadLogo(); if (l && l.own) return;
+    const r = await sheetsGetRange('الإعدادات!A2:E');
+    if (!r || r.status !== 'ok') return;
+    const rows = (r.rows || []).filter(x => x[0] === 'LOGO').sort((a, b) => String(a[2]).localeCompare(String(b[2])));
+    if (!rows.length) return;
+    const last = rows[rows.length - 1];
+    if (l && l.at && String(l.at) >= String(last[2])) return;
+    localStorage.setItem(LOGO_KEY, JSON.stringify({ data: last[1] || '', at: last[2] || '' }));
+    renderLogo();
+  } catch (e) { /* best-effort */ }
+}
+(function () {
+  const box = $('#logoBox'), file = $('#logoFile'); if (!box || !file) return;
+  let timer = null, long = false;
+  box.addEventListener('click', e => { if (long) { long = false; return; } if (e.target !== file) file.click(); });
+  const start = () => { long = false; timer = setTimeout(async () => { long = true; if (loadLogo() && loadLogo().data && confirm('إزالة الصورة؟')) await setLogo(''); }, 900); };
+  const stop = () => { clearTimeout(timer); };
+  box.addEventListener('touchstart', start, { passive: true }); box.addEventListener('touchend', stop); box.addEventListener('touchmove', stop);
+  file.addEventListener('change', async () => {
+    const f = file.files && file.files[0]; file.value = ''; if (!f) return;
+    try { await setLogo(await downscaleImage(f)); } catch (e) { toast('تعذّر استخدام الصورة: ' + (e.message || '')); }
+  });
+  renderLogo();
+})();
 async function doSync(quiet) {
   const auth = getAuth();
   if (auth.status === 'not_configured') { if (!quiet) toast('المزامنة غير مفعّلة بعد — أضف معرّف OAuth أولاً'); refreshSyncUI(); return; }
@@ -3522,6 +3651,7 @@ async function doSync(quiet) {
   if (resEl) resEl.textContent = 'جارٍ المزامنة…';
   try {
     if (window.applyPurgeMarkers) await window.applyPurgeMarkers();
+    syncLogo();
     const res = await sheetsGetRows();
     if (res.status !== 'ok') throw new Error(res.message || 'تعذّرت قراءة الجدول');
     const sheetRows = res.rows || [];
@@ -3634,10 +3764,10 @@ function refreshSyncUI() {
     note.style.display = ''; signInBtn.style.display = 'none'; signOutBtn.style.display = 'none'; syncBtn.disabled = true;
   } else if (auth.status === 'signed_in') {
     st.textContent = 'مسجَّل الدخول: ' + (auth.email || '');
-    note.style.display = 'none'; signInBtn.style.display = 'none'; signOutBtn.style.display = ''; syncBtn.disabled = false;
+    note.style.display = 'none'; signInBtn.style.display = 'none'; signOutBtn.style.display = ''; { const cp = $('#btnChangePw'); if (cp) cp.style.display = ''; } syncBtn.disabled = false;
   } else {
     st.textContent = 'غير مسجَّل الدخول.';
-    note.style.display = 'none'; signInBtn.style.display = ''; signOutBtn.style.display = 'none'; syncBtn.disabled = true;
+    note.style.display = 'none'; signInBtn.style.display = ''; signOutBtn.style.display = 'none'; syncBtn.disabled = true; { const cp = $('#btnChangePw'); if (cp) cp.style.display = 'none'; }
   }
   $('#lastSync').textContent = cache.lastSync ? 'آخر مزامنة: ' + new Date(cache.lastSync).toLocaleString('ar') : '';
   const iv = $('#installedVersion'); if (iv) iv.textContent = 'النسخة المثبّتة حالياً: ' + APP_VERSION + (window.PAGE_LOADER ? ' (إصدار ' + BUILD_ID + ')' : '');
@@ -3658,6 +3788,15 @@ $('#btnSignIn').addEventListener('click', async () => {
 });
 $('#btnSignOut').addEventListener('click', () => {
   if (window.FB) { window.FB.signOut(); refreshSyncUI(); toast('تم تسجيل الخروج'); }
+});
+$('#btnChangePw').addEventListener('click', async () => {
+  if (!window.FB || !window.FB.changePassword) return;
+  const o = prompt('كلمة المرور الحالية:'); if (o === null) return;
+  const n = prompt('كلمة المرور الجديدة (8 أحرف على الأقل):'); if (n === null) return;
+  const n2 = prompt('أعد كتابة كلمة المرور الجديدة:'); if (n2 === null) return;
+  if (n !== n2) { toast('الكلمتان غير متطابقتين'); return; }
+  try { await window.FB.changePassword(o, n); toast('تم تغيير كلمة المرور. استعملها بالدخول القادم.'); }
+  catch (e) { toast(e.message || 'تعذّر التغيير'); }
 });
 $('#btnSync').addEventListener('click', () => { try { window.FB && window.FB.forceNext && window.FB.forceNext(); } catch (e) {} doSync(false); });
 
@@ -6435,6 +6574,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
   function decide(d, rule) {
     if (rule.keepInfected && infected(d)) return { a: 'inf' };
     if (rule.kind === 'all') return { a: 'del' };
+    if (rule.kind === 'sel') return (rule.sel || []).indexOf(syncKey(d.phone, d.name)) >= 0 ? { a: 'del' } : { a: 'keep', why: 'outside' };
     const ds = normalizeDonations(d.donations || d.lastDonation);
     if (!ds.length) return { a: 'keep', why: 'nodate' };
     const inn = ds.filter(x => inR(x, rule));
@@ -6463,7 +6603,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     const list = load(), out = []; let del = 0, trim = 0; const names = new Set();
     list.forEach(d => {
       // only donors that were in the admin's snapshot, and never donors with unsynced edits
-      if (!keys || !keys.has(normalizePhone(d.phone)) || d.pendingSheetUpdate || (markerAt && !d.sheetPhone && d.createdAt && d.createdAt > markerAt)) { out.push(d); return; }
+      if (!keys || !keys.has(syncKey(d.phone, d.name)) || d.pendingSheetUpdate || (markerAt && !d.sheetPhone && d.createdAt && d.createdAt > markerAt)) { out.push(d); return; }
       const r = decide(d, rule);
       if (r.a === 'del') { del++; names.add(normPersonName(d.name)); }
       else if (r.a === 'trim') { trim++; out.push(r.n); }
@@ -6509,7 +6649,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
   box.className = 'io-box danger'; box.id = 'purgeBox'; box.style.display = 'none';
   box.innerHTML = '<h3>🧹 تنظيف البيانات (المدير فقط)</h3>' +
     '<p>حذف <b>نهائي</b> من قاعدة البيانات المشتركة ومن كل أجهزة الموظفين (عند أول مزامنة لكل جهاز بعد التحديث). لا يمكن التراجع: الملف المصدَّر هو النسخة الوحيدة. الإحصائيات الشهرية القديمة تتغير بعد الحذف، فاطبعها أو صدّرها قبل.</p>' +
-    '<label>نوع الحذف <select id="pgKind"><option value="all">كل المتبرعين ماعدا المصابين</option><option value="range">المتبرعون بفترة (من تاريخ إلى تاريخ)</option></select></label>' +
+    '<label>نوع الحذف <select id="pgKind"><option value="all">كل المتبرعين ماعدا المصابين</option><option value="range">المتبرعون بفترة (من تاريخ إلى تاريخ)</option><option value="sel" disabled>المتبرعون المحددون بالقائمة</option></select></label>' +
     '<div id="pgRange" style="display:none"><label>من <input type="date" id="pgFrom"></label> <label>إلى <input type="date" id="pgTo"></label>' +
     '<label>متبرع بعض تبرعاته داخل الفترة <select id="pgMode"><option value="B">ب) احذف تواريخ الفترة فقط وابقِ الباقي</option><option value="A">أ) لا تلمسه إلا إذا كل تبرعاته داخل الفترة</option></select></label>' +
     '<label class="chk"><input type="checkbox" id="pgKeepInf" checked> ماعدا المصابين (يبقى كل من أصيب بأي وقت)</label></div>' +
@@ -6528,8 +6668,19 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
   function getRule() {
     const kind = $('#pgKind').value;
     if (kind === 'all') return { kind: 'all', keepInfected: true, blankNames: $('#pgBlank').checked };
+    if (kind === 'sel') return { kind: 'sel', sel: selKeysForPurge, keepInfected: true, blankNames: $('#pgBlank').checked };
     return { kind: 'range', from: $('#pgFrom').value, to: $('#pgTo').value, mode: $('#pgMode').value, keepInfected: $('#pgKeepInf').checked, blankNames: $('#pgBlank').checked };
   }
+  let selKeysForPurge = [];
+  window.PurgeSelected = function (keys, everyone) {
+    if (!everyone && keys.length > 500) { alert('الحد الأقصى 500 متبرع بالتحديد الواحد. قلّل التحديد أو اختر «تحديد الكل».'); return; }
+    const opt = $('#pgKind option[value="sel"]'); opt.disabled = false;
+    if (everyone) { $('#pgKind').value = 'all'; }
+    else { selKeysForPurge = keys.slice().sort(); opt.textContent = 'المتبرعون المحددون بالقائمة (' + keys.length + ')'; $('#pgKind').value = 'sel'; }
+    $('#pgRange').style.display = 'none'; resetFlow();
+    switchTab('sync'); box.scrollIntoView(); 
+    $('#pgOut').innerHTML = '<p><b>' + (everyone ? 'حذف كل المتبرعين (المصابون يبقون دائماً)' : 'حذف ' + keys.length + ' متبرع محدد (المصابون يبقون دائماً)') + '</b> — اضغط «1) مزامنة ومعاينة العدد» وكمّل الخطوات: تصدير نسخة، تأكيد، كتابة العبارة.</p>';
+  };
   function ruleError(r) {
     if (r.kind === 'range') {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(r.from) || !/^\d{4}-\d{2}-\d{2}$/.test(r.to)) return 'اختر تاريخ البداية والنهاية';
@@ -6585,7 +6736,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
       if (cr.status !== 'ok') throw new Error('تعذّرت قراءة وحدات الدم');
       units = cr.rows.filter(r => r.cells[1] && names.has(normPersonName(r.cells[1]))).map(r => { const c = r.cells.slice(); c[1] = ''; return { id: r.id, ts: r.ts, cells: c }; });
     }
-    const keyList = Array.from(new Set(donors.del.concat(donors.trim).concat(arch.del).concat(arch.trim).map(x => normalizePhone(x.phone)).filter(Boolean))).sort();
+    const keyList = Array.from(new Set(donors.del.concat(donors.trim).concat(arch.del).concat(arch.trim).map(x => syncKey(x.phone, x.name)).filter(Boolean))).sort();
     const sig = hash(JSON.stringify([donors.del.map(x => x.id + x.sig), donors.trim.map(x => x.id + x.sig), arch.del.map(x => x.id + x.sig), arch.trim.map(x => x.id + x.sig), units.map(x => x.id + x.cells.join('|'))]));
     const ops = donors.del.length + donors.trim.length + arch.del.length + arch.trim.length + units.length;
     return { rule, sig, keyList, donors, arch, units, rows: { donors: dd.rows, archive: ar.rows }, total: donors.del.length + donors.trim.length, ops, tooBig: ops > MAX_OPS };
@@ -6595,7 +6746,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
   }
   function showPreview(p) {
     const r = p.rule;
-    let h = '<p><b>القاعدة:</b> ' + (r.kind === 'all' ? 'حذف كل المتبرعين ماعدا المصابين' : 'فترة ' + esc(r.from) + ' إلى ' + esc(r.to) + (r.mode === 'B' ? ' — حذف تواريخ الفترة فقط' : ' — لا حذف إلا لمن كل تبرعاته داخل الفترة') + (r.keepInfected ? ' — ماعدا المصابين' : ' — بما فيهم المصابون')) + '</p>';
+    let h = '<p><b>القاعدة:</b> ' + (r.kind === 'all' ? 'حذف كل المتبرعين ماعدا المصابين' : r.kind === 'sel' ? 'حذف المتبرعين المحددين بالقائمة (' + (r.sel || []).length + ') ماعدا المصابين' : 'فترة ' + esc(r.from) + ' إلى ' + esc(r.to) + (r.mode === 'B' ? ' — حذف تواريخ الفترة فقط' : ' — لا حذف إلا لمن كل تبرعاته داخل الفترة') + (r.keepInfected ? ' — ماعدا المصابين' : ' — بما فيهم المصابون')) + '</p>';
     h += '<table class="tbl"><tr><th></th><th>الإجمالي</th><th>يُحذف كلياً</th><th>تُحذف تواريخه فقط</th><th>يبقى (مصاب)</th><th>يبقى (غيره)</th></tr>' + line('المتبرعون', p.donors) + line('الأرشيف', p.arch) + '</table>';
     h += '<p>بين من يبقون: ' + p.donors.nodate + ' بلا تاريخ تبرع، ' + p.donors.partial + ' بعض تبرعاتهم خارج الفترة (النمط أ).</p>';
     h += '<p>أسماء المتبرعين على وحدات الدم: ' + (r.blankNames ? 'ستُحذف من ' + p.units.length + ' وحدة' : 'تبقى') + '.</p>';
@@ -6845,7 +6996,10 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
  '<input id="gUser" placeholder="اسم المستخدم" dir="ltr" autocomplete="username" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
  '<input id="gPass" type="password" placeholder="كلمة المرور" dir="ltr" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
  '<button id="gBtnLogin" style="width:100%;padding:13px;margin-top:8px;background:#b91c1c;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:700">دخول</button>'+
- '<p style="text-align:center;margin:14px 0 0"><a href="#" id="gToReg" style="color:#1d4ed8">ما عندي حساب، انشاء حساب جديد</a></p></div>'+
+ '<p style="text-align:center;margin:14px 0 0"><a href="#" id="gToReg" style="color:#1d4ed8">ما عندي حساب، انشاء حساب جديد</a></p>'+
+ '<p style="text-align:center;margin:8px 0 0"><a href="#" id="gForgot" style="color:#1d4ed8">نسيت كلمة المرور؟</a></p>'+
+ '<div id="gForgotBox" style="display:none;background:#fef9c3;border-radius:10px;padding:10px;margin-top:10px;font-size:15px;line-height:1.7">'+
+ 'كلمات المرور لا تُسترجع بالبريد لأن الحسابات بدون بريد حقيقي. الحل: اضغط «انشاء حساب جديد» باسم مستخدم جديد وكلمة مرور جديدة، واطلب من المدير كود الدعوة والموافقة على الحساب. بياناتك ما تتأثر لأنها مشتركة. المدير يعطّل الحساب القديم من «المستخدمون». اذا المدير هو الذي نسي: يدخل مالك المشروع على Firebase Console ثم Authentication ثم Users ويضيف مستخدماً جديداً او يرجعني للمساعدة.</div></div>'+
  '<div id="gReg" style="display:none"><h3 style="margin:0 0 8px">حساب جديد</h3>'+
  '<input id="rName" placeholder="الاسم الكامل" autocomplete="name" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
  '<input id="rUser" placeholder="اسم المستخدم (انكليزي صغير واراقم)" dir="ltr" autocomplete="username" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
@@ -6863,6 +7017,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
   try{if(typeof institutionComplete==='function'&&!institutionComplete())openInstitutionDialog(true)}catch(e){}}
  function check(){if(window.FB.state().status==='signed_in')hide();else show()}
  $('#gToReg').onclick=function(e){e.preventDefault();$('#gLogin').style.display='none';$('#gReg').style.display='';msg('')};
+ $('#gForgot').onclick=function(e){e.preventDefault();var b=$('#gForgotBox');b.style.display=b.style.display==='none'?'':'none'};
  $('#gToLogin').onclick=function(e){e.preventDefault();$('#gReg').style.display='none';$('#gLogin').style.display='';msg('')};
  $('#gBtnLogin').onclick=async function(){
   var b=this;b.disabled=true;msg('جارٍ الدخول...',true);
