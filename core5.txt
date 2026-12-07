@@ -832,6 +832,7 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
       <p><b>ز3) أعمدة الاستيراد والتصدير (26 عموداً).</b> كل ملف تصدير او نسخة احتياطية فيه: الاسم، المواليد، فصيلة الدم، الهاتف، العنوان، تاريخ التبرع، مصاب او غير مصاب، نتائج الفحوصات الخمسة، المدخل، نوع التبرع، مقبول أم مرفوض، باركود الكيس، دائرة الصحة، المصرف أو المركز، الجنس، نوع الرفض، سبب الرفض، تاريخ انتهاء الرفض، الحملة، نوع الكيس، أنواع الأكياس حسب التبرع، سبب الفشل. نفس الأعمدة تُقرأ عند الاستيراد، فالملف المصدَّر يرجع كما هو.</p>
       <p><b>ز4) استيراد المصابين فقط.</b> بتبويب «استيراد / تصدير» علّم «استيراد المصابين فقط» قبل الاستيراد: يُستورد فقط من نتيجته «إيجابي» او عموده «مصاب او غير مصاب» = مصاب، والباقي يُتخطى. المعاينة تعرض: صفوف الملف، المصابون، المتخطّون. منع التكرار نفسه (الهاتف او الباركود او الاسم + المواليد).</p>
       <p><b>ز6) فلاتر الاستيراد والتصدير.</b> أعلى تبويب «استيراد / تصدير» ثلاثة فلاتر اختيارية: فترة تاريخ التبرع، قائمة المصرف / المركز، وقائمة «فلتر بقيمة معينة» (اختر الحقل ثم القيمة، مثل الفصيلة أو الجنس أو نوع التبرع أو الحملة أو الحالة مصاب/غير مصاب). تُطبَّق على التصدير (يُصدَّر المطابقون فقط) وعلى الاستيراد (يُستورد المطابقون فقط، ومعها «المصابين فقط» إن علّمتها). بدون فلاتر = كل البيانات. النسخة الاحتياطية الكاملة لا تتأثر بالفلاتر.</p>
+      <p><b>ز7) إزالة المكررين.</b> بتبويب «قاعدة البيانات المشتركة» (للمدير) قسم «إزالة المتبرعين المكررين»: اضغط «معاينة» ثم «حذف المكررات». يُبقي نسخة واحدة لكل متبرع مع كل تبرعاته ويحذف الزائد.</p>
       <p><b>ز5) تنظيف البيانات (للمدير فقط، حذف نهائي).</b> تبويب «قاعدة البيانات المشتركة» آخر قسم. اختر: حذف كل المتبرعين ماعدا المصابين، او حذف بفترة من تاريخ إلى تاريخ (النمط ب: تُحذف تواريخ الفترة فقط ويبقى المتبرع بتبرعاته الأخرى ويُحذف كلياً اذا كل تبرعاته داخل الفترة؛ النمط أ: لا يُمس إلا من كل تبرعاته داخل الفترة). من أصيب بأي وقت يبقى دائماً. الخطوات: 1) مزامنة ومعاينة العدد، 2) تصدير نسخة كاملة (إكسل + JSON) وافتحها وتأكد، علّم المربع، 3) اكتب «احذف» + العدد. اسماء المتبرعين على وحدات الدم تبقى إلا اذا علّمت مربع حذفها. بقية الأجهزة تتنظف عند اول مزامنة لها، لذلك حدّث التطبيق على كل الأجهزة قبل التنظيف. الإحصائيات الشهرية القديمة تتغير بعد الحذف، اطبعها قبل.</p>
       <p><b>ح) التحديث.</b> اذا جاء تحديث جديد يتغير الزر الاعلى الى «تحديث متوفر». اضغطه (او اضغط «التحقق من وجود تحديث» بتبويب المزامنة) ثم «تطبيق التحديث الآن». بياناتك ما تضيع. ما تحتاج تغيّر اي شي بالمستودع.</p>
       <p><b>ط) المزامنة.</b> «مزامنة الآن» ترفع تسجيلاتك وتنزل تسجيلات الزملاء. تلقائياً تتم عند الدخول وبعد الحفظ. القراءات قليلة لأن التطبيق ينزل التغييرات الجديدة فقط.</p>
@@ -1424,7 +1425,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-07.0845';
+const BUILD_ID = '2026-12-07.0855';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -3441,9 +3442,17 @@ function sheetsGetRows() { return callBridgeAsync('sheetsGetRows'); }
 function sheetsAppendRows(rows) { return callBridgeAsync('sheetsAppendRows', JSON.stringify(rows)); }
 function sheetsUpdateRow(rowNumber, row) { return callBridgeAsync('sheetsUpdateRow', rowNumber, JSON.stringify(row)); }
 // Sheet rows come from range A2:W, so array index i is sheet row i + 2.
-function findSheetRowNumber(rows, phone) {
-  const p = normalizePhone(phone);
-  const idx = (rows || []).findIndex(r => normalizePhone(r[3]) === p);
+// Matching key used by sync: the phone digits; when the phone has NO digits
+// (e.g. «-» or text) fall back to the raw text + name, so such a donor is
+// matched instead of being uploaded and downloaded again on every sync.
+function syncKey(phone, name) {
+  const p = normalizePhone(phone); if (p) return p;
+  const raw = String(phone ?? '').trim(); if (!raw) return '';
+  return 'x:' + raw + '|' + normPersonName(name);
+}
+function findSheetRowNumber(rows, phone, name) {
+  const p = syncKey(phone, name);
+  const idx = (rows || []).findIndex(r => syncKey(r[3], r[0]) === p);
   return idx >= 0 ? idx + 2 : null;
 }
 // Push an update of ONE existing donor to the Sheet: updates that donor's
@@ -3455,7 +3464,7 @@ async function pushDonorUpdateToSheet(d) {
   try {
     const res = await sheetsGetRows();
     if (res.status !== 'ok') return { ok: false, reason: res.message || 'تعذّرت قراءة الجدول' };
-    const rowNumber = findSheetRowNumber(res.rows, d.sheetPhone || d.phone);
+    const rowNumber = findSheetRowNumber(res.rows, d.sheetPhone || d.phone, d.name);
     let result;
     if (rowNumber != null) {
       const up = await sheetsUpdateRow(rowNumber, donorToRow(d));
@@ -3517,26 +3526,26 @@ async function doSync(quiet) {
     if (res.status !== 'ok') throw new Error(res.message || 'تعذّرت قراءة الجدول');
     const sheetRows = res.rows || [];
     const sheetByPhone = {};
-    sheetRows.forEach(r => { const p = normalizePhone(r[3]); if (p) sheetByPhone[p] = r; });
+    sheetRows.forEach(r => { const p = syncKey(r[3], r[0]); if (p) sheetByPhone[p] = r; });
     const local = load();
     const localPhones = {};
-    local.forEach(d => { const p = normalizePhone(d.phone); if (p) localPhones[p] = d; });
-    const alreadyThere = local.filter(d => d.phone && sheetByPhone[normalizePhone(d.phone)]).length;
+    local.forEach(d => { const p = syncKey(d.phone, d.name); if (p) localPhones[p] = d; });
+    const alreadyThere = local.filter(d => d.phone && sheetByPhone[syncKey(d.phone, d.name)]).length;
     // رفع: متبرعون محليون غير موجودين في الجدول (إضافة صفوف فقط — لا إعادة كتابة)
-    const toUpload = local.filter(d => d.phone && !sheetByPhone[normalizePhone(d.phone)]);
+    const toUpload = local.filter(d => d.phone && !sheetByPhone[syncKey(d.phone, d.name)]);
     let uploaded = 0;
     if (toUpload.length) {
       const up = await sheetsAppendRows(toUpload.map(donorToRow));
       if (up.status !== 'ok') throw new Error(up.message || 'تعذّر الرفع إلى الجدول');
       uploaded = up.updatedRows || toUpload.length;
-      toUpload.forEach(d => { sheetByPhone[normalizePhone(d.phone)] = donorToRow(d); });
+      toUpload.forEach(d => { sheetByPhone[syncKey(d.phone, d.name)] = donorToRow(d); });
       // remember which phone each uploaded donor is stored under in the Sheet
       const list2 = load();
       toUpload.forEach(u => { const x = list2.find(y => y.id === u.id); if (x) x.sheetPhone = x.phone; });
       save(list2);
     }
     // تنزيل: صفوف في الجدول غير موجودة على الجهاز (مطابقة برقم الهاتف)
-    const toDownload = sheetRows.filter(r => r[3] && r[0] && !localPhones[normalizePhone(r[3])]);
+    const toDownload = sheetRows.filter(r => r[3] && r[0] && !localPhones[syncKey(r[3], r[0])]);
     const downloaded = toDownload.map(rowToDonor).filter(d => d.name && d.phone && getList('blood').includes(d.blood));
     if (downloaded.length) {
       const list = load();
@@ -3545,14 +3554,14 @@ async function doSync(quiet) {
     }
     // retry updates that failed to reach the Sheet earlier (edits / donations)
     let retried = 0, retryFailed = 0;
-    const justUploadedPhones = new Set(toUpload.map(d => normalizePhone(d.phone)));
+    const justUploadedPhones = new Set(toUpload.map(d => syncKey(d.phone, d.name)));
     const pending = load().filter(x => x.pendingSheetUpdate);
     if (pending.length) {
       const fresh = await sheetsGetRows();
       if (fresh.status === 'ok') {
         for (const pd of pending) {
-          if (justUploadedPhones.has(normalizePhone(pd.phone))) { clearPendingSheetUpdate(pd.id); retried++; continue; }
-          const rowNumber = findSheetRowNumber(fresh.rows, pd.sheetPhone || pd.phone);
+          if (justUploadedPhones.has(syncKey(pd.phone, pd.name))) { clearPendingSheetUpdate(pd.id); retried++; continue; }
+          const rowNumber = findSheetRowNumber(fresh.rows, pd.sheetPhone || pd.phone, pd.name);
           let ok = false;
           if (rowNumber != null) {
             const up = await sheetsUpdateRow(rowNumber, donorToRow(pd));
@@ -6669,7 +6678,62 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     } finally { busy = false; updateGo(); }
   });
 
-  function show() { box.style.display = (getAuth().status === 'signed_in' && getAuth().role === 'admin') ? '' : 'none'; }
+
+  // ---- remove duplicate donors (same key repeated), admin only ----
+  const dbox = document.createElement('div');
+  dbox.className = 'io-box'; dbox.id = 'dedupBox'; dbox.style.display = 'none';
+  dbox.innerHTML = '<h3>🧽 إزالة المتبرعين المكررين (المدير فقط)</h3><p class="hint">يجمع نفس المتبرع المكرر (نفس الهاتف، أو نفس الاسم والنص إذا الهاتف بلا أرقام) ويُبقي نسخة واحدة بكل تبرعاته، ويحذف الباقي من القاعدة المشتركة ومن هذا الجهاز. اضغط «معاينة» أولاً.</p>' +
+    '<button id="ddPreview">معاينة</button> <button id="ddGo" class="danger" disabled>حذف المكررات</button><div id="ddOut"></div>';
+  tab.appendChild(dbox);
+  let ddPlan = null;
+  const ddKey = d => syncKey(d.phone, d.name) || ('n:' + normPersonName(d.name) + '|' + (d.birthdate || ''));
+  async function ddCompute() {
+    try { window.FB.forceNext(); } catch (e) { /* ignore */ }
+    await doSync(true);
+    const dd = await callBridgeAsync('sheetsGetRowsIds', 'المتبرعون!A2:Z');
+    if (dd.status !== 'ok') throw new Error('تعذّرت قراءة القاعدة المشتركة');
+    const groups = new Map();
+    dd.rows.forEach(r => { const d = rowToDonor(r.cells); const k = ddKey(d); if (!groups.has(k)) groups.set(k, []); groups.get(k).push({ id: r.id, d, n: (d.donations || []).length }); });
+    const del = [], upd = [], names = [];
+    groups.forEach(g => {
+      if (g.length < 2) return;
+      g.sort((a, b) => b.n - a.n);
+      const keep = g[0], dates = new Set();
+      g.forEach(x => (x.d.donations || []).forEach(t => dates.add(t)));
+      if (dates.size > keep.n) { const m = Object.assign({}, keep.d, { donations: Array.from(dates).sort() }); upd.push({ id: keep.id, cells: donorToRow(m) }); }
+      g.slice(1).forEach(x => del.push(x.id));
+      names.push(keep.d.name + ' (' + g.length + ')');
+    });
+    return { total: dd.rows.length, del, upd, names };
+  }
+  $('#ddPreview').addEventListener('click', async () => {
+    const out = $('#ddOut'); out.textContent = 'جارٍ الفحص…'; $('#ddGo').disabled = true;
+    try {
+      ddPlan = await ddCompute();
+      out.textContent = ddPlan.del.length ? ('متبرعون مكررون: ' + ddPlan.names.join('، ') + ' — سيُحذف ' + ddPlan.del.length + ' نسخة زائدة من أصل ' + ddPlan.total + ' سجل.') : 'لا يوجد مكررون.';
+      $('#ddGo').disabled = !ddPlan.del.length;
+    } catch (e) { out.textContent = 'تعذّر: ' + (e.message || ''); }
+  });
+  $('#ddGo').addEventListener('click', async () => {
+    if (!ddPlan || !ddPlan.del.length) return;
+    const out = $('#ddOut'); $('#ddGo').disabled = true; out.textContent = 'جارٍ الحذف…';
+    try {
+      const fresh = await ddCompute();
+      if (fresh.del.length !== ddPlan.del.length) { ddPlan = fresh; out.textContent = 'تغيّرت البيانات، أعد المعاينة.'; return; }
+      if (fresh.upd.length) { const r = await callBridgeAsync('sheetsUpdateIds', 'donors', JSON.stringify(fresh.upd)); if (r.status !== 'ok') throw new Error(r.message || 'فشل'); }
+      const r2 = await callBridgeAsync('sheetsDeleteIds', 'donors', JSON.stringify(fresh.del)); if (r2.status !== 'ok') throw new Error(r2.message || 'فشل');
+      try { window.FB.resetCache(); } catch (e) { /* ignore */ }
+      auditLog('إزالة المكررين', 'حُذفت ' + fresh.del.length + ' نسخة مكررة');
+      const list = load(), seen = new Map(), out2 = [];
+      list.forEach(d => { const k = ddKey(d); if (seen.has(k)) { const o = seen.get(k); o.donations = Array.from(new Set([...(o.donations || []), ...(d.donations || [])])).sort(); } else { seen.set(k, d); out2.push(d); } });
+      save(out2);
+      await doSync(true); renderAll();
+      out.textContent = 'تم. حُذفت ' + fresh.del.length + ' نسخة مكررة، والباقي ' + out2.length + ' متبرع على هذا الجهاز.';
+      ddPlan = null;
+    } catch (e) { out.textContent = 'لم يكتمل: ' + (e.message || ''); }
+  });
+
+  function show() { dbox.style.display = (getAuth().status === 'signed_in' && getAuth().role === 'admin') ? '' : 'none'; box.style.display = (getAuth().status === 'signed_in' && getAuth().role === 'admin') ? '' : 'none'; }
   setInterval(show, 1500); show();
 })();
 
