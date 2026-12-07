@@ -202,6 +202,9 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
 
 .logo-box{width:64px;height:64px;flex:0 0 64px;border:2px dashed rgba(255,255,255,.6);border-radius:12px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;line-height:1.3;color:#fff;cursor:pointer;overflow:hidden;margin-inline-end:10px}.logo-box.has{border-style:solid;background:#fff}.logo-box img{width:100%;height:100%;object-fit:contain}
 
+body.np-editDonor [data-act="edit"], body.np-editDonor [data-act="restore"] { display: none !important; }
+body.np-delete [data-act="del"] { display: none !important; }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -271,7 +274,7 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
         <div id="nameSuggestions" class="suggestions" style="display:none"></div>
         <label>المواليد <input type="date" name="birthdate"></label>
         <label>رقم الهاتف * <input name="phone" required inputmode="tel" dir="ltr" style="text-align:right"></label>
-        <label>العنوان <input name="address"></label>
+        <label>العنوان <input name="address" list="dl-address" autocomplete="off"></label>
         <label>فصيلة الدم *
           <span class="combo" data-list="blood" data-all-value="" data-all-label="اختر فصيلة الدم">
             <input type="hidden" id="blood" name="blood">
@@ -297,7 +300,7 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
             <div class="combo-panel"></div>
           </span>
         </label>
-        <div id="failReasonRow" style="display:none"><label>سبب الفشل <input name="failReason" autocomplete="off" placeholder="اكتب سبب الفشل"></label></div>
+        <div id="failReasonRow" style="display:none"><label>سبب الفشل <input name="failReason" list="dl-failReason" autocomplete="off" placeholder="اكتب سبب الفشل"></label></div>
         <label>نوع الكيس
           <span class="combo" data-list="bagType" data-all-value="" data-all-label="اختر نوع الكيس">
             <input type="hidden" id="bagType" name="bagType">
@@ -320,7 +323,7 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
               <div class="combo-panel"></div>
             </span>
           </label>
-          <label>سبب الرفض <input name="rejectionReason" autocomplete="off" placeholder="اكتب سبب الرفض"></label>
+          <label>سبب الرفض <input name="rejectionReason" list="dl-rejectionReason" autocomplete="off" placeholder="اكتب سبب الرفض"></label>
           <div id="rejectionExpiryRow" style="display:none">
             <label>تاريخ انتهاء الرفض (للرفض المؤقت فقط) <input type="date" name="rejectionExpiry"></label>
           </div>
@@ -388,6 +391,8 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
           </select>
         </label>
         <button id="btnSaveMonthly" class="primary">📄 حفظ التقرير الشهري</button>
+        <button type="button" data-exp-for="btnSaveMonthly" data-exp-fmt="docx">📝 تصدير Word</button>
+        <button type="button" data-exp-for="btnSaveMonthly" data-exp-fmt="xlsx">📊 تصدير Excel</button>
       </div>
       <p id="monthlySaveResult" class="hint"></p>
     </div>
@@ -436,6 +441,11 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
       <select id="infBank" title="المصرف / المركز التابع"></select>
       <input id="infQ" placeholder="ابحث داخل المصابين: اسم، هاتف، باركود، مصرف…">
     </div>
+    <div class="actions">
+      <button type="button" data-exp-for="infected" data-exp-fmt="docx">📝 تصدير Word</button>
+      <button type="button" data-exp-for="infected" data-exp-fmt="xlsx">📊 تصدير Excel</button>
+    </div>
+    <p id="infExportResult" class="hint"></p>
     <div id="infectedCounts" class="counts"></div>
     <div id="infectedList"></div>
   </section>
@@ -466,6 +476,8 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
           </select>
         </label>
         <button id="btnSaveQuery" class="primary">💾 حفظ نتائج الاستعلام</button>
+        <button type="button" data-exp-for="btnSaveQuery" data-exp-fmt="docx">📝 تصدير Word</button>
+        <button type="button" data-exp-for="btnSaveQuery" data-exp-fmt="xlsx">📊 تصدير Excel</button>
       </div>
       <p id="querySaveResult" class="hint"></p>
     </div>
@@ -481,7 +493,7 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
         <label>باركود الكيس <input id="sepBarcode" inputmode="text" dir="ltr" style="text-align:right" autocomplete="off" placeholder="امسح الباركود أو اكتبه"></label>
         <button id="sepScanBtn" class="scan-btn">📷 مسح</button>
         <label>تاريخ الفصل <input type="date" id="sepDate"></label>
-        <label>مكان الخزن (اختياري) <input id="sepStorage" autocomplete="off" placeholder="مثال: ثلاجة 1"></label>
+        <label>مكان الخزن (اختياري) <input id="sepStorage" list="dl-storage" autocomplete="off" placeholder="مثال: ثلاجة 1"></label>
       </div>
       <div id="sepDonorBox"></div>
       <div id="sepProductBtns" class="comp-btns"></div>
@@ -760,6 +772,7 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
   </section>
 
   <!-- ===== Choice lists management ===== -->
+  <datalist id="dl-failReason"></datalist><datalist id="dl-rejectionReason"></datalist><datalist id="dl-storage"></datalist><datalist id="dl-address"></datalist>
   <section id="tab-lists" class="panel">
     <h2>القوائم — قيم الاختيارات</h2>
     <div class="io-box">
@@ -845,6 +858,10 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
       <p><b>ز7) إزالة المكررين.</b> بتبويب «قاعدة البيانات المشتركة» (للمدير) قسم «إزالة المتبرعين المكررين»: اضغط «معاينة» ثم «حذف المكررات». يُبقي نسخة واحدة لكل متبرع مع كل تبرعاته ويحذف الزائد.</p>
       <p><b>ز8) حذف المتبرعين المحددين.</b> للمدير: بتبويب «قائمة المتبرعون» ضع علامة ✓ على كل متبرع (أو «تحديد الكل»). عند وجود تحديد يظهر زر «حذف المحددين». يفتح قسم «تنظيف البيانات» بنفس الضوابط: مزامنة ومعاينة العدد، تصدير نسخة كاملة، تأكيد، كتابة العبارة «احذف N». من أصيب بأي وقت يبقى دائماً حتى مع تحديد الكل.</p>
       <p><b>ز9) صورة الشعار.</b> مربع صغير بأعلى التطبيق: اضغط عليه واختر صورة من المعرض في أي وقت (واضغط مطولاً لإزالتها). الصورة تُصغَّر تلقائياً وتبقى محفوظة على الجهاز. إذا غيّرها المدير تنتقل لكل أجهزة الموظفين عند المزامنة. أما غير المدير فتتغير صورته على جهازه فقط.</p>
+      <p><b>ز13) قائمة العناوين.</b> «العنوان» صار قائمة بتبويب «القوائم» (إضافة، حذف، تتزامن). بالاستمارة تطلع العناوين كاقتراحات وتكدر تكتب عنواناً جديداً. زر «اجلب العناوين...» ينقل العناوين الموجودة بالسجلات للقائمة.</p>
+      <p><b>ز12) تصدير الإحصائيات.</b> كل إحصائية بيها زري «تصدير Word» و«تصدير Excel»: التقرير الشهري (لوحة التحكم)، نتائج الاستعلام المخصص، وقائمة المصابين (حسب الفلاتر المختارة: نوع الإصابة، الفصيلة، المصرف، البحث). الوورد بصيغة عربية من اليمين لليسار. التقرير الشهري والاستعلام يلتزمان بفلتر المصرف والتاريخ المختارين.</p>
+      <p><b>ز11) قوائم الأسباب.</b> بتبويب «القوائم» صارت «سبب الفشل» و«سبب الرفض» و«مكان الخزن» قوائم تضيف إليها وتحذف (وتتزامن). بالاستمارة تطلع كاقتراحات وقت الكتابة، وتكدر تكتب سبباً جديداً وتتحسب بالإحصائيات مثل قبل. زر «اجلب ... المستعملة سابقاً» ينقل الأسباب الموجودة بالسجلات إلى القوائم.</p>
+      <p><b>ز10) صلاحيات كل مستخدم.</b> للمدير: بقسم «المستخدمون» لكل مستخدم قائمة علامات: إضافة متبرع، تعديل متبرع، إضافة تبرع، وحدات الدم والمشتقات (وتشمل المرضى وطلبات الدم)، الحملات، تعديل القوائم، حذف السجلات، الإحصائيات الشهرية، منشئ الاستعلام، قائمة المصابين، الاستيراد، التصدير، إدارة المستخدمين. زر «عرض فقط» يعلّم الإحصائيات والاستعلام والمصابين فقط. اضغط «حفظ الصلاحيات». الشيء غير المسموح يختفي من شاشة المستخدم، وتصله التغييرات بعد «مزامنة الآن». المدير يملك كل شيء. المستخدمون الحاليون يبقون كما هم (إدخال وتعديل، بدون حذف وبدون إدارة مستخدمين) لحد ما تغيّرهم. «إضافة متبرع» و«إضافة تبرع» يشتركان بنفس نموذج التسجيل، فيختفي إذا أُلغيا معاً. الحذف الجماعي (تنظيف البيانات) يبقى للمدير فقط.</p>
       <p><b>ز5) تنظيف البيانات (للمدير فقط، حذف نهائي).</b> تبويب «قاعدة البيانات المشتركة» آخر قسم. اختر: حذف كل المتبرعين ماعدا المصابين، او حذف بفترة من تاريخ إلى تاريخ (النمط ب: تُحذف تواريخ الفترة فقط ويبقى المتبرع بتبرعاته الأخرى ويُحذف كلياً اذا كل تبرعاته داخل الفترة؛ النمط أ: لا يُمس إلا من كل تبرعاته داخل الفترة). من أصيب بأي وقت يبقى دائماً. الخطوات: 1) مزامنة ومعاينة العدد، 2) تصدير نسخة كاملة (إكسل + JSON) وافتحها وتأكد، علّم المربع، 3) اكتب «احذف» + العدد. اسماء المتبرعين على وحدات الدم تبقى إلا اذا علّمت مربع حذفها. بقية الأجهزة تتنظف عند اول مزامنة لها، لذلك حدّث التطبيق على كل الأجهزة قبل التنظيف. الإحصائيات الشهرية القديمة تتغير بعد الحذف، اطبعها قبل.</p>
       <p><b>ح) التحديث.</b> اذا جاء تحديث جديد يتغير الزر الاعلى الى «تحديث متوفر». اضغطه (او اضغط «التحقق من وجود تحديث» بتبويب المزامنة) ثم «تطبيق التحديث الآن». بياناتك ما تضيع. ما تحتاج تغيّر اي شي بالمستودع.</p>
       <p><b>ط) المزامنة.</b> «مزامنة الآن» ترفع تسجيلاتك وتنزل تسجيلات الزملاء. تلقائياً تتم عند الدخول وبعد الحفظ. القراءات قليلة لأن التطبيق ينزل التغييرات الجديدة فقط.</p>
@@ -1009,7 +1026,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
 
   function state() {
     if (!configured()) return { status: 'not_configured' };
-    if (session && session.refreshToken) return { status: 'signed_in', email: session.email, name: session.name || '', role: session.role || 'viewer', uid: session.uid };
+    if (session && session.refreshToken) return { status: 'signed_in', email: session.email, name: session.name || '', role: session.role || 'viewer', uid: session.uid, perms: session.perms == null ? null : session.perms };
     return { status: 'signed_out' };
   }
 
@@ -1090,7 +1107,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
       (r.documents || []).forEach(d => {
         const f = d.fields || {};
         out.push({ uid: d.name.split('/').pop(), active: !!(f.active && f.active.booleanValue === true),
-          role: (f.role && f.role.stringValue) || 'entry', name: (f.name && f.name.stringValue) || '', username: (f.username && f.username.stringValue) || '' });
+          role: (f.role && f.role.stringValue) || 'entry', perms: (f.perms && f.perms.stringValue != null) ? f.perms.stringValue : null, name: (f.name && f.name.stringValue) || '', username: (f.username && f.username.stringValue) || '' });
       });
       pageToken = r.nextPageToken || '';
     } while (pageToken);
@@ -1108,8 +1125,22 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     await fs('PATCH', '/config/invite', { fields: { code: { stringValue: code } } });
     return code;
   }
-  async function setUser(uid, active, role) {
-    await fs('PATCH', '/users/' + uid, { fields: { active: { booleanValue: !!active }, role: { stringValue: role } } }, 'updateMask.fieldPaths=active&updateMask.fieldPaths=role');
+  async function setUser(uid, active, role, perms) {
+    const fields = { active: { booleanValue: !!active }, role: { stringValue: role } };
+    let mask = 'updateMask.fieldPaths=active&updateMask.fieldPaths=role';
+    if (typeof perms === 'string') { fields.perms = { stringValue: perms }; mask += '&updateMask.fieldPaths=perms'; }
+    await fs('PATCH', '/users/' + uid, { fields }, mask);
+  }
+  // re-read own profile (role / perms / active) so the admin's changes reach this device on the next sync
+  async function refreshProfile() {
+    if (!session) return null;
+    let prof;
+    try { prof = await fs('GET', '/users/' + session.uid); } catch (e) { if (e.status === 403 || e.status === 404) throw dropAccess(); return null; }
+    const f = (prof && prof.fields) || {};
+    if (!(f.active && f.active.booleanValue === true)) throw dropAccess();
+    session.role = (f.role && f.role.stringValue) || session.role;
+    session.perms = (f.perms && f.perms.stringValue != null) ? f.perms.stringValue : null;
+    saveSession(); return state();
   }
 
   async function signIn(email, password) {
@@ -1136,6 +1167,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     const active = f.active && f.active.booleanValue === true;
     if (!active) { clearSession(); throw new Error('حسابك بانتظار موافقة المدير'); }
     session.role = (f.role && f.role.stringValue) || 'viewer';
+    session.perms = (f.perms && f.perms.stringValue != null) ? f.perms.stringValue : null;
     session.name = (f.name && f.name.stringValue) || fromEmail(session.email);
     saveSession();
     return state();
@@ -1404,7 +1436,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     catch (e) { return { status: 'error', code: e.code || 'error', message: e.message || 'خطأ' }; }
   }
 
-  root.FB = { configured, state, signIn, signUp, changePassword, listUsers, setUser, getInvite, setInvite, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
+  root.FB = { configured, state, signIn, signUp, changePassword, refreshProfile, listUsers, setUser, getInvite, setInvite, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1460,7 +1492,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-07.0943';
+const BUILD_ID = '2026-12-07.1007';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -1599,6 +1631,10 @@ const DEFAULT_LISTS = {
   bagType: BAG_TYPE_DEFAULTS.slice(),
   urgency: ['عادي', 'مستعجل', 'طارئ'],
   compat: ['متوافق', 'غير متوافق', 'لم يُجرَ بعد'],
+  failReason: [],
+  rejectionReason: [],
+  storage: [],
+  address: [],
 };
 const LIST_TITLES = {
   blood: 'فصيلة الدم',
@@ -1610,6 +1646,10 @@ const LIST_TITLES = {
   bagType: 'نوع الكيس',
   urgency: 'درجة الاستعجال',
   compat: 'نتيجة فحص التوافق',
+  failReason: 'سبب الفشل',
+  rejectionReason: 'سبب الرفض',
+  storage: 'مكان الخزن',
+  address: 'العنوان',
 };
 const LIST_HEADER_TO_KEY = {
   'فصيلة الدم': 'blood',
@@ -1622,6 +1662,10 @@ const LIST_HEADER_TO_KEY = {
   'نوع الكيس': 'bagType',
   'درجة الاستعجال': 'urgency',
   'نتيجة فحص التوافق': 'compat',
+  'سبب الفشل': 'failReason',
+  'سبب الرفض': 'rejectionReason',
+  'مكان الخزن': 'storage',
+  'العنوان': 'address',
 };
 function loadCustomLists() {
   try {
@@ -1680,7 +1724,7 @@ function parseListsRows(rows) {
     if (key) cols[i] = key;
   });
   if (!Object.keys(cols).length) return null; // unrecognised layout: do not touch
-  const out = { blood: [], donationType: [], gender: [], rejectionType: [], component: [], componentStatus: [], bagType: [], urgency: [], compat: [], tests: [] };
+  const out = { blood: [], donationType: [], gender: [], rejectionType: [], component: [], componentStatus: [], bagType: [], urgency: [], compat: [], failReason: [], rejectionReason: [], storage: [], address: [], tests: [] };
   for (let r = 1; r < rows.length; r++) {
     for (const [i, key] of Object.entries(cols)) {
       const v = String((rows[r] || [])[i] ?? '').trim();
@@ -1690,8 +1734,8 @@ function parseListsRows(rows) {
   return out;
 }
 function listsRowsForSheet(merged) {
-  const headers = ['فصيلة الدم', 'نوع التبرع', 'الجنس', 'نوع الرفض', 'نتائج الفحوصات', 'نوع المشتق', 'حالات المشتق', 'نوع الكيس', 'درجة الاستعجال', 'نتيجة فحص التوافق'];
-  const keys = ['blood', 'donationType', 'gender', 'rejectionType', 'tests', 'component', 'componentStatus', 'bagType', 'urgency', 'compat'];
+  const headers = ['فصيلة الدم', 'نوع التبرع', 'الجنس', 'نوع الرفض', 'نتائج الفحوصات', 'نوع المشتق', 'حالات المشتق', 'نوع الكيس', 'درجة الاستعجال', 'نتيجة فحص التوافق', 'سبب الفشل', 'سبب الرفض', 'مكان الخزن', 'العنوان'];
+  const keys = ['blood', 'donationType', 'gender', 'rejectionType', 'tests', 'component', 'componentStatus', 'bagType', 'urgency', 'compat', 'failReason', 'rejectionReason', 'storage', 'address'];
   const lists = keys.map(k => (merged[k] && merged[k].length ? merged[k] : (k === 'tests' ? ['سلبي', 'إيجابي'] : DEFAULT_LISTS[k])));
   const max = Math.max(...lists.map(l => l.length));
   const rows = [headers];
@@ -1743,7 +1787,23 @@ function sheetsUpdateLists(rows) { return callBridgeAsync('sheetsUpdateLists', J
 // filter <select> are rebuilt from the lists, so a value added in «القوائم»
 // appears everywhere at once. Current selections survive a rebuild when the
 // selected value is still in the list.
+function fillReasonDatalists() {
+  [['failReason', 'dl-failReason'], ['rejectionReason', 'dl-rejectionReason'], ['storage', 'dl-storage'], ['address', 'dl-address']].forEach(([k, id]) => {
+    const dl = document.getElementById(id); if (!dl) return;
+    dl.innerHTML = getList(k).map(v => '<option value="' + esc(v) + '"></option>').join('');
+  });
+}
+function harvestUsedReasons() {
+  let n = 0;
+  const add = (k, v) => { v = String(v || '').trim(); if (v && !getList(k).includes(v)) { const c = loadCustomLists(); c[k].push(v); saveCustomLists(c); n++; } };
+  load().forEach(d => { add('failReason', d.failReason); add('rejectionReason', d.rejectionReason); add('address', d.address); });
+  try { loadComponents().forEach(u => add('storage', u.storage)); } catch (e) {}
+  renderChoiceControls(); renderListsUI();
+  if (n && syncSignedIn() && navigator.onLine !== false) syncLists().catch(() => {});
+  toast(n ? 'أُضيفت ' + n + ' قيمة مستعملة سابقاً إلى القوائم' : 'لا توجد قيم جديدة');
+}
 function renderChoiceControls() {
+  try { fillReasonDatalists(); } catch (e) {}
   const f = $('#donorForm');
   if (!f) return;
   // Registration form combos: blood, donation type, gender, decision,
@@ -1984,6 +2044,7 @@ function renderListsUI() {
       '<button type="button" class="primary" data-add-list="' + key + '">➕ إضافة</button></div>' +
       '<p class="hint">القيم الافتراضية (بعلامة •) لا يمكن حذفها. القيم التي تضيفها تظهر في كل القوائم المنسدلة فوراً، وتُزامَن مع الجدول عند المزامنة التالية.</p></div>';
   }).join('');
+  box.insertAdjacentHTML('beforeend', '<div class="io-box"><button type="button" id="btnHarvestReasons">📥 اجلب العناوين وأسباب الرفض والفشل وأماكن الخزن المستعملة سابقاً إلى القوائم</button><p class="hint">القوائم هنا اقتراحات. تبقى تكدر تكتب سبباً جديداً بالاستمارة، والإحصائيات تحسبه مثل قبل.</p></div>');
   if (note) note.textContent = syncSignedIn() ? '' : 'القوائم المحفوظة هنا على هذا الجهاز فقط إلى أن تسجّل الدخول وتزامن — عندها تُرفع القيم التي أضفتها إلى الجدول وتُنزَّل القيم المضافة من الصفحة.';
 }
 
@@ -2818,6 +2879,34 @@ function donorCard(d) {
 }
 // ---- record selection (admin only): tick donors, then «حذف المحددين» appears ----
 const selKeys = new Set();
+// ---- per-user permissions (admin sets them; admin = all; none saved = the old behaviour) ----
+const PERM_KEYS = ['addDonor', 'editDonor', 'addDonation', 'units', 'campaigns', 'lists', 'delete', 'monthly', 'query', 'infected', 'import', 'export', 'users'];
+const PERM_DEFAULT = { entry: ['addDonor', 'editDonor', 'addDonation', 'units', 'campaigns', 'lists', 'monthly', 'query', 'infected', 'import', 'export'], viewer: ['monthly', 'query', 'infected', 'export'] };
+function can(p) {
+  try {
+    const a = getAuth(); if (a.status !== 'signed_in') return true;
+    if (a.role === 'admin') return true;
+    if (a.perms == null) return (PERM_DEFAULT[a.role] || []).includes(p);
+    return String(a.perms).split(',').includes(p);
+  } catch (e) { return true; }
+}
+function applyPerms() {
+  try {
+    PERM_KEYS.forEach(p => document.body.classList.toggle('np-' + p, !can(p)));
+    const tabs = { register: can('addDonor') || can('addDonation'), components: can('units'), prepared: can('units'), patients: can('units'), requests: can('units'),
+      campaigns: can('campaigns'), lists: can('lists'), stats: can('query'), infected: can('infected'), io: can('import') || can('export') };
+    Object.keys(tabs).forEach(t => { const b = document.querySelector('.tab[data-tab="' + t + '"]'); if (b) b.style.display = tabs[t] ? '' : 'none'; });
+    const hide = (el, on) => { if (el) el.style.display = on ? 'none' : ''; };
+    const q = id => document.getElementById(id);
+    hide(q('monthlyYear') && q('monthlyYear').closest('.actions'), !can('monthly')); hide(q('monthlySaveResult'), !can('monthly'));
+    hide(q('importFile') && q('importFile').closest('.io-box'), !can('import'));
+    hide(q('doExport') && q('doExport').closest('.io-box'), !can('export'));
+    hide(q('ioFilterBox'), !(can('import') || can('export')));
+    const act = document.querySelector('.tab.active');
+    if (act && act.style.display === 'none') switchTab('list');
+  } catch (e) {}
+}
+window.applyPerms = applyPerms;
 function isListAdmin() { try { const a = getAuth(); return a.status === 'signed_in' && a.role === 'admin'; } catch (e) { return false; } }
 function renderSelBar() {
   let bar = $('#selBar');
@@ -2908,8 +2997,33 @@ function renderInfected() {
   $('#infectedCounts').innerHTML += Object.keys(banks).sort((x, y) => banks[y] - banks[x]).map(k => `<span class="count">🏥 ${esc(k)}: ${banks[k]}</span>`).join('');
   const type = $('#infType').value, blood = $('#infBlood').value, q = $('#infQ').value, bank = bankSel.value;
   const filtered = inf.filter(d => matchQuery(d, q, blood, type) && (!bank || bankOf(d) === bank));
+  window._infFiltered = filtered; window._infTotal = inf.length; window._infBankOf = bankOf;
   $('#infectedList').innerHTML = filtered.length ? filtered.map(donorCard).join('') : '<div class="empty">لا يوجد مصابون مطابقون.</div>';
 }
+async function exportInfected(format) {
+  renderInfected();
+  const f = window._infFiltered || [], out = $('#infExportResult');
+  if (!f.length) { if (out) out.textContent = 'لا يوجد مصابون مطابقون للتصدير.'; return; }
+  const bankOf = window._infBankOf || (d => d.bloodBank || '');
+  const byTest = TESTS.map(t => [t.label, f.filter(d => d.tests && d.tests[t.key] === 'إيجابي').length]);
+  const byBank = {}; f.forEach(d => { const k = bankOf(d); byBank[k] = (byBank[k] || 0) + 1; });
+  const filt = [($('#infTypeInput') && $('#infType').value) ? 'نوع الإصابة: ' + $('#infType').value : '', $('#infBlood').value ? 'الفصيلة: ' + $('#infBlood').value : '', $('#infBank').value ? 'المصرف: ' + $('#infBank').value : '', $('#infQ').value ? 'بحث: ' + $('#infQ').value : ''].filter(Boolean);
+  const headers = ['الاسم', 'الهاتف', 'الفصيلة', 'المصرف / المركز'].concat(TESTS.map(t => t.label), ['آخر تبرع']);
+  const rows = f.map(d => [d.name || '', d.phone || '', d.blood || '', bankOf(d)].concat(TESTS.map(t => (d.tests && d.tests[t.key]) || ''), [lastDonationDate(d)]));
+  const today = new Date().toISOString().slice(0, 10);
+  return saveReportFile('infected-' + today, 'إحصائية المصابين', ['التاريخ: ' + today, 'الفلاتر: ' + (filt.length ? filt.join(' | ') : 'بدون'), 'عدد المصابين: ' + f.length],
+    [['حسب الفحص', byTest], ['حسب المصرف / المركز', Object.keys(byBank).map(k => [k, byBank[k]])]],
+    { title: 'قائمة المصابين', headers, rows }, format, out);
+}
+document.addEventListener('click', e => {
+  const t = e.target && e.target.closest ? e.target.closest('[data-exp-fmt]') : null;
+  if (!t) return;
+  const fmt = t.dataset.expFmt, tgt = t.dataset.expFor;
+  if (tgt === 'infected') { exportInfected(fmt); return; }
+  const map = { btnSaveQuery: 'qSaveFormat', btnSaveMonthly: 'monthlyFormat' };
+  const sel = document.getElementById(map[tgt]), btn = document.getElementById(tgt);
+  if (sel && btn) { sel.value = fmt; btn.click(); }
+});
 function renderAll() { fillBankSelects(); autoArchivePass(); renderStats(); renderList(); renderSearch(); renderInfected(); }
 
 // ---------- tabs ----------
@@ -3652,6 +3766,7 @@ async function doSync(quiet) {
   try {
     if (window.applyPurgeMarkers) await window.applyPurgeMarkers();
     syncLogo();
+    try { if (window.FB && window.FB.refreshProfile) { await window.FB.refreshProfile(); applyPerms(); } } catch (e) {}
     const res = await sheetsGetRows();
     if (res.status !== 'ok') throw new Error(res.message || 'تعذّرت قراءة الجدول');
     const sheetRows = res.rows || [];
@@ -3769,6 +3884,7 @@ function refreshSyncUI() {
     st.textContent = 'غير مسجَّل الدخول.';
     note.style.display = 'none'; signInBtn.style.display = ''; signOutBtn.style.display = 'none'; syncBtn.disabled = true; { const cp = $('#btnChangePw'); if (cp) cp.style.display = 'none'; }
   }
+  applyPerms();
   $('#lastSync').textContent = cache.lastSync ? 'آخر مزامنة: ' + new Date(cache.lastSync).toLocaleString('ar') : '';
   const iv = $('#installedVersion'); if (iv) iv.textContent = 'النسخة المثبّتة حالياً: ' + APP_VERSION + (window.PAGE_LOADER ? ' (إصدار ' + BUILD_ID + ')' : '');
 }
@@ -4263,6 +4379,7 @@ $('#btnSaveQuery').addEventListener('click', async () => {
 
 // ---------- lists management UI («القوائم») ----------
 document.addEventListener('click', e => {
+  if (e.target && e.target.id === 'btnHarvestReasons') { harvestUsedReasons(); return; }
   const addBtn = e.target && e.target.closest ? e.target.closest('[data-add-list]') : null;
   if (addBtn) {
     const key = addBtn.dataset.addList;
@@ -4685,7 +4802,7 @@ function renderSepUnits() {
     units.map(u => '<tr><td>' + esc(u.type) + '</td><td>' + esc(u.blood) + '</td><td dir="ltr">' + esc(u.separationDate) + '</td>' +
       '<td><input type="number" min="1" value="' + esc(u.quantity) + '" data-comp-field="quantity" data-comp-id="' + u.id + '" style="width:56px"></td>' +
       '<td><input type="date" value="' + esc(u.expiryDate || '') + '" data-comp-field="expiryDate" data-comp-id="' + u.id + '"></td>' +
-      '<td><input type="text" value="' + esc(u.storage || '') + '" data-comp-field="storage" data-comp-id="' + u.id + '" placeholder="مكان الخزن" style="width:90px"></td>' +
+      '<td><input type="text" value="' + esc(u.storage || '') + '" list="dl-storage" data-comp-field="storage" data-comp-id="' + u.id + '" placeholder="مكان الخزن" style="width:90px"></td>' +
       '<td>' + esc(effectiveStatus(u)) + (isNearExpiry(u) ? ' ⏰' : '') + '</td>' +
       '<td><button type="button" data-comp-del="' + u.id + '">🗑️</button> <button type="button" data-comp-issue="' + u.id + '">📤 صرف</button></td></tr>').join('') + '</table>';
 }
@@ -5515,15 +5632,15 @@ function reportXlsxRows(title, metaLines, sections, table) {
 }
 function reportDocxXml(title, metaLines, sections, table) {
   const escXml = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const p = (t, bold, size) => '<w:p><w:r>' + (bold ? '<w:rPr><w:b/></w:rPr>' : '') + '<w:t xml:space="preserve">' + escXml(t) + '</w:t></w:r></w:p>';
-  const cell = (t, bold) => '<w:tc><w:tcPr><w:tcW w:w="3000" w:type="dxa"/></w:tcPr><w:p><w:r>' + (bold ? '<w:rPr><w:b/></w:rPr>' : '') + '<w:t xml:space="preserve">' + escXml(t) + '</w:t></w:r></w:p></w:tc>';
+  const p = (t, bold, size) => '<w:p><w:pPr><w:bidi/></w:pPr><w:r><w:rPr>' + (bold ? '<w:b/>' : '') + (size ? '<w:sz w:val="' + size + '"/>' : '') + '<w:rtl/></w:rPr><w:t xml:space="preserve">' + escXml(t) + '</w:t></w:r></w:p>';
+  const cell = (t, bold) => '<w:tc><w:tcPr><w:tcW w:w="3000" w:type="dxa"/>' + (bold ? '<w:shd w:val="clear" w:fill="D9D9D9"/>' : '') + '</w:tcPr><w:p><w:pPr><w:bidi/></w:pPr><w:r><w:rPr>' + (bold ? '<w:b/>' : '') + '<w:rtl/></w:rPr><w:t xml:space="preserve">' + escXml(t) + '</w:t></w:r></w:p></w:tc>';
   const rowXml = cells => '<w:tr>' + cells.map(c => cell(c[0], c[1])).join('') + '</w:tr>';
   const tableXml = (headers, rows) => {
     const grid = headers.map(() => '<w:gridCol w:w="1500"/>').join('');
-    return '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="0" w:type="auto"/></w:tblPr><w:tblGrid>' + grid + '</w:tblGrid>' +
+    return '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="0" w:type="auto"/><w:bidiVisual/></w:tblPr><w:tblGrid>' + grid + '</w:tblGrid>' +
       rowXml(headers.map(h => [h, true])) + rows.map(r => rowXml(r.map(c => [c, false]))).join('') + '</w:tbl>';
   };
-  let body = p(title, true, 28) + (metaLines || []).map(l => p(l)).join('');
+  let body = p(title, true, 32) + (metaLines || []).map(l => p(l)).join('');
   (sections || []).forEach(sec => {
     body += p(sec[0], true, 24);
     sec[1].forEach(pair => { body += p(pair[0] + ': ' + pair[1]); });
@@ -6935,14 +7052,20 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     try {
       const list = await window.FB.listUsers();
       list.sort((a, b) => Number(a.active) - Number(b.active) || a.name.localeCompare(b.name));
+      const me = window.FB.state(), meAdmin = me.role === 'admin';
+      const PL = [['addDonor', 'إضافة متبرع'], ['editDonor', 'تعديل متبرع'], ['addDonation', 'إضافة تبرع'], ['units', 'وحدات الدم والمشتقات (والمرضى وطلبات الدم)'], ['campaigns', 'الحملات'], ['lists', 'تعديل القوائم'], ['delete', 'حذف السجلات'], ['monthly', 'الإحصائيات الشهرية'], ['query', 'منشئ الاستعلام'], ['infected', 'قائمة المصابين'], ['import', 'الاستيراد'], ['export', 'التصدير'], ['users', 'إدارة المستخدمين']];
+      const DEF = { entry: ['addDonor', 'editDonor', 'addDonation', 'units', 'campaigns', 'lists', 'monthly', 'query', 'infected', 'import', 'export'], viewer: ['monthly', 'query', 'infected', 'export'] };
       const viewers = list.filter(u => u.role === 'viewer');
-      box.innerHTML = (viewers.length ? '<p class="hint">يوجد ' + viewers.length + ' حساب بصلاحية قراءة فقط (قديمة). <button id="btnViewersToEntry" class="primary">منحهم القراءة والكتابة</button></p>' : '') + '<table class="tbl"><tr><th>الاسم</th><th>المستخدم</th><th>الدور</th><th>الحالة</th><th></th></tr>' + list.map(u =>
-        '<tr data-uid="' + esc(u.uid) + '"><td>' + esc(u.name) + '</td><td dir="ltr">' + esc(u.username) + '</td>' +
-        '<td><select class="uRole"><option value="entry"' + (u.role !== 'admin' ? ' selected' : '') + '>مدخل (قراءة وكتابة)</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>مدير</option></select></td>' +
-        '<td>' + (u.active ? '✅ مفعّل' : '⏳ بانتظار الموافقة') + '</td>' +
-        '<td><button class="uSave primary" data-act="' + (u.active ? 'off' : 'on') + '">' + (u.active ? 'تعطيل' : 'موافقة') + '</button> <button class="uRoleSave">حفظ الدور</button></td></tr>').join('') + '</table>';
+      box.innerHTML = (viewers.length ? '<p class="hint">يوجد ' + viewers.length + ' حساب بصلاحية قراءة فقط (قديمة). <button id="btnViewersToEntry" class="primary">منحهم القراءة والكتابة</button></p>' : '') + list.map(u =>
+        '<div class="uCard" data-uid="' + esc(u.uid) + '" data-active="' + (u.active ? '1' : '0') + '" style="border:1px solid #ccc;border-radius:12px;padding:10px;margin:8px 0;background:' + (u.active ? '#fff' : '#fef9c3') + '">' +
+        '<div style="font-weight:700;font-size:17px">' + esc(u.name || u.username) + '</div>' +
+        '<div dir="ltr" style="text-align:right;color:#555">' + esc(u.username) + '</div>' +
+        '<div style="margin:6px 0">' + (u.active ? '✅ مفعّل' : '⏳ بانتظار الموافقة') + '</div>' +
+        '<label style="display:block;margin:6px 0">الدور <select class="uRole" style="width:100%;padding:8px"' + ((!meAdmin || u.uid === me.uid) ? ' disabled' : '') + '><option value="entry"' + (u.role !== 'admin' ? ' selected' : '') + '>مدخل (قراءة وكتابة)</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>مدير</option></select></label>' +
+        (u.role === 'admin' ? '<div class="hint">المدير يملك كل الصلاحيات.</div>' : '<div class="uPerms" style="margin:6px 0;line-height:2"><button type="button" class="uViewOnly">👁️ عرض فقط</button>' + PL.map(x => { const k = x[0]; const have = u.perms == null ? (DEF[u.role] || []).includes(k) : u.perms.split(',').includes(k); return '<label style="display:block"><input type="checkbox" class="uPerm" data-p="' + k + '"' + (have ? ' checked' : '') + ((k === 'users' && !meAdmin) ? ' disabled' : '') + '> ' + x[1] + '</label>'; }).join('') + '</div>') +
+        '<div class="actions"><button class="uSave primary" data-act="' + (u.active ? 'off' : 'on') + '">' + (u.active ? 'تعطيل الحساب' : 'موافقة وتفعيل') + '</button> <button class="uRoleSave">حفظ الصلاحيات</button></div></div>').join('');
       const bv = $('#btnViewersToEntry');
-      if (bv) bv.addEventListener('click', async () => { try { for (const u of viewers) await window.FB.setUser(u.uid, u.active, 'entry'); } catch (e) { alert('تعذّر الحفظ: ' + (e.message || '')); } renderUsers(); });
+      if (bv) bv.addEventListener('click', async () => { try { for (const u of viewers) await window.FB.setUser(u.uid, u.active, 'entry', 'addDonor,editDonor,addDonation,units,campaigns,lists,monthly,query,infected,import,export'); } catch (e) { alert('تعذّر الحفظ: ' + (e.message || '')); } renderUsers(); });
     } catch (e) { box.textContent = 'تعذّر تحميل المستخدمين: ' + (e.message || ''); }
   }
   $('#btnUsersRefresh').addEventListener('click', renderUsers);
@@ -6952,18 +7075,21 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     catch (e) { $('#inviteMsg').textContent = 'تعذّر الحفظ: ' + (e.message || ''); }
   });
   $('#fbUsers').addEventListener('click', async ev => {
-    const tr = ev.target.closest('tr[data-uid]'); if (!tr) return;
+    const tr = ev.target.closest('.uCard'); if (!tr) return;
+    if (ev.target.classList.contains('uViewOnly')) { tr.querySelectorAll('.uPerm').forEach(c => { c.checked = ['monthly', 'query', 'infected'].includes(c.dataset.p); }); return; }
     const uid = tr.dataset.uid, role = tr.querySelector('.uRole').value;
     const st = window.FB.state();
+    const pbox = tr.querySelector('.uPerms');
+    const perms = pbox ? [...pbox.querySelectorAll('.uPerm:checked')].map(c => c.dataset.p).join(',') : undefined;
     try {
       if (ev.target.classList.contains('uSave')) {
         const turnOn = ev.target.dataset.act === 'on';
         if (!turnOn && uid === st.uid) { alert('لا يمكنك تعطيل حسابك'); return; }
-        await window.FB.setUser(uid, turnOn, role);
+        await window.FB.setUser(uid, turnOn, role, perms);
       } else if (ev.target.classList.contains('uRoleSave')) {
-        const active = tr.children[3].textContent.indexOf('✅') >= 0;
+        const active = tr.dataset.active === '1';
         if (uid === st.uid && role !== 'admin') { alert('لا يمكنك إزالة دور المدير عن نفسك'); return; }
-        await window.FB.setUser(uid, active, role);
+        await window.FB.setUser(uid, active, role, perms);
       } else return;
       renderUsers();
     } catch (e) { alert('تعذّر الحفظ: ' + (e.message || '')); }
@@ -6972,7 +7098,9 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
   function sync() {
     const st = window.FB.state();
     reg.style.display = st.status === 'signed_in' ? 'none' : '';
-    const isAdmin = st.status === 'signed_in' && st.role === 'admin';
+    const isAdmin = st.status === 'signed_in' && (st.role === 'admin' || (typeof can === 'function' && can('users')));
+    const inv = adm.querySelectorAll('h3')[1]; const full = st.role === 'admin';
+    adm.querySelectorAll('h3:nth-of-type(2), h3:nth-of-type(2) ~ *').forEach(e => { e.style.display = full ? '' : 'none'; });
     const was = adm.style.display !== 'none';
     adm.style.display = isAdmin ? '' : 'none';
     if (isAdmin && !was) { renderUsers(); loadInvite(); }
