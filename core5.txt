@@ -858,6 +858,7 @@ body.np-delete [data-act="del"] { display: none !important; }
       <p><b>ز7) إزالة المكررين.</b> بتبويب «قاعدة البيانات المشتركة» (للمدير) قسم «إزالة المتبرعين المكررين»: اضغط «معاينة» ثم «حذف المكررات». يُبقي نسخة واحدة لكل متبرع مع كل تبرعاته ويحذف الزائد.</p>
       <p><b>ز8) حذف المتبرعين المحددين.</b> للمدير: بتبويب «قائمة المتبرعون» ضع علامة ✓ على كل متبرع (أو «تحديد الكل»). عند وجود تحديد يظهر زر «حذف المحددين». يفتح قسم «تنظيف البيانات» بنفس الضوابط: مزامنة ومعاينة العدد، تصدير نسخة كاملة، تأكيد، كتابة العبارة «احذف N». من أصيب بأي وقت يبقى دائماً حتى مع تحديد الكل.</p>
       <p><b>ز9) صورة الشعار.</b> مربع صغير بأعلى التطبيق: اضغط عليه واختر صورة من المعرض في أي وقت (واضغط مطولاً لإزالتها). الصورة تُصغَّر تلقائياً وتبقى محفوظة على الجهاز. إذا غيّرها المدير تنتقل لكل أجهزة الموظفين عند المزامنة. أما غير المدير فتتغير صورته على جهازه فقط.</p>
+      <p><b>ز14) إنشاء حساب موظف.</b> للمدير: بقسم «المستخدمون» بطاقة «إنشاء حساب موظف»: الاسم، اسم المستخدم، كلمة المرور، دائرة الصحة والمصرف، والصلاحيات (مدخل أو عرض فقط). الحساب يشتغل مباشرة بدون موافقة، والمصرف يتثبت له تلقائياً ويدخل على كل سجلاته. أعطِ الموظف اسم المستخدم وكلمة المرور، ويكدر يغيّر كلمته من «تغيير كلمة المرور». تعدّل صلاحياته بعدين من القائمة.</p>
       <p><b>ز13) قائمة العناوين.</b> «العنوان» صار قائمة بتبويب «القوائم» (إضافة، حذف، تتزامن). بالاستمارة تطلع العناوين كاقتراحات وتكدر تكتب عنواناً جديداً. زر «اجلب العناوين...» ينقل العناوين الموجودة بالسجلات للقائمة.</p>
       <p><b>ز12) تصدير الإحصائيات.</b> كل إحصائية بيها زري «تصدير Word» و«تصدير Excel»: التقرير الشهري (لوحة التحكم)، نتائج الاستعلام المخصص، وقائمة المصابين (حسب الفلاتر المختارة: نوع الإصابة، الفصيلة، المصرف، البحث). الوورد بصيغة عربية من اليمين لليسار. التقرير الشهري والاستعلام يلتزمان بفلتر المصرف والتاريخ المختارين.</p>
       <p><b>ز11) قوائم الأسباب.</b> بتبويب «القوائم» صارت «سبب الفشل» و«سبب الرفض» و«مكان الخزن» قوائم تضيف إليها وتحذف (وتتزامن). بالاستمارة تطلع كاقتراحات وقت الكتابة، وتكدر تكتب سبباً جديداً وتتحسب بالإحصائيات مثل قبل. زر «اجلب ... المستعملة سابقاً» ينقل الأسباب الموجودة بالسجلات إلى القوائم.</p>
@@ -1026,7 +1027,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
 
   function state() {
     if (!configured()) return { status: 'not_configured' };
-    if (session && session.refreshToken) return { status: 'signed_in', email: session.email, name: session.name || '', role: session.role || 'viewer', uid: session.uid, perms: session.perms == null ? null : session.perms };
+    if (session && session.refreshToken) return { status: 'signed_in', email: session.email, name: session.name || '', role: session.role || 'viewer', uid: session.uid, perms: session.perms == null ? null : session.perms, inst: session.inst || null };
     return { status: 'signed_out' };
   }
 
@@ -1100,6 +1101,31 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     } finally { clearSession(); }
     return { ok: true };
   }
+  // admin creates a ready account: Auth user (REST, the admin session is untouched) -> its own pending profile -> admin activates it
+  async function createStaff(o) {
+    if (!session || session.role !== 'admin') throw new Error('للمدير فقط');
+    const username = String(o.username || '').trim().toLowerCase(), password = String(o.password || ''), fullName = String(o.name || '').trim();
+    if (!USER_RE.test(username)) throw new Error('اسم المستخدم: 3 إلى 30 حرفاً إنكليزياً صغيراً أو أرقاماً أو . _ - بدون مسافات');
+    if (!fullName) throw new Error('اكتب الاسم الكامل');
+    if (password.length < 8) throw new Error('كلمة المرور 8 أحرف على الأقل');
+    const invite = await getInvite();
+    let r;
+    try {
+      r = await jfetch(authHost() + '/v1/accounts:signUp?key=' + encodeURIComponent(CFG().apiKey), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: toEmail(username), password, returnSecureToken: true }) });
+    } catch (e) {
+      if (/EMAIL_EXISTS/.test(e.message)) throw new Error('اسم المستخدم مأخوذ، اختر اسماً آخر');
+      if (/WEAK_PASSWORD/.test(e.message)) throw new Error('كلمة المرور ضعيفة');
+      throw e;
+    }
+    try {
+      await jfetch(docsBase() + '/users?documentId=' + encodeURIComponent(r.localId), {
+        method: 'POST', headers: { Authorization: 'Bearer ' + r.idToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { active: { booleanValue: false }, role: { stringValue: 'entry' }, name: { stringValue: fullName }, username: { stringValue: username }, invite: { stringValue: invite || '' } } }) });
+    } catch (e) { throw new Error('تم إنشاء دخول الحساب لكن تعذّر إنشاء ملفه (' + (e.message || '') + '). اسم المستخدم صار محجوزاً.'); }
+    await setUser(r.localId, true, o.role === 'admin' ? 'admin' : 'entry', typeof o.perms === 'string' ? o.perms : undefined, (o.inst && o.inst.b) ? o.inst : undefined);
+    return { uid: r.localId, username };
+  }
   async function listUsers() {
     const out = []; let pageToken = '';
     do {
@@ -1125,10 +1151,11 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     await fs('PATCH', '/config/invite', { fields: { code: { stringValue: code } } });
     return code;
   }
-  async function setUser(uid, active, role, perms) {
+  async function setUser(uid, active, role, perms, inst) {
     const fields = { active: { booleanValue: !!active }, role: { stringValue: role } };
     let mask = 'updateMask.fieldPaths=active&updateMask.fieldPaths=role';
     if (typeof perms === 'string') { fields.perms = { stringValue: perms }; mask += '&updateMask.fieldPaths=perms'; }
+    if (inst) { fields.directorate = { stringValue: String(inst.d || '') }; fields.bank = { stringValue: String(inst.b || '') }; mask += '&updateMask.fieldPaths=directorate&updateMask.fieldPaths=bank'; }
     await fs('PATCH', '/users/' + uid, { fields }, mask);
   }
   // re-read own profile (role / perms / active) so the admin's changes reach this device on the next sync
@@ -1140,6 +1167,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     if (!(f.active && f.active.booleanValue === true)) throw dropAccess();
     session.role = (f.role && f.role.stringValue) || session.role;
     session.perms = (f.perms && f.perms.stringValue != null) ? f.perms.stringValue : null;
+    session.inst = (f.bank && f.bank.stringValue) ? { d: (f.directorate && f.directorate.stringValue) || '', b: f.bank.stringValue } : null;
     saveSession(); return state();
   }
 
@@ -1169,6 +1197,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     session.role = (f.role && f.role.stringValue) || 'viewer';
     session.perms = (f.perms && f.perms.stringValue != null) ? f.perms.stringValue : null;
     session.name = (f.name && f.name.stringValue) || fromEmail(session.email);
+    session.inst = (f.bank && f.bank.stringValue) ? { d: (f.directorate && f.directorate.stringValue) || '', b: f.bank.stringValue } : null;
     saveSession();
     return state();
   }
@@ -1436,7 +1465,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     catch (e) { return { status: 'error', code: e.code || 'error', message: e.message || 'خطأ' }; }
   }
 
-  root.FB = { configured, state, signIn, signUp, changePassword, refreshProfile, listUsers, setUser, getInvite, setInvite, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
+  root.FB = { configured, state, signIn, signUp, createStaff, changePassword, refreshProfile, listUsers, setUser, getInvite, setInvite, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1492,7 +1521,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-07.1007';
+const BUILD_ID = '2026-12-07.1026';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -2890,7 +2919,17 @@ function can(p) {
     return String(a.perms).split(',').includes(p);
   } catch (e) { return true; }
 }
+function applyAccountInstitution() {
+  try {
+    const a = getAuth(); if (a.status !== 'signed_in' || !a.inst || !a.inst.b) return;
+    const cur = loadInstitution();
+    if (cur.bloodBank !== a.inst.b || cur.healthDirectorate !== (a.inst.d || cur.healthDirectorate)) {
+      saveInstitution({ healthDirectorate: a.inst.d || cur.healthDirectorate, bloodBank: a.inst.b }); renderInstitution();
+    }
+  } catch (e) {}
+}
 function applyPerms() {
+  applyAccountInstitution();
   try {
     PERM_KEYS.forEach(p => document.body.classList.toggle('np-' + p, !can(p)));
     const tabs = { register: can('addDonor') || can('addDonation'), components: can('units'), prepared: can('units'), patients: can('units'), requests: can('units'),
@@ -7030,6 +7069,13 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
   const adm = document.createElement('div');
   adm.className = 'io-box'; adm.id = 'fbAdminBox'; adm.style.display = 'none';
   adm.innerHTML = '<h3>👥 المستخدمون (المدير فقط)</h3><p>وافق على الحسابات الجديدة الموظف الجديد يُسجَّل تلقائياً بقراءة وكتابة (مدخل). الدور الآخر: مدير.</p>' +
+    '<div id="staffNew" class="io-box"><h3>➕ إنشاء حساب موظف</h3><p class="hint">تسوي الحساب وتعطيه اسم المستخدم وكلمة المرور. يدخل مباشرة بدون موافقة، وبالصلاحيات اللي تختارها، وبالمصرف المحدد. تكدر تعدّل صلاحياته بعدين من القائمة تحت.</p>' +
+    '<label>الاسم الكامل <input id="nsName" autocomplete="off"></label>' +
+    '<label>اسم المستخدم (انكليزي صغير وأرقام) <input id="nsUser" dir="ltr" autocomplete="off" style="text-align:left"></label>' +
+    '<label>كلمة المرور (8 أحرف على الأقل) <input id="nsPass" type="text" dir="ltr" autocomplete="off" style="text-align:left"></label>' +
+    '<label>دائرة الصحة <input id="nsDir" autocomplete="off"></label><label>المصرف / المركز <input id="nsBank" autocomplete="off"></label>' +
+    '<label>الصلاحيات <select id="nsPerm"><option value="">مدخل (الإدخال والتعديل والاستعلام والاستيراد والتصدير)</option><option value="monthly,query,infected">عرض فقط</option></select></label>' +
+    '<div class="actions"><button id="btnStaffCreate" class="primary">✅ إنشاء الحساب</button></div><p id="nsMsg" class="hint"></p></div>' +
     '<div class="actions"><button id="btnUsersRefresh">🔄 تحديث القائمة</button></div><div id="fbUsers"></div>' +
     '<h3 style="margin-top:16px">🔐 كود الدعوة للتسجيل</h3><p>بدون كود: أي واحد يقدر يسجل حساب (وينتظر موافقتك). مع كود: لازم يكتب الكود الصحيح حتى ينشأ حسابه. اترك الحقل فارغاً واحفظ لإلغاء الكود.</p>' +
     '<div class="actions"><input type="text" id="inviteCode" dir="ltr" placeholder="مثال: Dm-2026-xyz" style="text-align:left"><button id="btnSaveInvite" class="primary">💾 حفظ الكود</button></div><p id="inviteMsg" class="hint"></p>';
@@ -7069,6 +7115,19 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     } catch (e) { box.textContent = 'تعذّر تحميل المستخدمين: ' + (e.message || ''); }
   }
   $('#btnUsersRefresh').addEventListener('click', renderUsers);
+  $('#btnStaffCreate').addEventListener('click', async () => {
+    const msg = $('#nsMsg'), btn = $('#btnStaffCreate'), pv = $('#nsPerm').value;
+    const bank = $('#nsBank').value.trim(), dir = $('#nsDir').value.trim();
+    if (!bank || !dir) { msg.textContent = 'اكتب دائرة الصحة والمصرف / المركز.'; return; }
+    btn.disabled = true; msg.textContent = 'جارٍ إنشاء الحساب…';
+    try {
+      const r = await window.FB.createStaff({ username: $('#nsUser').value, password: $('#nsPass').value, name: $('#nsName').value, role: 'entry',
+        perms: pv || 'addDonor,editDonor,addDonation,units,campaigns,lists,monthly,query,infected,import,export', inst: { d: dir, b: bank } });
+      msg.textContent = 'تم إنشاء الحساب. أعطِ الموظف اسم المستخدم «' + r.username + '» وكلمة المرور، ويدخل مباشرة.';
+      ['nsName', 'nsUser', 'nsPass'].forEach(i => { $('#' + i).value = ''; }); renderUsers();
+    } catch (e) { msg.textContent = 'تعذّر: ' + (e.message || ''); }
+    finally { btn.disabled = false; }
+  });
   async function loadInvite() { try { $('#inviteCode').value = await window.FB.getInvite(); $('#inviteMsg').textContent = $('#inviteCode').value ? 'الكود الحالي مفعّل.' : 'لا يوجد كود: التسجيل مفتوح.'; } catch (e) { $('#inviteMsg').textContent = 'تعذّر قراءة الكود: ' + (e.message || ''); } }
   $('#btnSaveInvite').addEventListener('click', async () => {
     try { const c = await window.FB.setInvite($('#inviteCode').value); $('#inviteMsg').textContent = c ? 'تم حفظ الكود. أعطِه للموظفين الجدد فقط.' : 'تم إلغاء الكود: التسجيل مفتوح.'; }
