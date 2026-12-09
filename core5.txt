@@ -205,6 +205,7 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
 
 body.np-editDonor [data-act="edit"], body.np-editDonor [data-act="restore"] { display: none !important; }
 body.np-delete [data-act="del"] { display: none !important; }
+body.np-delInfected [data-act="del"].del-inf { display: none !important; }
 
 /* ---- compact, responsive ---- */
 html{-webkit-text-size-adjust:100%}
@@ -1626,7 +1627,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-09.1423';
+const BUILD_ID = '2026-12-09.1521';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -1699,7 +1700,12 @@ function openInstitutionDialog(required) {
   if (b) b.value = inst.bloodBank;
   renderInstitutionCombos();
   const err = $('#instError'); if (err) err.textContent = '';
-  const cancel = $('#btnCancelInstitution'); if (cancel) cancel.style.display = required ? 'none' : '';
+  const cancel = $('#btnCancelInstitution');
+  if (cancel) {
+    const noVals = !instPickerValues('directorate', 'directorates').length || !instPickerValues('bloodBankName', 'bloodBanks').length;
+    cancel.style.display = (required && !noVals) ? 'none' : '';
+    if (required && noVals) { cancel.textContent = 'لاحقاً'; const er0 = $('#instError'); if (er0) er0.textContent = 'قائمتا الدائرة والمصرف فارغتان: أضف الأسماء من تبويب «القوائم» ثم عُد عبر زر «تغيير المؤسسة».'; }
+  }
   if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
 }
 function saveInstitutionFromDialog() {
@@ -1740,8 +1746,8 @@ function renderInstitutionCombos() {
     const cur = inp.value;
     panel.innerHTML = values.map(v => '<button type="button" class="combo-opt' + (v === cur ? ' selected' : '') + '" data-combo-value="' + esc(v) + '">' + esc(v) + '</button>').join('');
   };
-  fill('instDirectorate', h.directorates);
-  fill('instBloodBank', h.bloodBanks);
+  fill('instDirectorate', instPickerValues('directorate', 'directorates'));
+  fill('instBloodBank', instPickerValues('bloodBankName', 'bloodBanks'));
 }
 function ensureInstitutionSetup() {
   if (!institutionComplete()) openInstitutionDialog(true);
@@ -2035,11 +2041,20 @@ function comboAddKind(box) {
   return '';
 }
 function comboListKey(box) { return box ? (box.dataset.list || '') : ''; }
+function instPickerValues(listKey, histKey) {
+  const out = [];
+  (getList(listKey) || []).forEach(v => { if (v && !out.includes(v)) out.push(v); });
+  try { const h = loadInstHistory(); ((h && h[histKey]) || []).forEach(v => { if (v && !out.includes(v)) out.push(v); }); } catch (e) {}
+  return out;
+}
 function comboOptions(box) {
   if (!box) return [];
   const key = comboListKey(box);
   if (key) return getList(key);
   if (box.dataset.fixed) return (FIXED_LISTS[box.dataset.fixed] || []).slice();
+  const iid = (comboInput(box) || {}).id || '';
+  if (iid === 'instDirectorate' || iid === 'nsDir') return instPickerValues('directorate', 'directorates');
+  if (iid === 'instBloodBank' || iid === 'nsBank') return instPickerValues('bloodBankName', 'bloodBanks');
   const panel = comboPanel(box);
   return panel ? [...panel.querySelectorAll('.combo-opt')].map(b => b.dataset.comboValue) : [];
 }
@@ -2062,13 +2077,15 @@ function openCombo(box) {
     panel.innerHTML = comboOptions(box).map(v => '<button type="button" class="combo-opt' + (v === cur ? ' selected' : '') + '" data-combo-value="' + esc(v) + '">' + esc(v) + '</button>').join('');
   }
   showAllComboOptions(box);
-  // select-only pickers: editable lists get a footer add-row (no typing in the field)
-  const ack = comboAddKind(box);
-  if (panel && (ack === 'campaign' || ack === 'inst') && !panel.querySelector('.combo-add-new')) {
-    const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'combo-opt combo-add-new';
-    ab.textContent = '➕ إضافة قيمة جديدة…';
-    ab.addEventListener('click', () => { const v = prompt('اكتب القيمة الجديدة:'); if (v && v.trim()) addComboValue(box, v); });
-    panel.appendChild(ab);
+  // P32 (user 2026-12-09: «ماريد ادخال قيم اثناء الكتابة»): NO typed value
+  // entry from any picker - the typed footer add-row is removed everywhere.
+  // An empty picker shows a hint pointing at its management tab instead.
+  if (panel && !panel.querySelector('.combo-opt')) {
+    const eak = comboAddKind(box);
+    const eh = document.createElement('div');
+    eh.style.cssText = 'padding:8px 10px;font-size:13px;color:#78716c;line-height:1.6';
+    eh.textContent = eak === 'campaign' ? 'لا توجد حملات \u2014 تُضاف من تبويب «حملات التبرع»' : 'لا توجد قيم بعد \u2014 تُضاف من تبويب «القوائم»';
+    panel.appendChild(eh);
   }
   box.classList.add('open');
 }
@@ -3176,7 +3193,7 @@ function donorCard(d) {
       <button data-act="call" data-id="${d.id}">📞 اتصال</button>
       <button data-act="wa" data-id="${d.id}">💬 واتساب</button>
       <button data-act="edit" data-id="${d.id}">✏️ تعديل</button>
-      <button data-act="del" data-id="${d.id}">🗑️ حذف</button>${d.archived ? `
+      <button data-act="del" class="${isInfected(d) ? 'del-inf' : ''}" data-id="${d.id}">🗑️ حذف</button>${d.archived ? `
       <button data-act="restore" data-id="${d.id}">↩️ استعادة من الأرشيف</button>` : ''}
     </div>
   </div>`;
@@ -3186,6 +3203,16 @@ const selKeys = new Set();
 // ---- per-user permissions (admin sets them; admin = all; none saved = the old behaviour) ----
 const PERM_KEYS = ['addDonor', 'editDonor', 'addDonation', 'units', 'campaigns', 'lists', 'delete', 'monthly', 'query', 'infected', 'import', 'export', 'users'];
 const PERM_DEFAULT = { entry: ['addDonor', 'editDonor', 'addDonation', 'units', 'campaigns', 'lists', 'monthly', 'query', 'infected', 'import', 'export'], viewer: ['monthly', 'query', 'infected', 'export'] };
+// P34: deleting INFECTED donors needs its own grant, even between admins
+// (user 2026-12-09). Admins with never-customized perms keep it; an explicit
+// perms list must name it. Non-admins follow can().
+function canDelInfected() {
+  try {
+    const a = getAuth(); if (a.status !== 'signed_in') return false;
+    if (a.role === 'admin') return a.perms == null ? true : String(a.perms).split(',').includes('delInfected');
+    return can('delInfected');
+  } catch (e) { return false; }
+}
 function can(p) {
   try {
     const a = getAuth(); if (a.status !== 'signed_in') return true;
@@ -3207,7 +3234,7 @@ function applyPerms() {
   applyAccountInstitution();
   try { renderAppName(); } catch (e) {}
   try {
-    PERM_KEYS.forEach(p => document.body.classList.toggle('np-' + p, !can(p)));
+    PERM_KEYS.forEach(p => document.body.classList.toggle('np-' + p, !can(p))); document.body.classList.toggle('np-delInfected', !canDelInfected());
     const tabs = { register: can('addDonor') || can('addDonation'), components: can('units'), prepared: can('units'), patients: can('units'), requests: can('units'),
       campaigns: can('campaigns'), lists: can('lists'), stats: can('query'), infected: can('infected'), io: can('import') || can('export') };
     Object.keys(tabs).forEach(t => { const b = document.querySelector('.tab[data-tab="' + t + '"]'); if (b) b.style.display = tabs[t] ? '' : 'none'; });
@@ -3463,6 +3490,7 @@ document.addEventListener('click', e => {
   }
   if (btn.dataset.act === 'del') {
     if (!requireManager('حذف متبرع')) return;
+    if (isInfected(d) && !canDelInfected()) { toast('حذف المصابين يحتاج صلاحية خاصة من المدير'); return; }
     if (confirm('حذف المتبرع ' + (d.name || d.phone) + ' نهائياً من القاعدة المشتركة ومن كل الأجهزة؟')) deleteDonorFlow(d);
     return;
   }
@@ -3538,6 +3566,7 @@ async function deleteDonorFlow(d) {
 $('#deleteDonor').addEventListener('click', () => {
   if (!requireManager('حذف متبرع')) return;
   const d = load().find(x => x.id === currentId);
+  if (d && isInfected(d) && !canDelInfected()) { toast('حذف المصابين يحتاج صلاحية خاصة من المدير'); return; }
   if (confirm('حذف هذا المتبرع نهائياً من القاعدة المشتركة ومن كل الأجهزة؟')) deleteDonorFlow(d);
 });
 $('#editDonor').addEventListener('click', () => {
@@ -7467,10 +7496,14 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     if (getAuth().role !== 'admin') { toast('حذف المتبرعين للمدير فقط'); return; }
     if (!everyone && !keys.length) return;
     if (!syncSignedIn()) { toast('الحذف يحتاج تسجيل دخول واتصال بالإنترنت'); return; }
-    if (!confirm(everyone ? 'حذف نهائي: كل المتبرعين من القاعدة المشتركة ومن كل الأجهزة (المصابون يبقون دائماً). متأكد؟' : 'حذف نهائي: ' + keys.length + ' متبرع محدد من القاعدة المشتركة ومن كل الأجهزة (المصاب بينهم يبقى). متأكد؟')) return;
+    // P33 (user 2026-12-09: «الأهم: المدير يكدر يحذف المتبرع المصاب»): an explicit
+    // admin selection deletes EXACTLY the selected donors, infected included.
+    // (The cleanup-box purge flows keep their own infected-protection.)
+    const diOK = canDelInfected(), infNote = diOK ? ' بمن فيهم المصابون' : (everyone ? ' (المصابون يبقون دائماً)' : ' (المصاب بينهم يبقى)');
+    if (!confirm(everyone ? 'حذف نهائي: كل المتبرعين من القاعدة المشتركة ومن كل الأجهزة' + infNote + '. متأكد؟' : 'حذف نهائي: ' + keys.length + ' متبرع محدد من القاعدة المشتركة ومن كل الأجهزة' + infNote + '. متأكد؟')) return;
     toast('جارٍ الحذف…');
     try {
-      const rule = everyone ? { kind: 'all', keepInfected: true, blankNames: false } : { kind: 'sel', sel: keys.slice().sort(), keepInfected: true, blankNames: false };
+      const rule = everyone ? { kind: 'all', keepInfected: !diOK, blankNames: false } : { kind: 'sel', sel: keys.slice().sort(), keepInfected: !diOK, blankNames: false };
       const old = await compute(rule);
       if (old.tooBig) { toast('العدد كبير لمرة واحدة — استخدم قسم «تنظيف البيانات» بتبويب القاعدة'); return; }
       if (!old.ops) { toast('لا يوجد ما يُحذف (المحددون مصابون أو محذوفون أصلاً)'); return; }
@@ -7586,7 +7619,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     '<label>اسم المستخدم (انكليزي صغير وأرقام) <input id="nsUser" dir="ltr" autocomplete="off" style="text-align:left"></label>' +
     '<label>كلمة المرور (8 أحرف على الأقل) <input id="nsPass" type="text" dir="ltr" autocomplete="off" style="text-align:left"></label>' +
     '<label>دائرة الصحة <select id="nsDir"></select></label><label>المصرف / المركز <select id="nsBank"></select></label>' +
-    '<p class="hint" id="nsTreeNote" style="display:none">لم يُجهَّز الهيكل بعد: أضف الدوائر والمصارف من تبويب القوائم أولاً، أو اكتب الأسماء يدوياً هنا: <input id="nsDirTxt" placeholder="دائرة الصحة" autocomplete="off"> <input id="nsBankTxt" placeholder="المصرف / المركز" autocomplete="off"></p>' +
+    '<p class="hint" id="nsTreeNote" style="display:none">لم يُجهَّز الهيكل بعد: أضف الدوائر والمصارف من تبويب القوائم أولاً.</p>' +
     '<label>الصلاحيات <select id="nsPerm"><option value="">مدخل (الإدخال والتعديل والاستعلام والاستيراد والتصدير)</option><option value="monthly,query,infected">عرض فقط</option></select></label>' +
     '<div class="actions"><button id="btnStaffCreate" class="primary">✅ إنشاء الحساب</button></div><p id="nsMsg" class="hint"></p></div>' +
     '<div class="actions"><button id="btnUsersRefresh">🔄 تحديث القائمة</button></div><div id="fbUsers"></div>' +
@@ -7614,7 +7647,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
       list.sort((a, b) => Number(a.active) - Number(b.active) || a.name.localeCompare(b.name));
       try { const bb = document.getElementById('joinBadge'), n = list.filter(u => !u.active).length; if (bb && me0().role === 'admin') { bb.textContent = '🔔 ' + n; bb.style.display = n ? '' : 'none'; setBanner(n); } } catch (e) {}
       const me = window.FB.state(), meAdmin = me.role === 'admin';
-      const PL = [['addDonor', 'إضافة متبرع'], ['editDonor', 'تعديل متبرع'], ['addDonation', 'إضافة تبرع'], ['units', 'وحدات الدم والمشتقات (والمرضى وطلبات الدم)'], ['campaigns', 'الحملات'], ['lists', 'تعديل القوائم'], ['delete', 'حذف السجلات'], ['monthly', 'الإحصائيات الشهرية'], ['query', 'منشئ الاستعلام'], ['infected', 'قائمة المصابين'], ['import', 'الاستيراد'], ['export', 'التصدير'], ['users', 'إدارة المستخدمين']];
+      const PL = [['addDonor', 'إضافة متبرع'], ['editDonor', 'تعديل متبرع'], ['addDonation', 'إضافة تبرع'], ['units', 'وحدات الدم والمشتقات (والمرضى وطلبات الدم)'], ['campaigns', 'الحملات'], ['lists', 'تعديل القوائم'], ['delete', 'حذف السجلات'], ['delInfected', 'حذف المصابين'], ['monthly', 'الإحصائيات الشهرية'], ['query', 'منشئ الاستعلام'], ['infected', 'قائمة المصابين'], ['import', 'الاستيراد'], ['export', 'التصدير'], ['users', 'إدارة المستخدمين']];
       const DEF = { entry: ['addDonor', 'editDonor', 'addDonation', 'units', 'campaigns', 'lists', 'monthly', 'query', 'infected', 'import', 'export'], viewer: ['monthly', 'query', 'infected', 'export'] };
       const viewers = list.filter(u => u.role === 'viewer');
       box.innerHTML = (viewers.length ? '<p class="hint">يوجد ' + viewers.length + ' حساب بصلاحية قراءة فقط (قديمة). <button id="btnViewersToEntry" class="primary">منحهم القراءة والكتابة</button></p>' : '') + list.map(u =>
@@ -7623,7 +7656,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
         '<div dir="ltr" style="text-align:right;color:#555">' + esc(u.username) + '</div>' +
         '<div style="margin:6px 0">' + (u.active ? '✅ مفعّل' : '⏳ بانتظار الموافقة') + '</div>' +
         '<label style="display:block;margin:6px 0">الدور <select class="uRole" style="width:100%;padding:8px"' + ((!meAdmin || u.uid === me.uid) ? ' disabled' : '') + '><option value="entry"' + (u.role !== 'admin' ? ' selected' : '') + '>مدخل (قراءة وكتابة)</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>مدير</option></select></label>' +
-        (u.role === 'admin' ? '<div class="hint">المدير يملك كل الصلاحيات.</div>' : '<div class="uPerms" style="margin:6px 0;line-height:2"><button type="button" class="uViewOnly">👁️ عرض فقط</button>' + PL.map(x => { const k = x[0]; const have = u.perms == null ? (DEF[u.role] || []).includes(k) : u.perms.split(',').includes(k); return '<label style="display:block"><input type="checkbox" class="uPerm" data-p="' + k + '"' + (have ? ' checked' : '') + ((k === 'users' && !meAdmin) ? ' disabled' : '') + '> ' + x[1] + '</label>'; }).join('') + '</div>') +
+        (u.role === 'admin' ? '<div class="hint">المدير يملك كل الصلاحيات.</div><div class="uPerms" style="margin:6px 0;line-height:2"><label style="display:block"><input type="checkbox" class="uPerm" data-p="delInfected"' + ((u.perms == null || u.perms.split(',').includes('delInfected')) ? ' checked' : '') + ((u.uid === me.uid) ? ' disabled' : '') + '> حذف المصابين (صلاحية خاصة)</label></div>' : '<div class="uPerms" style="margin:6px 0;line-height:2"><button type="button" class="uViewOnly">👁️ عرض فقط</button>' + PL.map(x => { const k = x[0]; const have = u.perms == null ? (DEF[u.role] || []).includes(k) : u.perms.split(',').includes(k); return '<label style="display:block"><input type="checkbox" class="uPerm" data-p="' + k + '"' + (have ? ' checked' : '') + ((k === 'users' && !meAdmin) ? ' disabled' : '') + '> ' + x[1] + '</label>'; }).join('') + '</div>') +
         '<div class="actions"><button class="uSave primary" data-act="' + (u.active ? 'off' : 'on') + '">' + (u.active ? 'تعطيل الحساب' : 'موافقة وتفعيل') + '</button> <button class="uRoleSave">حفظ الصلاحيات</button></div></div>').join('');
       const bv = $('#btnViewersToEntry');
       if (bv) bv.addEventListener('click', async () => { try { for (const u of viewers) await window.FB.setUser(u.uid, u.active, 'entry', 'addDonor,editDonor,addDonation,units,campaigns,lists,monthly,query,infected,import,export'); } catch (e) { alert('تعذّر الحفظ: ' + (e.message || '')); } renderUsers(); });
@@ -7646,10 +7679,8 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
   $('#btnUsersRefresh').addEventListener('click', () => { try { fillStaffTree(); } catch (e) {} });
   $('#btnStaffCreate').addEventListener('click', async () => {
     const msg = $('#nsMsg'), btn = $('#btnStaffCreate'), pv = $('#nsPerm').value;
-    const hasTree = NST && NST.d && NST.d.some(d => d.b && d.b.length);
-    const bank = (hasTree ? $('#nsBank').value : ($('#nsBankTxt') || {}).value || '').trim();
-    const dir = (hasTree ? $('#nsDir').value : ($('#nsDirTxt') || {}).value || '').trim();
-    if (!bank || !dir) { msg.textContent = hasTree ? 'اختر دائرة الصحة والمصرف / المركز.' : 'اكتب دائرة الصحة والمصرف / المركز.'; return; }
+    const bank = $('#nsBank').value.trim(), dir = $('#nsDir').value.trim();
+    if (!bank || !dir) { msg.textContent = 'أضف الدوائر والمصارف من تبويب القوائم أولاً.'; return; }
     btn.disabled = true; msg.textContent = 'جارٍ إنشاء الحساب…';
     try {
       const r = await window.FB.createStaff({ username: $('#nsUser').value, password: $('#nsPass').value, name: $('#nsName').value, role: 'entry',
