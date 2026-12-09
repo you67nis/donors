@@ -162,6 +162,7 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
 .filters .combo{flex:1;min-width:140px}
 .filters label{flex:1;min-width:160px}
 .combo-input{margin:0;cursor:text}
+.combo[data-selectonly] .combo-input{cursor:pointer}
 .combo-input:disabled{background:#fafaf9;color:#57534e}
 .combo-panel{position:absolute;top:calc(100% + 4px);right:0;left:0;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);max-height:240px;overflow-y:auto;z-index:30;display:none;padding:4px}
 .combo.open .combo-panel{display:block}
@@ -307,16 +308,16 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         <label>رقم الهاتف * <input name="phone" required inputmode="tel" dir="ltr" style="text-align:right"></label>
         <label>العنوان <input name="address" list="dl-address" autocomplete="off"></label>
         <label>فصيلة الدم *
-          <span class="combo" data-list="blood" data-all-value="" data-all-label="اختر فصيلة الدم">
+          <span class="combo" data-selectonly="1" data-list="blood" data-all-value="" data-all-label="اختر فصيلة الدم">
             <input type="hidden" id="blood" name="blood">
-            <input type="text" class="combo-input" id="bloodInput" placeholder="اختر فصيلة الدم — اكتب للتصفية" autocomplete="off">
+            <input type="text" class="combo-input" id="bloodInput" placeholder="اضغط للاختيار" autocomplete="off">
             <div class="combo-panel"></div>
           </span>
         </label>
         <label>الجنس
-          <span class="combo" data-list="gender" data-all-value="" data-all-label="اختر الجنس">
+          <span class="combo" data-selectonly="1" data-list="gender" data-all-value="" data-all-label="اختر الجنس">
             <input type="hidden" id="gender" name="gender">
-            <input type="text" class="combo-input" id="genderInput" placeholder="اختر الجنس" autocomplete="off">
+            <input type="text" class="combo-input" id="genderInput" placeholder="اضغط للاختيار" autocomplete="off">
             <div class="combo-panel"></div>
           </span>
         </label>
@@ -325,9 +326,9 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <fieldset class="hl">
         <legend><span class="sec-num solid">3</span> نوع التبرع والقبول</legend>
         <label>نوع التبرع
-          <span class="combo" data-list="donationType" data-all-value="" data-all-label="اختر نوع التبرع">
+          <span class="combo" data-selectonly="1" data-list="donationType" data-all-value="" data-all-label="اختر نوع التبرع">
             <input type="hidden" id="donationType" name="donationType">
-            <input type="text" class="combo-input" id="donationTypeInput" placeholder="اختر نوع التبرع" autocomplete="off">
+            <input type="text" class="combo-input" id="donationTypeInput" placeholder="اضغط للاختيار" autocomplete="off">
             <div class="combo-panel"></div>
           </span>
         </label>
@@ -340,24 +341,24 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         <div id="discardRow" style="display:none"><label>سبب الإتلاف <input name="discardReason" list="dl-discardReason" autocomplete="off" placeholder="اختر أو اكتب سبب الإتلاف"></label></div>
         <div id="donorWarn" class="donor-warn" style="display:none"></div>
         <label>نوع الكيس
-          <span class="combo" data-list="bagType" data-all-value="" data-all-label="اختر نوع الكيس">
+          <span class="combo" data-selectonly="1" data-list="bagType" data-all-value="" data-all-label="اختر نوع الكيس">
             <input type="hidden" id="bagType" name="bagType">
-            <input type="text" class="combo-input" id="bagTypeInput" placeholder="اختر نوع الكيس" autocomplete="off">
+            <input type="text" class="combo-input" id="bagTypeInput" placeholder="اضغط للاختيار" autocomplete="off">
             <div class="combo-panel"></div>
           </span>
         </label>
         <label>مقبول أم مرفوض
-          <span class="combo" data-fixed="decision" data-all-value="" data-all-label="اختر…">
+          <span class="combo" data-selectonly="1" data-fixed="decision" data-all-value="" data-all-label="اختر…">
             <input type="hidden" id="accepted" name="accepted">
-            <input type="text" class="combo-input" id="acceptedInput" placeholder="اختر…" autocomplete="off">
+            <input type="text" class="combo-input" id="acceptedInput" placeholder="اضغط للاختيار" autocomplete="off">
             <div class="combo-panel"></div>
           </span>
         </label>
         <div id="rejectionFields" style="display:none">
           <label>نوع الرفض
-            <span class="combo" data-list="rejectionType" data-all-value="" data-all-label="اختر نوع الرفض">
+            <span class="combo" data-selectonly="1" data-list="rejectionType" data-all-value="" data-all-label="اختر نوع الرفض">
               <input type="hidden" id="rejectionType" name="rejectionType">
-              <input type="text" class="combo-input" id="rejectionTypeInput" placeholder="اختر نوع الرفض" autocomplete="off">
+              <input type="text" class="combo-input" id="rejectionTypeInput" placeholder="اضغط للاختيار" autocomplete="off">
               <div class="combo-panel"></div>
             </span>
           </label>
@@ -1111,7 +1112,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     return u.includes('@') ? u : u + USER_DOMAIN;
   }
   function fromEmail(e) { e = String(e || ''); return e.endsWith(USER_DOMAIN) ? e.slice(0, -USER_DOMAIN.length) : e; }
-  async function signUp(username, password, fullName, invite) {
+  async function signUp(username, password, fullName, invite, bank, tree) {
     if (!configured()) throw new Error('not_configured');
     username = String(username || '').trim().toLowerCase();
     fullName = String(fullName || '').trim();
@@ -1133,7 +1134,11 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     // own profile: always inactive + entry; the admin approves it
     session = { idToken: r.idToken, refreshToken: r.refreshToken, exp: Date.now() + (parseInt(r.expiresIn, 10) || 3600) * 1000, email: r.email, uid: r.localId, role: 'entry', name: fullName };
     try {
-      await fs('POST', '/users', { fields: { active: { booleanValue: false }, role: { stringValue: 'entry' }, name: { stringValue: fullName }, username: { stringValue: username }, invite: { stringValue: String(invite || '').trim() } } }, 'documentId=' + encodeURIComponent(r.localId));
+      const ufields = { active: { booleanValue: false }, role: { stringValue: 'entry' }, name: { stringValue: fullName }, username: { stringValue: username }, invite: { stringValue: String(invite || '').trim() } };
+      const reqbank = String(bank || '').trim().slice(0, 80), reqdept = String((tree && tree.dept) || '').trim().slice(0, 80);
+      if (reqbank) ufields.reqbank = { stringValue: reqbank };
+      if (reqdept) ufields.reqdept = { stringValue: reqdept };
+      await fs('POST', '/users', { fields: ufields }, 'documentId=' + encodeURIComponent(r.localId));
     } catch (e) {
       if (e.status === 403) throw new Error('كود الدعوة غير صحيح. اطلب الكود من المدير. (اسم المستخدم هذا صار محجوز، جرب اسماً آخر مع الكود الصحيح)');
       throw e;
@@ -1504,7 +1509,22 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     catch (e) { return { status: 'error', code: e.code || 'error', message: e.message || 'خطأ' }; }
   }
 
-  root.FB = { configured, state, signIn, signUp, createStaff, changePassword, refreshProfile, listUsers, setUser, getInvite, setInvite, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
+  // ----- public tree (الهيكل: وزارة > دوائر > مصارف/مراكز) — readable before sign-in for the signup pickers -----
+  async function getTree(doc) {
+    doc = doc || 'tree';
+    try {
+      const r = await jfetch(docsBase() + '/public/' + doc);
+      const f = (r && r.fields) || {};
+      try { return JSON.parse((f.j && f.j.stringValue) || '{}'); } catch (e) { return null; }
+    } catch (e) { if (e.status === 404) return null; throw e; }
+  }
+  async function putTree(obj, doc) {
+    doc = doc || 'tree';
+    await refreshIfNeeded();
+    await fs('PATCH', '/public/' + doc + '?updateMask.fieldPaths=j', { fields: { j: { stringValue: JSON.stringify(obj || {}) } } });
+    return true;
+  }
+  root.FB = { configured, state, signIn, signUp, createStaff, changePassword, refreshProfile, listUsers, setUser, getInvite, setInvite, getTree, putTree, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1561,7 +1581,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-07.1406';
+const BUILD_ID='2026-12-09.0659';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -1765,7 +1785,7 @@ function loadCustomLists() {
 function saveCustomLists(custom) {
   const clean = {};
   for (const k of Object.keys(DEFAULT_LISTS)) {
-    clean[k] = (custom[k] || []).map(s => String(s).trim()).filter((s, i, a) => s && !DEFAULT_LISTS[k].includes(s) && a.indexOf(s) === i);
+    clean[k] = (custom[k] || []).map(s => String(s).trim()).filter((s, i, a) => s && !DEFAULT_LISTS[k].includes(s) && !LIST_HEADER_TO_KEY[s] && a.indexOf(s) === i);
   }
   localStorage.setItem(LISTS_KEY, JSON.stringify(clean));
   return clean;
@@ -1825,7 +1845,7 @@ function parseListsRows(rows) {
   for (let r = 1; r < rows.length; r++) {
     for (const [i, key] of Object.entries(cols)) {
       const v = String((rows[r] || [])[i] ?? '').trim();
-      if (v && !out[key].includes(v)) out[key].push(v);
+      if (v && !LIST_HEADER_TO_KEY[v] && !out[key].includes(v)) out[key].push(v);
     }
   }
   return out;
@@ -1843,7 +1863,9 @@ function listsRowsForSheet(merged) {
 // for values added elsewhere), merge local customs in, upload the merged
 // lists back when the local side has values the Sheet lacks. Missing tab ->
 // keep the built-in defaults and report {ok:false, reason:'no_tab'}.
-async function syncLists() {
+let listsSyncQ = Promise.resolve();
+function syncLists() { const p = listsSyncQ.then(syncListsInner, syncListsInner); listsSyncQ = p.catch(() => {}); return p; }
+async function syncListsInner() {
   if (!syncSignedIn()) return { ok: false, reason: 'signed_out' };
   let res;
   try { res = await sheetsGetLists(); }
@@ -1865,8 +1887,9 @@ async function syncLists() {
   for (const k of Object.keys(DEFAULT_LISTS)) newCustom[k] = merged[k].filter(v => !DEFAULT_LISTS[k].includes(v));
   saveCustomLists(newCustom);
   const sheetHasAll = Object.keys(DEFAULT_LISTS).every(k => newCustom[k].every(v => (sheetLists[k] || []).includes(v)));
+  const sheetPoisoned = !emptyTab && res.rows.slice(1).some(row => (row || []).some(cell => LIST_HEADER_TO_KEY[String(cell || '').trim()]));
   let uploaded = false;
-  if (!sheetHasAll) {
+  if (!sheetHasAll || sheetPoisoned) {
     try {
       const up = await sheetsUpdateLists(listsRowsForSheet(merged));
       uploaded = !!(up && up.status === 'ok');
@@ -2069,11 +2092,10 @@ function renderFilterPanel(hiddenId, values, allValue, allLabel, listKey, labels
   const box = comboBox(hidden); if (!box) return;
   const panel = comboPanel(box); if (!panel) return;
   const cur = hidden.value;
-  const all = [{ v: allValue, label: allLabel }].concat(values.map(v => ({ v, label: (labels && labels[v]) || v })));
+  const all = (box.dataset.selectonly ? [] : [{ v: allValue, label: allLabel }]).concat(values.map(v => ({ v, label: (labels && labels[v]) || v })));
   panel.innerHTML = all.map(o => '<button type="button" class="combo-opt' + (String(o.v) === String(cur) ? ' selected' : '') + '" data-combo-value="' + esc(o.v) + '">' + esc(o.label) + '</button>').join('');
   box.dataset.list = listKey || '';
-  box.dataset.all = allValue;
-  box.dataset.allLabel = allLabel;
+  if (box.dataset.selectonly) { delete box.dataset.all; delete box.dataset.allLabel; } else { box.dataset.all = allValue; box.dataset.allLabel = allLabel; }
   syncComboText(box);
 }
 // Campaign combo in the registration form: options are the saved campaigns.
@@ -2092,19 +2114,31 @@ document.addEventListener('focusin', e => {
   const inp = e.target && e.target.closest ? e.target.closest('.combo-input') : null;
   if (!inp) return;
   const box = comboBox(inp);
+  if (box && box.dataset.selectonly) { inp.readOnly = true; try { inp.inputMode = 'none'; } catch (err) {} }
   openCombo(box);
-  try { inp.select(); } catch (err) {}
+  if (!(box && box.dataset.selectonly)) { try { inp.select(); } catch (err) {} }
 });
+// select-only combos (donor form): no typing — pick from القوائم; jump to the next field after a pick
+function jumpNextField(el) {
+  if (!el) return;
+  const scope = el.closest('form') || document;
+  const els = [...scope.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea')].filter(x => !x.disabled && x.offsetParent !== null);
+  const i = els.indexOf(el); if (i < 0) return;
+  const nx = els[i + 1]; if (!nx) return;
+  setTimeout(() => { nx.focus(); if (!nx.readOnly) { try { nx.select(); } catch (e) {} } }, 120);
+}
+document.querySelectorAll('.combo[data-selectonly] .combo-input').forEach(inp => { inp.readOnly = true; try { inp.inputMode = 'none'; } catch (e) {} });
 document.addEventListener('input', e => {
   const inp = e.target && e.target.closest ? e.target.closest('.combo-input') : null;
   if (!inp) return;
   const box = comboBox(inp);
+  if (box && box.dataset.selectonly) return;
   if (!box.classList.contains('open')) openCombo(box);
   filterCombo(box);
 });
 document.addEventListener('click', e => {
   const opt = e.target && e.target.closest ? e.target.closest('.combo-opt') : null;
-  if (opt) { selectComboValue(comboBox(opt), opt.dataset.comboValue, opt.textContent.trim()); return; }
+  if (opt) { const ob = comboBox(opt); selectComboValue(ob, opt.dataset.comboValue, opt.textContent.trim()); if (ob && ob.dataset.selectonly) jumpNextField(comboInput(ob)); return; }
   const add = e.target && e.target.closest ? e.target.closest('.combo-add') : null;
   if (add) { addComboValue(comboBox(add), add.dataset.value); return; }
   if (!e.target.closest || !e.target.closest('.combo')) closeAllCombos();
@@ -2116,6 +2150,7 @@ document.addEventListener('keydown', e => {
   if (!inp) return;
   e.preventDefault(); // Enter in a combo picks an option, never submits the form
   const box = comboBox(inp);
+  if (box && box.dataset.selectonly) return;
   const panel = comboPanel(box);
   if (!panel) return;
   const visible = [...panel.querySelectorAll('button:not(.combo-add)')].filter(b => b.style.display !== 'none');
@@ -7339,7 +7374,8 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     '<label>الاسم الكامل <input id="nsName" autocomplete="off"></label>' +
     '<label>اسم المستخدم (انكليزي صغير وأرقام) <input id="nsUser" dir="ltr" autocomplete="off" style="text-align:left"></label>' +
     '<label>كلمة المرور (8 أحرف على الأقل) <input id="nsPass" type="text" dir="ltr" autocomplete="off" style="text-align:left"></label>' +
-    '<label>دائرة الصحة <input id="nsDir" autocomplete="off"></label><label>المصرف / المركز <input id="nsBank" autocomplete="off"></label>' +
+    '<label>دائرة الصحة <select id="nsDir"></select></label><label>المصرف / المركز <select id="nsBank"></select></label>' +
+    '<p class="hint" id="nsTreeNote" style="display:none">لم يُجهَّز الهيكل بعد: أضف الدوائر والمصارف من تبويب القوائم أولاً، أو اكتب الأسماء يدوياً هنا: <input id="nsDirTxt" placeholder="دائرة الصحة" autocomplete="off"> <input id="nsBankTxt" placeholder="المصرف / المركز" autocomplete="off"></p>' +
     '<label>الصلاحيات <select id="nsPerm"><option value="">مدخل (الإدخال والتعديل والاستعلام والاستيراد والتصدير)</option><option value="monthly,query,infected">عرض فقط</option></select></label>' +
     '<div class="actions"><button id="btnStaffCreate" class="primary">✅ إنشاء الحساب</button></div><p id="nsMsg" class="hint"></p></div>' +
     '<div class="actions"><button id="btnUsersRefresh">🔄 تحديث القائمة</button></div><div id="fbUsers"></div>' +
@@ -7383,10 +7419,26 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     } catch (e) { box.textContent = 'تعذّر تحميل المستخدمين: ' + (e.message || ''); }
   }
   $('#btnUsersRefresh').addEventListener('click', renderUsers);
+  let NST = null;
+  async function fillStaffTree() {
+    const note = $('#nsTreeNote'); if (!note) return;
+    try { NST = await window.FB.getTree(); } catch (e) { NST = null; }
+    const has = NST && NST.d && NST.d.some(d => d.b && d.b.length);
+    note.style.display = has ? 'none' : '';
+    const ds = has ? NST.d.filter(d => d.b && d.b.length).map(d => d.n) : [];
+    const sD = $('#nsDir'), sB = $('#nsBank');
+    sD.innerHTML = ds.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('');
+    const fillB = () => { const d = ((NST && NST.d) || []).find(x => x.n === sD.value); const bs = d ? (d.b || []).map(b => b.n) : []; sB.innerHTML = bs.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join(''); };
+    sD.onchange = fillB; fillB();
+  }
+  try { fillStaffTree(); } catch (e) {}
+  $('#btnUsersRefresh').addEventListener('click', () => { try { fillStaffTree(); } catch (e) {} });
   $('#btnStaffCreate').addEventListener('click', async () => {
     const msg = $('#nsMsg'), btn = $('#btnStaffCreate'), pv = $('#nsPerm').value;
-    const bank = $('#nsBank').value.trim(), dir = $('#nsDir').value.trim();
-    if (!bank || !dir) { msg.textContent = 'اكتب دائرة الصحة والمصرف / المركز.'; return; }
+    const hasTree = NST && NST.d && NST.d.some(d => d.b && d.b.length);
+    const bank = (hasTree ? $('#nsBank').value : ($('#nsBankTxt') || {}).value || '').trim();
+    const dir = (hasTree ? $('#nsDir').value : ($('#nsDirTxt') || {}).value || '').trim();
+    if (!bank || !dir) { msg.textContent = hasTree ? 'اختر دائرة الصحة والمصرف / المركز.' : 'اكتب دائرة الصحة والمصرف / المركز.'; return; }
     btn.disabled = true; msg.textContent = 'جارٍ إنشاء الحساب…';
     try {
       const r = await window.FB.createStaff({ username: $('#nsUser').value, password: $('#nsPass').value, name: $('#nsName').value, role: 'entry',
@@ -7480,6 +7532,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
  '<input id="rName" placeholder="الاسم الكامل" autocomplete="name" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
  '<input id="rUser" placeholder="اسم المستخدم (انكليزي صغير واراقم)" dir="ltr" autocomplete="username" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
  '<input id="rPass" type="password" placeholder="كلمة المرور (8 احرف على الاقل)" dir="ltr" autocomplete="new-password" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
+ '<div id="rTree"><select id="rMin" aria-label="الوزارة" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff"></select><select id="rDept" aria-label="دائرة الصحة" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff"></select><select id="rBank" aria-label="المصرف أو المركز" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff"></select></div><p id="rTreeNote" style="display:none;background:#fef9c3;border-radius:10px;padding:10px;font-size:15px;line-height:1.7"></p>'+
  '<input id="rInvite" placeholder="كود الدعوة (يعطيك اياه المدير)" dir="ltr" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
  '<button id="gBtnReg" style="width:100%;padding:13px;margin-top:8px;background:#166534;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:700">انشاء الحساب</button>'+
  '<p style="text-align:center;margin:14px 0 0"><a href="#" id="gToLogin" style="color:#1d4ed8">رجوع لتسجيل الدخول</a></p></div>'+
@@ -7492,7 +7545,19 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
  function hide(){g.style.display='none';document.body.style.overflow='';if(tm){clearInterval(tm);tm=null}
   try{if(typeof institutionComplete==='function'&&!institutionComplete())openInstitutionDialog(true)}catch(e){}}
  function check(){if(window.FB.state().status==='signed_in')hide();else show()}
- $('#gToReg').onclick=function(e){e.preventDefault();$('#gLogin').style.display='none';$('#gReg').style.display='';msg('')};
+ var TR=null,treeOk=false;
+ function fillSel(id,arr,keep){var s=$(id);s.innerHTML=arr.map(function(x){return '<option value="'+String(x).replace(/"/g,'&quot;')+'">'+String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>'}).join('');s.selectedIndex=-1;if(keep)s.value=keep;}
+ function onMin(){var ds=(TR&&TR.d||[]).filter(function(d){return d.b&&d.b.length}).map(function(d){return d.n});fillSel('#rDept',ds);fillSel('#rBank',[]);}
+ function onDept(){var dn=$('#rDept').value;var d=(TR.d||[]).filter(function(x){return x.n===dn})[0];fillSel('#rBank',d?d.b.map(function(b){return b.n}):[]);var s=$('#rBank');if(s.options.length===1){s.selectedIndex=0}}
+ async function loadTreeGate(){
+  var n=$('#rTreeNote');
+  try{TR=await window.FB.getTree();}catch(e){TR=null;treeOk=false;$('#rTree').style.display='none';n.style.display='';n.textContent='تعذّر تحميل قوائم الوزارة والدوائر والمصارف. تأكد من الإنترنت ثم أعد فتح الصفحة.';return}
+  var has=TR&&TR.d&&TR.d.some(function(d){return d.b&&d.b.length});
+  if(!has){treeOk=false;$('#rTree').style.display='none';n.style.display='';n.textContent='لم يُجهَّز هيكل الوزارة والدوائر والمصارف بعد. إذا كنت أول مدير: أنشئ حسابك الآن، ثم فعّله من لوحة Firebase (الخطوات عند من سلّمك التطبيق) وأضف الهيكل من تبويب القوائم.';return}
+  treeOk=true;n.style.display='none';$('#rTree').style.display='';fillSel('#rMin',[TR.m||'الوزارة']);$('#rMin').selectedIndex=0;onMin();
+ }
+ $('#rMin').onchange=onMin;$('#rDept').onchange=onDept;
+ $('#gToReg').onclick=function(e){e.preventDefault();$('#gLogin').style.display='none';$('#gReg').style.display='';msg('');loadTreeGate()};
  $('#gForgot').onclick=function(e){e.preventDefault();var b=$('#gForgotBox');b.style.display=b.style.display==='none'?'':'none'};
  $('#gToLogin').onclick=function(e){e.preventDefault();$('#gReg').style.display='none';$('#gLogin').style.display='';msg('')};
  $('#gBtnLogin').onclick=async function(){
@@ -7502,7 +7567,8 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
   }catch(e){msg(e.message||'تعذر الدخول')}finally{b.disabled=false}};
  $('#gBtnReg').onclick=async function(){
   var b=this;b.disabled=true;msg('جارٍ انشاء الحساب...',true);
-  try{await window.FB.signUp($('#rUser').value,$('#rPass').value,$('#rName').value,$('#rInvite').value);
+  try{if(treeOk&&(!$('#rMin').value||!$('#rDept').value||!$('#rBank').value))throw new Error('اختر الوزارة ودائرة الصحة والمصرف');
+   await window.FB.signUp($('#rUser').value,$('#rPass').value,$('#rName').value,$('#rInvite').value,treeOk?$('#rBank').value:'',{min:treeOk?$('#rMin').value:'',dept:treeOk?$('#rDept').value:''});
    $('#gUser').value=$('#rUser').value;$('#rPass').value='';$('#rInvite').value='';$('#gReg').style.display='none';$('#gLogin').style.display='';
    msg('تم انشاء الحساب. انتظر موافقة المدير ثم سجل الدخول.',true);
   }catch(e){msg(e.message||'تعذر انشاء الحساب')}finally{b.disabled=false}};
@@ -7512,5 +7578,90 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
 })();
 
 ;window.addEventListener('load',function(){setTimeout(function(){fetch('xlsx.txt?v=3').then(function(r){return r.ok?r.text():''}).then(function(t){if(t.length>1000){var s=document.createElement('script');s.textContent=t;document.head.appendChild(s)}}).catch(function(){})},1200)});
+</script>
+<script>// ----- tree editor (الهيكل: الوزارة > دوائر الصحة > المصارف والمراكز) — donors batch 1 -----
+// Self-contained: prepends an editor box to the القوائم tab. Gated by the lists perm.
+// Feeds the signup gate pickers and the admin staff-create pickers through public/tree.
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  if (!window.FB) return;
+  var TREE_KEY = 'bloodDonors.tree.v1';
+  var TREE = (function () { try { var t = JSON.parse(localStorage.getItem(TREE_KEY)); if (t && Array.isArray(t.d)) return t; } catch (e) {} return { m: '', d: [] }; })();
+  function norm(t) { return { m: String((t && t.m) || ''), d: ((t && t.d) || []).map(function (d) { return { n: String(d.n || ''), b: (d.b || []).map(function (b) { return { n: String(b.n || '') }; }) }; }) }; }
+  async function loadTree() {
+    try {
+      var t = await window.FB.getTree();
+      if (!t || !Array.isArray(t.d)) return;
+      t = norm(t);
+      if (JSON.stringify(t) !== JSON.stringify(TREE)) {
+        TREE = t;
+        try { localStorage.setItem(TREE_KEY, JSON.stringify(TREE)); } catch (e) {}
+        renderTreeUI();
+      }
+    } catch (e) {}
+  }
+  async function saveTree(msg) {
+    try {
+      await window.FB.putTree(TREE);
+      try { localStorage.setItem(TREE_KEY, JSON.stringify(TREE)); } catch (e) {}
+      toast(msg || 'تم الحفظ');
+    } catch (e) { toast('تعذّر الحفظ: ' + (e.message || '')); await loadTree(); }
+    renderTreeUI();
+  }
+  function renderTreeUI() {
+    var box = $('#treeBox'); if (!box) return;
+    if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+    var ed = (typeof can === 'function') && can('lists') && window.FB.state().status === 'signed_in';
+    box.innerHTML = '<h3>🏛️ الهيكل: الوزارة › دوائر الصحة › المصارف والمراكز</h3><p class="hint">هذه الأسماء تظهر في شاشة إنشاء الحساب وفي إنشاء حساب موظف (اختيار فقط، بدون كتابة). لا يمكن تعديل اسم: احذفه وأضف الاسم الصحيح.</p>' +
+      (ed ? '<label>الوزارة <input id="trMin" value="' + esc(TREE.m) + '" autocomplete="off"></label><div class="actions"><button type="button" class="primary" data-tr="min">💾 حفظ اسم الوزارة</button></div>' : '<p><b>' + esc(TREE.m || '—') + '</b></p>') +
+      TREE.d.map(function (d, i) {
+        return '<div class="io-box"><h3>' + esc(d.n) + (ed ? ' <button type="button" class="list-remove" data-tr="deldept" data-i="' + i + '" title="حذف الدائرة">✕</button>' : '') + '</h3><div class="list-chips">' +
+          ((d.b || []).map(function (b, j) { return '<span class="list-chip custom">' + esc(b.n) + (ed ? ' <button type="button" class="list-remove" data-tr="delbank" data-i="' + i + '" data-j="' + j + '" title="حذف">✕</button>' : '') + '</span>'; }).join('') || '<span class="dim">لا توجد مصارف</span>') + '</div>' +
+          (ed ? '<div class="list-add"><input type="text" id="trB' + i + '" placeholder="اسم المصرف أو المركز" autocomplete="off"><button type="button" class="primary" data-tr="addbank" data-i="' + i + '">➕ إضافة مصرف</button></div>' : '') + '</div>';
+      }).join('') +
+      (ed ? '<div class="list-add"><input type="text" id="trD" placeholder="اسم دائرة الصحة" autocomplete="off"><button type="button" class="primary" data-tr="adddept">➕ إضافة دائرة</button></div>' : '');
+  }
+  document.addEventListener('click', async function (e) {
+    var b = e.target.closest && e.target.closest('[data-tr]'); if (!b) return;
+    var box = $('#treeBox'); if (!box || !box.contains(b)) return;
+    if (!((typeof can === 'function') && can('lists'))) { toast('ما عندك صلاحية'); return; }
+    var k = b.dataset.tr, i = +b.dataset.i, j = +b.dataset.j;
+    var clean = function (v) { return String(v || '').trim().replace(/\s+/g, ' '); };
+    var allBanks = function () { var o = []; TREE.d.forEach(function (d) { (d.b || []).forEach(function (x) { o.push(x.n); }); }); return o; };
+    if (k === 'min') {
+      TREE.m = clean($('#trMin').value).slice(0, 70); if (!TREE.m) { toast('اكتب اسم الوزارة'); return; }
+      await saveTree('تم حفظ الوزارة'); try { auditLog('تعديل الهيكل', 'الوزارة: ' + TREE.m); } catch (e) {}
+    } else if (k === 'adddept') {
+      var n = clean($('#trD').value).slice(0, 70); if (!n) return;
+      if (!TREE.m) { toast('اكتب اسم الوزارة أولاً'); return; }
+      if (TREE.d.some(function (d) { return d.n === n; })) { toast('الدائرة موجودة'); return; }
+      TREE.d.push({ n: n, b: [] }); await saveTree('تمت إضافة الدائرة'); try { auditLog('تعديل الهيكل', 'إضافة دائرة: ' + n); } catch (e) {}
+    } else if (k === 'deldept') {
+      var d = TREE.d[i]; if (!d) return;
+      if ((d.b || []).length) { toast('احذف مصارف الدائرة أولاً'); return; }
+      if (!confirm('حذف الدائرة «' + d.n + '»؟')) return;
+      TREE.d.splice(i, 1); await saveTree('تم حذف الدائرة'); try { auditLog('تعديل الهيكل', 'حذف دائرة: ' + d.n); } catch (e) {}
+    } else if (k === 'addbank') {
+      var n2 = clean($('#trB' + i).value).slice(0, 70); if (!n2) return;
+      if (allBanks().indexOf(n2) >= 0) { toast('اسم المصرف موجود'); return; }
+      (TREE.d[i].b = TREE.d[i].b || []).push({ n: n2 }); await saveTree('تمت إضافة المصرف'); try { auditLog('تعديل الهيكل', 'إضافة مصرف: ' + n2 + ' • ' + TREE.d[i].n); } catch (e) {}
+    } else if (k === 'delbank') {
+      var x = TREE.d[i].b[j];
+      if (!confirm('حذف المصرف «' + x.n + '» من الهيكل؟ لن يظهر في شاشات الاختيار بعد الآن.')) return;
+      TREE.d[i].b.splice(j, 1); await saveTree('تم حذف المصرف'); try { auditLog('تعديل الهيكل', 'حذف مصرف: ' + x.n); } catch (e) {}
+    }
+  });
+  var _rl = renderListsUI;
+  renderListsUI = function () {
+    _rl();
+    var box = $('#listsBox'); if (!box) return;
+    if (!$('#treeBox')) box.insertAdjacentHTML('afterbegin', '<div class="io-box" id="treeBox"></div>');
+    renderTreeUI();
+  };
+  try { renderListsUI(); } catch (e) {}
+  loadTree(); setInterval(loadTree, 300000);
+})();
+
 </script></body>
 </html>
