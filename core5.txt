@@ -280,6 +280,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
   <button class="tab" data-tab="stats">📊 استعلام مخصص</button>
   <button class="tab" data-tab="components">🧪 فصل مشتقات الدم</button>
   <button class="tab" data-tab="prepared">📦 المشتقات المجهزة</button>
+  <button class="tab" data-tab="pipeline">🧭 مسار الأكياس</button>
   <button class="tab" data-tab="patients">🏥 المرضى</button>
   <button class="tab" data-tab="campaigns">🎪 حملات التبرع</button>
   <button class="tab" data-tab="requests">📋 طلبات الدم</button>
@@ -339,6 +340,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
           <label class="chk" id="docNoteRow"><input type="checkbox" name="docNote" id="chkDocNote"> تم جلب ورقة طبيب</label>
           <label class="chk"><input type="checkbox" name="discarded" id="chkDiscarded"> أتلف</label>
         </div>
+        <label>قياس الهيموغلوبين Hb (اختياري) <input name="hb" id="hbInput" type="number" step="0.1" min="1" max="30" inputmode="decimal" dir="ltr" style="text-align:right" placeholder="مثال: 14.5"></label>
         <div id="discardRow" style="display:none"><label>سبب الإتلاف <input name="discardReason" list="dl-discardReason" autocomplete="off" placeholder="اختر أو اكتب سبب الإتلاف"></label></div>
         <div id="donorWarn" class="donor-warn" style="display:none"></div>
         <label>نوع الكيس
@@ -387,7 +389,8 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
             <input type="date" id="returnDonationDate" title="تاريخ التبرع الجديد">
             <button type="button" id="addReturnDonation" class="primary">🩸 تسجيل تبرع جديد</button>
           </div>
-          <p class="hint">التاريخ الجديد يُضاف إلى سجل التبرع عند الحفظ، دون مسح التواريخ القديمة.</p>
+          <label>باركود كيس هذا التبرع <span class="barcode-row"><input id="returnBagBarcode" inputmode="text" dir="ltr" style="text-align:right" autocomplete="off" placeholder="باركود الكيس الجديد"><button type="button" id="returnBagScanBtn" class="scan-btn">📷 مسح</button></span></label>
+          <p class="hint">كل تبرع له باركود كيس جديد خاص به (باركود المتبرع الأصلي يبقى ثابتاً). التاريخ الجديد يُضاف إلى سجل التبرع عند الحفظ، دون مسح التواريخ القديمة.</p>
         </div>
       </fieldset>
 
@@ -447,7 +450,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
   <section id="tab-search" class="panel">
     <h2>بحث عن متبرع</h2>
     <div class="filters">
-      <input id="q" placeholder="ابحث: اسم، هاتف، باركود، فصيلة، حملة، نوع كيس… (كلمات مفصولة بمسافة)">
+      <span class="barcode-row"><input id="q" placeholder="ابحث: اسم، هاتف، باركود، فصيلة، حملة، نوع كيس… (كلمات مفصولة بمسافة)"><button type="button" id="qScanBtn" class="scan-btn" title="مسح باركود بالكاميرا">📷 مسح</button></span>
       <select id="qField" title="البحث في"></select>
       <span class="combo" data-list="blood" data-all-value="" data-all-label="كل الفصائل">
         <input type="hidden" id="qBlood">
@@ -650,6 +653,29 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
   </section>
 
   <!-- ===== Patients ===== -->
+  <section id="tab-pipeline" class="panel">
+    <h2>🧭 مسار الأكياس</h2>
+    <div class="io-box">
+      <h3>⏳ بانتظار الفحص</h3>
+      <p class="hint">أكياس سُجّل تبرعها ولم تُدخل فحوصاتها بعد. أكمل الفحوصات الخمسة هنا فتنتقل تلقائياً إلى «بانتظار الفصل». أي نتيجة موجبة تُتلف الكيس ويُسجَّل المتبرع مصاباً. التبرع الفاشل والكيس المتلف لا يظهران هنا — الفاشل يذهب للإتلاف مباشرة.</p>
+      <div id="pipeTests"></div>
+    </div>
+    <div class="io-box">
+      <h3>🧪 بانتظار الفصل</h3>
+      <p class="hint">أكياس أكملت فحوصاتها وكلها سالبة ولم تُفصل بعد. الفصل من تبويب «فصل مشتقات الدم»؛ بعد فصل الكيس يظهر رصيده في جدول الرصيد أدناه.</p>
+      <div id="pipeSep"></div>
+    </div>
+    <div class="io-box">
+      <h3>📦 الرصيد الحالي (الخزن)</h3>
+      <p class="hint">الوحدات المتاحة الآن حسب فصيلة الدم ونوع المنتج — يتحدث تلقائياً عند دخول وحدات من الفصل وعند صرفها أو إتلافها.</p>
+      <div id="pipeStock"></div>
+    </div>
+    <div class="io-box">
+      <h3>⚙️ إعداد المسار</h3>
+      <label>عتبة Hb التي يُعتبر فوقها التبرع «زيادة» <input type="number" id="hbThr" step="0.1" min="1" max="30" dir="ltr" style="width:80px"></label>
+      <p class="hint">عند إدخال قيمة Hb فوق هذه العتبة في نموذج التسجيل يُعلَّم التبرع «زيادة» تلقائياً (ويمكن للموظف إزالة العلامة يدوياً). أكياس «زيادة» تحتاج موافقة موظف التسجيل على الفحص ثم على الفصل.</p>
+    </div>
+  </section>
   <section id="tab-patients" class="panel">
     <h2>🏥 المرضى المتلقون</h2>
     <div class="io-box">
@@ -876,7 +902,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <div class="io-box" style="background:#f0fdf4">
       <h3>⭐ الدليل السريع (ابدأ من هنا)</h3>
       <p><b>أ) أول مرة: إنشاء حساب موظف.</b> افتح البرنامج، تظهر شاشة حمراء. اضغط «ما عندي حساب، انشاء حساب جديد»، واكتب اسمك الكامل، واسم مستخدم بالانكليزي (حروف صغيرة وارقام بدون فراغ، مثل <span dir="ltr">ali2026</span>)، وكلمة مرور 8 احرف او اكثر، وكود الدعوة اذا المدير اعطاك. اضغط «انشاء الحساب». بعدها حسابك ينتظر موافقة المدير.</p>
-      <p><b>ب) موافقة المدير.</b> المدير يدخل على تبويب «قاعدة البيانات المشتركة»، يظهر له قسم «المستخدمون»، يضغط «موافقة» جنب اسم الموظف، ويختار دوره: مدخل (يسجل ويعدل) او قارئ (يشوف ويبحث فقط) او مدير. للتعطيل يضغط «تعطيل» وينقطع الموظف فوراً. ومن نفس القسم يحط «كود الدعوة» حتى ما يسجل غير الموظفين.</p>
+      <p><b>ب) موافقة المدير.</b> المدير يدخل على تبويب «قاعدة البيانات المشتركة»، يظهر له قسم «المستخدمون»، يضغط «موافقة» جنب اسم الموظف، ويختار دوره: مدخل (يسجل ويعدل) او قارئ (يشوف ويبحث فقط) او مدير. للتعطيل يضغط «تعطيل» وينقطع الموظف فوراً، وللحذف النهائي يضغط «حذف الحساب نهائياً» (لا رجوع عنه). ومن نفس القسم يحط «كود الدعوة» حتى ما يسجل غير الموظفين.</p>
       <p><b>ج) تسجيل الدخول.</b> بعد الموافقة اكتب اسم المستخدم وكلمة المرور واضغط «دخول». اذا طلع «بانتظار الموافقة» يعني المدير ما وافق بعد.</p>
       <p><b>د) تسجيل متبرع جديد.</b> تبويب «تسجيل متبرع»: املأ الاسم ورقم الهاتف وفصيلة الدم وبقية الحقول، وتاريخ التبرع، ثم «حفظ». التطبيق يتحقق اذا المتبرع مسجل قبل (بالهاتف او الباركود).</p>
       <p><b>هـ) متبرع سابق.</b> اكتب اسم المتبرع كامل بحقل الاسم واترك الحقل: اذا موجود تنزل بياناته كاملة ومقفلة، وانت تغيّر التاريخ والفحوصات فقط، فيبقى اسم واحد وتبرعاته مرتبة حسب التاريخ. اذا يوجد اكثر من واحد بنفس الاسم تطلع قائمة تختار منها (يظهر الهاتف). اذا طلع شخص غلط اضغط «اختيار متبرع آخر».</p>
@@ -1218,6 +1244,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     if (inst) { fields.directorate = { stringValue: String(inst.d || '') }; fields.bank = { stringValue: String(inst.b || '') }; mask += '&updateMask.fieldPaths=directorate&updateMask.fieldPaths=bank'; }
     await fs('PATCH', '/users/' + uid, { fields }, mask);
   }
+  async function deleteUser(uid) { await fs('DELETE', '/users/' + uid); }
   // re-read own profile (role / perms / active) so the admin's changes reach this device on the next sync
   async function refreshProfile() {
     if (!session) return null;
@@ -1585,7 +1612,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     return true;
   }
   const rtAlive = () => !!rtES && rtAliveAt > 0 && Date.now() - rtAliveAt < 120000;
-  root.FB = { configured, state, signIn, signUp, createStaff, changePassword, refreshProfile, listUsers, setUser, getInvite, setInvite, getTree, putTree, rtPing, rtRelease, rtListen, rtStop, rtAlive, rtEnabled: rtCfgOk, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
+  root.FB = { configured, state, signIn, signUp, createStaff, changePassword, refreshProfile, listUsers, setUser, deleteUser, getInvite, setInvite, getTree, putTree, rtPing, rtRelease, rtListen, rtStop, rtAlive, rtEnabled: rtCfgOk, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1616,6 +1643,13 @@ const TESTS = [
   { key: 'syphilis', label: 'نتيجة syphilis' },
   { key: 'hbc', label: 'نتيجة HBC' },
 ];
+const TEST_LABEL_DEFAULTS = Object.fromEntries(TESTS.map(t => [t.key, t.label]));
+const TEST_NAMES_KEY = 'bloodDonors.testNames.v1';
+function loadTestNames() { try { return JSON.parse(localStorage.getItem(TEST_NAMES_KEY)) || {}; } catch (e) { return {}; } }
+function applyTestNames() {
+  const ov = loadTestNames();
+  TESTS.forEach((t, i) => { t.label = String(ov[t.key] || TEST_LABEL_DEFAULTS[t.key]); if (typeof HEADERS !== 'undefined' && HEADERS.length > 11) HEADERS[7 + i] = t.label; });
+}
 const BLOOD_TYPES = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
 const DONATION_TYPES = ['عوض','طوعي'];
 const DISCARD_REASON_DEFAULTS = ['زيادة','فشل','إصابة','سيطرة نوعية','أخرى'];
@@ -1642,7 +1676,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-09.2008';
+const BUILD_ID = '2026-12-10.2100';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -1952,6 +1986,21 @@ function addListValue(key, value) {
   if (syncSignedIn() && navigator.onLine !== false) syncLists().catch(() => {});
   return { ok: true };
 }
+function listValueUsage(key, value) {
+  const map = RENAME_CASCADE[key] || [];
+  let n = 0;
+  const countIn = (list, st) => {
+    list.forEach(o => {
+      map.forEach(([ss, f]) => { if (ss === st && o[f] === value) n++; });
+      if (st === 'd' && key === 'bagType' && o.bagHist && Object.values(o.bagHist).includes(value)) n++;
+    });
+  };
+  try { countIn(load(), 'd'); } catch (e) {}
+  try { countIn(loadComponents(), 'c'); } catch (e) {}
+  try { countIn(loadPatients(), 'p'); } catch (e) {}
+  try { countIn(loadRequests(), 'r'); } catch (e) {}
+  return n;
+}
 function removeListValue(key, value, opts) {
   opts = opts || {};
   if (!DEFAULT_LISTS[key]) return { ok: false, reason: 'missing' };
@@ -1960,6 +2009,8 @@ function removeListValue(key, value, opts) {
   const custom = loadCustomLists();
   const i = custom[key].indexOf(value);
   if (!isDefault && i < 0) return { ok: false, reason: 'missing' };
+  const used = listValueUsage(key, value);
+  if (used > 0) return { ok: false, reason: 'inuse', count: used };
   if (i >= 0) { custom[key].splice(i, 1); saveCustomLists(custom); }
   const t = loadTombs();
   if (!t[key].includes(value)) { t[key].push(value); saveTombs(t); }
@@ -2422,8 +2473,11 @@ function renderListsUI() {
     return '<div class="io-box"><h3>' + esc(LIST_TITLES[key]) + '</h3><div class="list-chips">' + chips + '</div>' +
       (canLists ? '<div class="list-add"><input type="text" id="listAdd-' + key + '" placeholder="قيمة جديدة…" autocomplete="off">' +
       '<button type="button" class="primary" data-add-list="' + key + '">➕ إضافة</button></div>' : '') +
-      '<p class="hint">✏️ تعدّل القيمة وتغيّر اسمها في السجلات الموجودة أيضاً، و✕ تحذفها — ويصل التغيير إلى كل الأجهزة عند المزامنة. القيم الافتراضية (بعلامة •) يعدّلها ويحذفها المدير فقط.</p></div>';
+      '<p class="hint">✏️ تعدّل القيمة وتغيّر اسمها في السجلات الموجودة أيضاً، و✕ تحذفها — ويصل التغيير إلى كل الأجهزة عند المزامنة. القيمة المستخدمة في سجلات لا تُحذف إطلاقاً (أعد تسميتها بدلاً من ذلك). القيم الافتراضية (بعلامة •) يعدّلها ويحذفها المدير فقط.</p></div>';
   }).join('');
+  box.insertAdjacentHTML('beforeend', '<div class="io-box"><h3>🧪 أسماء الفحوصات الخمسة</h3><div class="list-chips">' +
+    TESTS.map(t => '<span class="list-chip">' + esc(t.label) + (admin ? ' <button type="button" class="list-remove" data-tname="' + t.key + '" title="إعادة تسمية">✏️</button>' : ' <span class="list-default" title="إعادة التسمية للمدير">•</span>') + '</span>').join('') +
+    '</div><p class="hint">عدد الفحوصات ثابت (خمسة) — المدير يعيد تسمية أي فحص فقط؛ الاسم الجديد يظهر في نموذج التسجيل والإحصائيات وملفات التصدير على هذا الجهاز.</p></div>');
   box.insertAdjacentHTML('beforeend', '<div class="io-box"><button type="button" id="btnHarvestReasons">📥 اجلب العناوين وأسباب الرفض والفشل وأماكن الخزن المستعملة سابقاً إلى القوائم</button><p class="hint">القوائم هنا اقتراحات. تبقى تكدر تكتب سبباً جديداً بالاستمارة، والإحصائيات تحسبه مثل قبل.</p></div>');
   if (note) note.textContent = syncSignedIn() ? '' : 'القوائم المحفوظة هنا على هذا الجهاز فقط إلى أن تسجّل الدخول وتزامن — عندها تُرفع القيم التي أضفتها إلى الجدول وتُنزَّل القيم المضافة من الصفحة.';
 }
@@ -2753,6 +2807,8 @@ function formData() {
   if (d.donationType === 'فاشل') { d.donationType = ''; d.discarded = true; d.discardReason = d.discardReason || 'فشل'; }
   d.accepted = '';
   d.barcode = (fd.get('barcode') || '').toString().trim();
+  d.hbValue = (fd.get('hb') || '').toString().trim();
+  if (!returningId && !editingId) d.newBagBarcode = d.barcode; // identity barcode = first donation's bag barcode
   d.rejectionReason = (fd.get('rejectionReason') || '').toString().trim();
   d.rejectionType = d.rejectionReason ? (fd.get('rejectionType') || '').toString().trim() : '';
   if (d.rejectionReason && d.rejectionType === 'مؤقت') calcRejectionExpiry();
@@ -2767,6 +2823,7 @@ function formData() {
   d.bloodBank = inst.bloodBank;
   d.tests = {};
   TESTS.forEach(t => d.tests[t.key] = fd.get('test_' + t.key) || 'لم يُفحص');
+  if (TESTS.some(t => d.tests[t.key] === 'إيجابي')) { d.discarded = true; if (!d.discardReason) d.discardReason = 'إصابة'; } // فحص موجب = إتلاف الكيس
   d.createdAt = d.createdAt || new Date().toISOString();
   return d;
 }
@@ -2792,6 +2849,7 @@ function fillForm(d) {
     if ($('#compYN')) $('#compYN').value = ck.length ? 'نعم' : 'لا';
     syncCompVisibility();
     $$('#compList .compKey').forEach(c => { c.checked = ck.includes(c.value); }); }
+  lockIdentityFields();
   syncAllSegs();
   syncRejectionVisibility();
   updateAutoStatus();
@@ -2821,6 +2879,9 @@ function clearForm() {
   $$('#compList .compKey').forEach(c => { c.checked = false; });
   syncCompVisibility();
   setDonationFlags({});
+  if ($('#hbInput')) $('#hbInput').value = '';
+  if ($('#returnBagBarcode')) $('#returnBagBarcode').value = '';
+  ['name','barcode'].forEach(k => { const el = f.elements[k]; if (el) el.readOnly = false; });
   if ($('#rejDur')) $('#rejDur').value = '';
   failApproved = false; showDonorWarn(null);
   $('#formTitle').textContent = 'تسجيل متبرع جديد';
@@ -2925,24 +2986,32 @@ let barcodeSearchTimer = null;
 let barcodeSearchSeq = 0;
 async function sheetBarcodeMatch(b) {
   if (!syncSignedIn() || navigator.onLine === false) return null;
-  const now = Date.now();
-  if (!sheetSearchCache.rows || now - sheetSearchCache.at > SHEET_SEARCH_TTL_MS) {
-    const res = await sheetsGetRows();
-    if (res.status !== 'ok') return null;
-    sheetSearchCache = { rows: res.rows || [], at: now };
-  }
-  return (sheetSearchCache.rows || []).find(r => normalizeBarcode(r[15]) === normalizeBarcode(b)) || null;
+  // barcode is decisive: always read the sheet fresh, never the 60s cache
+  try { if (window.FB && FB.resetCache) await FB.resetCache(['donors']); } catch (e) {}
+  const res = await sheetsGetRows();
+  if (res.status !== 'ok') return null;
+  sheetSearchCache = { rows: res.rows || [], at: Date.now() };
+  return (sheetSearchCache.rows || []).find(r => normalizeBarcode(r[15]) === normalizeBarcode(b) || Object.values(parseBagHist(r[31] || '')).some(v => normalizeBarcode(v) === normalizeBarcode(b))) || null;
 }
 function onBarcodeInput() {
   const f = $('#donorForm');
   const b = normalizeBarcode(f.elements['barcode'] ? f.elements['barcode'].value : '');
   clearTimeout(barcodeSearchTimer);
-  if (returningId || editingId || !b) return;
+  if (returningId) {
+    const curBc = normalizeBarcode(returningDonor ? returningDonor.barcode : '');
+    if (b && b !== curBc) {
+      const raw = f.elements['barcode'].value;
+      clearForm();
+      $('#donorForm').elements['barcode'].value = raw;
+      toast('باركود مختلف — رجعنا لوضع تسجيل متبرع جديد');
+    } else return;
+  }
+  if (editingId || !b) return;
   const seq = ++barcodeSearchSeq;
   const local = findByBarcode(b);
   if (local) {
     selectReturningDonor(local);
-    toast('تم العثور على متبرع سابق بهذا الباركود: ' + (local.name || local.phone));
+    toast('⚠️ هذا الباركود مسجّل لمتبرع سابق: ' + (local.name || local.phone));
     return;
   }
   if (syncSignedIn() && navigator.onLine !== false) {
@@ -2955,7 +3024,7 @@ function onBarcodeInput() {
         list.unshift(d);
         save(list);
         selectReturningDonor(d);
-        toast('تم العثور على متبرع سابق بهذا الباركود في الجدول: ' + (d.name || d.phone));
+        toast('⚠️ هذا الباركود مسجّل لمتبرع سابق في الجدول: ' + (d.name || d.phone));
       }).catch(() => {});
     }, 350);
   }
@@ -3108,7 +3177,16 @@ $('#donorForm').addEventListener('submit', e => {
   const d = formData();
   if (!d.name || !d.phone || !d.blood) { toast('املأ الاسم ورقم الهاتف وفصيلة الدم'); return; }
   if (!failGate(d)) return;
-  if (returningId) { saveReturningDonor(d); return; }
+  if (d.hbValue && isNaN(parseFloat(d.hbValue))) { toast('قيمة Hb غير صحيحة — أدخل رقماً مثل 14.5 أو اترك الحقل فارغاً'); return; }
+  if (returningId) {
+    const nbRaw = ($('#returnBagBarcode') && $('#returnBagBarcode').value || '').trim();
+    const nb = normalizeBarcode(nbRaw);
+    if (!nb) { toast('أدخل باركود كيس هذا التبرع — كل تبرع له باركود كيس جديد'); return; }
+    const taker = findByBarcode(nb);
+    if (taker) { toast('⚠️ باركود الكيس هذا مسجّل من قبل (' + (taker.name || taker.phone) + ') — كل تبرع يحتاج باركود كيس جديداً'); return; }
+    d.newBagBarcode = nbRaw;
+    saveReturningDonor(d); return;
+  }
   if (editingId) {
     const list = load();
     const i = list.findIndex(x => x.id === editingId);
@@ -3120,7 +3198,9 @@ $('#donorForm').addEventListener('submit', e => {
       delete d.donationDate;
       applyBagHist(d, list[i]);
       applyCompHist(d, list[i]);
+      applyDonHist(d, list[i]);
       d.everInfected = list[i].everInfected || anyPositiveTest(d);
+      if (!can('editIdentity')) { d.name = list[i].name; d.barcode = list[i].barcode; } // تعديل الاسم/باركود الهوية بصلاحية يمنحها المدير
       d.archived = list[i].archived; d.restoreUntil = list[i].restoreUntil;
       list[i] = d;
     }
@@ -3191,6 +3271,7 @@ function saveNewDonor(d) {
   delete d.donationDate;
   applyBagHist(d, null);
   applyCompHist(d, null);
+  applyDonHist(d, null);
   if (anyPositiveTest(d)) d.everInfected = true;
   const list = load();
   list.unshift(d);
@@ -3220,12 +3301,13 @@ function saveReturningDonor(d) {
   d.id = returningId;
   d.createdAt = list[i].createdAt;
   d.enteredBy = list[i].enteredBy || currentEnteredBy();
-  d.barcode = d.barcode || list[i].barcode || '';
+  d.barcode = list[i].barcode || ''; // a loaded donor's barcode never changes
   d.sheetPhone = list[i].sheetPhone || list[i].phone;
   d.donations = returningDonations.slice();
   delete d.donationDate;
   applyBagHist(d, list[i]);
   applyCompHist(d, list[i]);
+  applyDonHist(d, list[i]);
   d.everInfected = list[i].everInfected || anyPositiveTest(d);
   delete d.archived; delete d.restoreUntil; // a donor who returns to donate is active again
   list[i] = d;
@@ -3270,11 +3352,12 @@ function openExistingAsReturning(existing, why) {
 function warnDuplicate(existing) {
   openExistingAsReturning(existing, 'متبرع سابق (نفس رقم الهاتف):');
 }
-function normalizeBarcode(b) { return String(b ?? '').trim(); }
+function normalizeBarcode(b) { return String(b ?? '').trim().toUpperCase().replace(/[\s\-_]+/g, ''); }
 function findByBarcode(barcode) {
   const b = normalizeBarcode(barcode);
   if (!b) return null;
-  return load().find(x => normalizeBarcode(x.barcode) === b);
+  return load().find(x => normalizeBarcode(x.barcode) === b) ||
+    load().find(x => Object.values(x.bagBarHist || {}).some(v => normalizeBarcode(v) === b));
 }
 function warnDuplicateBarcode(existing) {
   openExistingAsReturning(existing, 'متبرع سابق (نفس الباركود):');
@@ -3444,7 +3527,7 @@ function donorCard(d) {
 // ---- record selection (admin only): tick donors, then «حذف المحددين» appears ----
 const selKeys = new Set();
 // ---- per-user permissions (admin sets them; admin = all; none saved = the old behaviour) ----
-const PERM_KEYS = ['addDonor', 'editDonor', 'addDonation', 'units', 'campaigns', 'lists', 'delete', 'monthly', 'query', 'infected', 'import', 'export', 'overrideInterval', 'users'];
+const PERM_KEYS = ['addDonor', 'editDonor', 'editIdentity', 'addDonation', 'units', 'campaigns', 'lists', 'delete', 'monthly', 'query', 'infected', 'import', 'export', 'overrideInterval', 'users'];
 const PERM_DEFAULT = { entry: ['addDonor', 'editDonor', 'addDonation', 'units', 'campaigns', 'lists', 'monthly', 'query', 'infected', 'import', 'export'], viewer: ['monthly', 'query', 'infected', 'export'] };
 function can(p) {
   try {
@@ -3614,6 +3697,7 @@ function switchTab(name) {
   if (name === 'dashboard') renderDashboard();
   if (name === 'components') { renderSepProductButtons(); renderSepUnits(); }
   if (name === 'prepared') { renderPrepared(); renderMinStockTable(); }
+  if (name === 'pipeline') renderPipeline();
   if (name === 'patients') renderPatients();
   if (name === 'campaigns') renderCampaigns();
   if (name === 'requests') renderRequests();
@@ -3622,6 +3706,7 @@ function switchTab(name) {
 $$('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 $('#qField').innerHTML = SEARCH_FIELDS.map(x => `<option value="${x[0]}">${x[1]}</option>`).join('');
 ['q','qBlood','qGender','qField'].forEach(id => $('#' + id).addEventListener('input', renderSearch));
+$('#qScanBtn').addEventListener('click', () => startBarcodeScanFor($('#q')));
 ['infType','infBlood','infQ','infBank'].forEach(id => $('#' + id).addEventListener('input', renderInfected));
 
 // ---------- returning donor flow listeners ----------
@@ -3842,7 +3927,8 @@ $('#donateAgain').addEventListener('click', () => {
 
 // ---------- Excel import / export ----------
 // The 21 columns, in the exact Sheet/template order.
-const HEADERS = ['الاسم','المواليد','فصيلة الدم','رقم الهاتف','العنوان','تاريخ التبرع','مصاب او غير مصاب','نتيجة HBS','نتيجة Hcv','نتيجة HIV','نتيجة syphilis','نتيجة HBC','الشخص الذي قام بإدخال البيانات','نوع التبرع','مقبول أم مرفوض','باركود الكيس','دائرة الصحة','اسم المصرف أو المركز','الجنس','نوع الرفض','سبب الرفض','تاريخ انتهاء الرفض','الحملة','نوع الكيس','أنواع الأكياس حسب التبرع','سبب الفشل','زيادة','ورقة طبيب','أتلف','سبب الإتلاف','المضاعفات'];
+const HEADERS = ['الاسم','المواليد','فصيلة الدم','رقم الهاتف','العنوان','تاريخ التبرع','مصاب او غير مصاب','نتيجة HBS','نتيجة Hcv','نتيجة HIV','نتيجة syphilis','نتيجة HBC','الشخص الذي قام بإدخال البيانات','نوع التبرع','مقبول أم مرفوض','باركود الكيس','دائرة الصحة','اسم المصرف أو المركز','الجنس','نوع الرفض','سبب الرفض','تاريخ انتهاء الرفض','الحملة','نوع الكيس','أنواع الأكياس حسب التبرع','سبب الفشل','زيادة','ورقة طبيب','أتلف','سبب الإتلاف','المضاعفات','باركود كل تبرع','Hb كل تبرع','زيادة كل تبرع','فحوصات كل تبرع','موافقات الزيادة'];
+applyTestNames();
 const HEADER_MAP = {
   'الاسم':'name','الاسم الكامل':'name','name':'name',
   'المواليد':'birthdate','تاريخ الميلاد':'birthdate',
@@ -3862,6 +3948,7 @@ const HEADER_MAP = {
   'الجنس':'gender','gender':'gender',
   'نوع الرفض':'rejectionType','سبب الرفض':'rejectionReason',
   'تاريخ انتهاء الرفض':'rejectionExpiry','الحملة':'campaign','نوع الكيس':'bagType','أنواع الأكياس حسب التبرع':'bagHistRaw','سبب الفشل':'failReason','زيادة':'extraRaw','ورقة طبيب':'docNoteRaw','أتلف':'discardedRaw','سبب الإتلاف':'discardReason','المضاعفات':'compHistRaw',
+  'باركود كل تبرع':'bagBarRaw','hb كل تبرع':'hbRaw','زيادة كل تبرع':'extraHistRaw','فحوصات كل تبرع':'testsHistRaw','موافقات الزيادة':'apprHistRaw',
 };
 function normHeader(h) { return String(h ?? '').replace(/\*/g, '').trim().toLowerCase(); }
 function excelDate(v) {
@@ -3903,7 +3990,7 @@ $('#importFile').addEventListener('change', async e => {
     if (rows.length < 2) { $('#importResult').textContent = 'الملف فارغ أو لا يحتوي صفوف بيانات.'; return; }
     const headerRow = rows[0].map(normHeader);
     const colIndex = {};
-    headerRow.forEach((h, i) => { if (HEADER_MAP[h]) colIndex[HEADER_MAP[h]] = i; });
+    headerRow.forEach((h, i) => { let k = HEADER_MAP[h]; if (!k) { const t = TESTS.find(x => x.label.toLowerCase() === h); if (t) k = 'tests.' + t.key; } if (k) colIndex[k] = i; });
     if (!('name' in colIndex) || !('phone' in colIndex) || !('blood' in colIndex)) {
       $('#importResult').textContent = 'أعمدة الملف غير مطابقة — تأكد من استخدام جدول الاستيراد (الاسم، رقم الهاتف، فصيلة الدم).';
       return;
@@ -3939,6 +4026,8 @@ $('#importFile').addEventListener('change', async e => {
         discardReason: get('discardReason') || (get('donationType') === 'فاشل' ? 'فشل' : ''),
         bagHist: (() => { const h = parseBagHist(get('bagHistRaw')), bt = getList('bagType').includes(get('bagType')) ? get('bagType') : '', ds = parseDonationDates(getRaw('lastDonation')); if (bt && !Object.keys(h).length && ds.length) h[ds[ds.length - 1]] = bt; return h; })(),
         compHist: parseCompHist(get('compHistRaw')),
+        bagBarHist: parseBagHist(get('bagBarRaw')), hbHist: parseBagHist(get('hbRaw')),
+        extraHist: parseBagHist(get('extraHistRaw')), testsHist: parseBagHist(get('testsHistRaw')), apprHist: parseBagHist(get('apprHistRaw')),
         // institution: from the file when present, otherwise auto-stamped
         // from the saved institution settings (rows without it still belong
         // to this institution).
@@ -4070,7 +4159,7 @@ function donorToRow(d) {
     (d.everInfected || isInfected(d)) ? 'مصاب' : 'غير مصاب', d.tests?.hbs, d.tests?.hcv, d.tests?.hiv, d.tests?.syphilis,
     d.tests?.hbc, d.enteredBy, d.donationType || '', decisionLabel(d), d.barcode || '',
     d.healthDirectorate || '', d.bloodBank || '',
-    d.gender || '', (computedDecision(d).state === 'مقبول' ? '' : computedDecision(d).state), d.rejectionReason || '', d.rejectionExpiry || '', d.campaign || '', d.bagType || '', bagHistToCell(d), d.failReason || '', d.extra ? 'نعم' : '', d.docNote ? 'نعم' : '', d.discarded ? 'نعم' : '', d.discardReason || '', compHistToCell(d)];
+    d.gender || '', (computedDecision(d).state === 'مقبول' ? '' : computedDecision(d).state), d.rejectionReason || '', d.rejectionExpiry || '', d.campaign || '', d.bagType || '', bagHistToCell(d), d.failReason || '', d.extra ? 'نعم' : '', d.docNote ? 'نعم' : '', d.discarded ? 'نعم' : '', d.discardReason || '', compHistToCell(d), donMapToCell(d.bagBarHist), donMapToCell(d.hbHist), donMapToCell(d.extraHist), donMapToCell(d.testsHist), donMapToCell(d.apprHist)];
 }
 function fileName(ext) {
   const d = new Date();
@@ -4286,7 +4375,7 @@ function rowToDonor(row) {
     donationType: g(13), accepted: g(14), barcode: g(15),
     healthDirectorate: g(16), bloodBank: g(17),
     gender: g(18), rejectionType: g(19), rejectionReason: g(20),
-    rejectionExpiry: g(21), campaign: g(22), bagType: g(23), bagHist: parseBagHist(g(24)), failReason: g(13) === 'فاشل' ? g(25) : '',
+    rejectionExpiry: g(21), campaign: g(22), bagType: g(23), bagHist: parseBagHist(g(24)), bagBarHist: parseBagHist(g(31)), hbHist: parseBagHist(g(32)), extraHist: parseBagHist(g(33)), testsHist: parseBagHist(g(34)), apprHist: parseBagHist(g(35)), failReason: g(13) === 'فاشل' ? g(25) : '',
     extra: g(26) === 'نعم' || g(13) === 'زيادة', docNote: g(27) === 'نعم', discarded: g(28) === 'نعم' || g(13) === 'فاشل', discardReason: g(29) || (g(13) === 'فاشل' ? 'فشل' : ''),
     everInfected: g(6) === 'مصاب', // once infected, always blocked — local flag (see plan)
     sheetPhone: g(3), // the phone this donor is stored under in the Sheet
@@ -5125,6 +5214,22 @@ document.addEventListener('click', e => {
     listEditState = null; renderListsUI();
     return;
   }
+  const tnBtn = e.target && e.target.closest ? e.target.closest('[data-tname]') : null;
+  if (tnBtn) {
+    if (!((typeof isListAdmin === 'function') && isListAdmin())) { toast('إعادة تسمية الفحوصات للمدير فقط'); return; }
+    const t = TESTS.find(x => x.key === tnBtn.dataset.tname); if (!t) return;
+    const nv = prompt('الاسم الجديد للفحص «' + t.label + '»:', t.label);
+    if (nv == null) return;
+    const name = String(nv).trim();
+    if (!name || name === t.label) return;
+    const old = t.label;
+    const ov = loadTestNames(); ov[t.key] = name;
+    try { localStorage.setItem(TEST_NAMES_KEY, JSON.stringify(ov)); } catch (e) {}
+    applyTestNames(); buildTestFields(); renderListsUI();
+    try { auditLog('إعادة تسمية فحص', old + ' ← ' + name); } catch (e) {}
+    toast('تمت إعادة تسمية الفحص — يظهر الاسم الجديد في النماذج والتصدير');
+    return;
+  }
   const rmBtn = e.target && e.target.closest ? e.target.closest('.list-remove') : null;
   if (rmBtn && rmBtn.dataset.list) {
     const key = rmBtn.dataset.list, v = rmBtn.dataset.value;
@@ -5137,7 +5242,7 @@ document.addEventListener('click', e => {
     }
     const r = removeListValue(key, v, { admin: (typeof isListAdmin === 'function') && isListAdmin() });
     if (r.ok) { toast('تم حذف القيمة من القائمة'); try { auditLog('حذف من قائمة', LIST_TITLES[key] + ': «' + v + '»'); } catch (e) {} }
-    else toast('تعذّر الحذف');
+    else toast(r.reason === 'inuse' ? '⚠️ «' + v + '» مستخدمة في ' + (r.count || '') + ' سجل — لا يمكن حذفها. أعد تسميتها (✏️) فيتغير اسمها في كل السجلات.' : 'تعذّر الحذف');
   }
 });
 document.addEventListener('keydown', e => {
@@ -5498,26 +5603,199 @@ function availableUnits(units, type, blood) {
     .sort((a, b) => (a.expiryDate || '9999') < (b.expiryDate || '9999') ? -1 : 1);
 }
 
+// ---------- per-donation bag data + pipeline (مسار الأكياس) ----------
+// Per-donation maps keyed by donation date, parallel to bagHist/compHist:
+// bagBarHist = this donation's bag barcode, hbHist = optional Hb reading,
+// extraHist = «زيادة» flag, testsHist = 5-char code (+ موجب / - سالب / . لم يُفحص,
+// order TESTS), apprHist = tick-only approvals ('t' tests, 's' separation).
+function donMapToCell(h) { const m = h || {}; return Object.keys(m).sort().map(k => k + '=' + m[k]).join(';'); }
+function hbThreshold() { const v = parseFloat(localStorage.getItem('bloodDonors.hbThreshold') || ''); return (isFinite(v) && v > 0) ? v : 16; }
+function applyDonHist(d, old) {
+  const oldDates = old ? normalizeDonations(old.donations || old.lastDonation) : [];
+  const dates = normalizeDonations(d.donations);
+  const newDates = dates.filter(x => !oldDates.includes(x));
+  const bh = Object.assign({}, (old && old.bagBarHist) || {});
+  const hh = Object.assign({}, (old && old.hbHist) || {});
+  const eh = Object.assign({}, (old && old.extraHist) || {});
+  const th = Object.assign({}, (old && old.testsHist) || {});
+  newDates.forEach(dt => {
+    if (d.newBagBarcode) bh[dt] = d.newBagBarcode;
+    if (d.hbValue) hh[dt] = d.hbValue;
+    if (d.extra) eh[dt] = 'نعم';
+    th[dt] = TESTS.map(t => { const v = (d.tests || {})[t.key]; return v === 'إيجابي' ? '+' : v === 'سلبي' ? '-' : '.'; }).join('');
+  });
+  const prune = h => { const o = {}; dates.forEach(x => { if (h[x] != null && h[x] !== '') o[x] = h[x]; }); return o; };
+  d.bagBarHist = prune(bh); d.hbHist = prune(hh); d.extraHist = prune(eh); d.testsHist = prune(th);
+  delete d.newBagBarcode; delete d.hbValue;
+}
+function testsCodeFor(d, dt) {
+  const h = (d.testsHist || {})[dt];
+  if (h != null) return h;
+  if (dt === lastDonationDate(d) && d.tests) return TESTS.map(t => d.tests[t.key] === 'إيجابي' ? '+' : d.tests[t.key] === 'سلبي' ? '-' : '.').join('');
+  return '';
+}
+function isExtraDon(d, dt) { return ((d.extraHist || {})[dt] === 'نعم') || (dt === lastDonationDate(d) && !!d.extra); }
+function apprHas(d, dt, w) { return ((d.apprHist || {})[dt] || '').includes(w); }
+// The stage gates a bag must pass before it can be separated.
+function separationGate(d, date) {
+  if (!d) return { block: true, msg: 'اختر الكيس بالباركود أولاً' };
+  const ds = normalizeDonations(d.donations || d.lastDonation);
+  const dt = date || ds[ds.length - 1] || '';
+  if (!dt) return { block: true, msg: 'لا يوجد تبرع مسجل لهذا المتبرع' };
+  if (d.failReason && lastDonationDate(d) === dt) return { block: true, msg: 'هذا التبرع «فاشل» — الكيس أُتلف ولا يصل إلى الفصل' };
+  if (d.discarded && lastDonationDate(d) === dt) return { block: true, msg: 'الكيس مُتلف (' + (d.discardReason || '—') + ') ولا يُفصل' };
+  if (isExtraDon(d, dt) && !apprHas(d, dt, 't')) return { block: true, msg: 'كيس «زيادة» — يحتاج موافقة موظف التسجيل على الفحص أولاً (تبويب مسار الأكياس)' };
+  const th = testsCodeFor(d, dt);
+  if (!th || th.indexOf('.') >= 0) return { block: true, msg: 'فحوصات هذا الكيس غير مدخلة — أكملها من تبويب «مسار الأكياس»' };
+  if (th.indexOf('+') >= 0) return { block: true, msg: 'يوجد فحص موجب لهذا الكيس — الكيس للإتلاف ولا يُفصل' };
+  if (isExtraDon(d, dt) && !apprHas(d, dt, 's')) return { block: true, msg: 'كيس «زيادة» — يحتاج موافقة موظف التسجيل على الفصل (تبويب مسار الأكياس)' };
+  return { block: false };
+}
+// One row per recorded donation with its stage state.
+function pipeEntries() {
+  const out = [];
+  load().forEach(d => {
+    const ds = normalizeDonations(d.donations || d.lastDonation);
+    ds.forEach((dt, i) => {
+      const bag = (d.bagBarHist || {})[dt] || (i === 0 ? (d.barcode || '') : '');
+      const failed = !!(d.failReason && dt === lastDonationDate(d));
+      const disc = !!(d.discarded && dt === lastDonationDate(d));
+      out.push({ d, date: dt, bag, failed, disc, th: testsCodeFor(d, dt), extra: isExtraDon(d, dt) });
+    });
+  });
+  return out;
+}
+function pipeTestSelects(r) {
+  const cur = r.th || '.....';
+  const dis = (r.extra && !apprHas(r.d, r.date, 't')) ? ' disabled' : '';
+  return TESTS.map((t, ix) => {
+    const c = cur[ix] || '.';
+    return '<label style="display:inline-block;margin:2px;font-size:12px">' + esc(t.label.replace('نتيجة ', '')) + '<br><select id="pt_' + r.d.id + '_' + r.date + '_' + t.key + '"' + dis + '>' +
+      ['.', '-', '+'].map(v => '<option value="' + v + '"' + (v === c ? ' selected' : '') + '>' + (v === '.' ? 'لم يُفحص' : v === '-' ? 'سلبي' : 'موجب') + '</option>').join('') + '</select></label>';
+  }).join('');
+}
+function pipeApprove(id, dt, w) {
+  if (!can('addDonation')) { toast('⛔ الموافقة لموظف التسجيل (من يملأ نموذج المتبرع)'); return; }
+  const list = load(); const d = list.find(x => x.id === id); if (!d) return;
+  const h = Object.assign({}, d.apprHist || {});
+  const set = new Set(((h[dt] || '') + w).split(''));
+  h[dt] = (set.has('t') ? 't' : '') + (set.has('s') ? 's' : '');
+  d.apprHist = h;
+  save(list);
+  if (syncSignedIn()) markPendingSheetUpdate(d.id);
+  auditLog('موافقة زيادة', (w === 't' ? 'الفحص' : 'الفصل') + ' — ' + (d.name || d.phone) + ' — تبرع ' + dt);
+  toast('سُجّلت موافقة ' + (w === 't' ? 'الفحص' : 'الفصل'));
+  renderPipeline();
+}
+function pipeSaveTests(id, dt) {
+  const list = load(); const i = list.findIndex(x => x.id === id); if (i < 0) return;
+  const d = list[i];
+  const code = TESTS.map(t => { const el = document.getElementById('pt_' + id + '_' + dt + '_' + t.key); const v = el ? el.value : '.'; return v === '+' ? '+' : v === '-' ? '-' : '.'; }).join('');
+  if (code.indexOf('.') < 0 && code.indexOf('-') < 0 && code.indexOf('+') < 0) return;
+  const h = Object.assign({}, d.testsHist || {}); h[dt] = code; d.testsHist = h;
+  if (dt === lastDonationDate(d)) TESTS.forEach((t, ix) => { d.tests[t.key] = code[ix] === '+' ? 'إيجابي' : code[ix] === '-' ? 'سلبي' : 'لم يُفحص'; });
+  if (code.indexOf('+') >= 0) { d.everInfected = true; d.discarded = true; if (!d.discardReason) d.discardReason = 'إصابة'; }
+  save(list);
+  if (syncSignedIn()) markPendingSheetUpdate(d.id);
+  auditLog('إدخال فحوصات', (d.name || d.phone) + ' — تبرع ' + dt + (code.indexOf('+') >= 0 ? ' — فحص موجب: أُتلف الكيس' : ''));
+  toast(code.indexOf('+') >= 0 ? '⚠️ فحص موجب — أُتلف الكيس وسُجّل المتبرع مصاباً' : 'حُفظت الفحوصات');
+  renderPipeline();
+}
+function renderPipeline() {
+  const tbox = $('#pipeTests'); if (!tbox) return;
+  const thr = $('#hbThr'); if (thr && document.activeElement !== thr) thr.value = hbThreshold();
+  const ents = pipeEntries();
+  const usedBags = new Set(loadComponents().map(u => normalizeBarcode(u.bagBarcode || '')).filter(Boolean));
+  const waitT = [], waitS = [];
+  ents.forEach(r => {
+    if (r.failed || r.disc) return; // failed donations and discarded bags go straight to discard
+    if (!r.th || r.th.indexOf('.') >= 0) { waitT.push(r); return; }
+    if (r.th.indexOf('+') >= 0) return; // positive: already discarded
+    const effBag = r.bag || r.d.barcode || '';
+    if (effBag && usedBags.has(normalizeBarcode(effBag))) return; // separated already
+    waitS.push(r);
+  });
+  const head = '<table class="preview"><tr><th>المتبرع</th><th>الفصيلة</th><th>تاريخ التبرع</th><th>باركود الكيس</th><th>زيادة</th><th>الفحوصات</th><th></th></tr>';
+  tbox.innerHTML = waitT.length ? head + waitT.map(r => {
+    const needAppr = r.extra && !apprHas(r.d, r.date, 't');
+    return '<tr><td>' + esc(r.d.name || r.d.phone) + '</td><td>' + esc(r.d.blood || '') + '</td><td dir="ltr">' + esc(r.date) + '</td><td dir="ltr">' + esc(r.bag || '—') + '</td>' +
+      '<td>' + (r.extra ? '🩸 زيادة' : '') + '</td><td>' + pipeTestSelects(r) + '</td>' +
+      '<td>' + (needAppr ? '<button type="button" class="primary" data-pipe-approve="' + r.d.id + '|' + r.date + '|t">✅ موافقة فحص</button> ' : '') +
+      '<button type="button" data-pipe-tests="' + r.d.id + '|' + r.date + '"' + (needAppr ? ' disabled' : '') + '>💾 حفظ الفحوصات</button></td></tr>';
+  }).join('') + '</table>' : '<p class="hint">لا توجد أكياس بانتظار الفحص.</p>';
+  const sbox = $('#pipeSep');
+  sbox.innerHTML = waitS.length ? '<table class="preview"><tr><th>المتبرع</th><th>الفصيلة</th><th>تاريخ التبرع</th><th>باركود الكيس</th><th>زيادة</th><th></th></tr>' + waitS.map(r => {
+    const needAppr = r.extra && !apprHas(r.d, r.date, 's');
+    return '<tr><td>' + esc(r.d.name || r.d.phone) + '</td><td>' + esc(r.d.blood || '') + '</td><td dir="ltr">' + esc(r.date) + '</td><td dir="ltr">' + esc(r.bag || '—') + '</td>' +
+      '<td>' + (r.extra ? '🩸 زيادة' : '') + '</td>' +
+      '<td>' + (needAppr ? '<button type="button" class="primary" data-pipe-approve="' + r.d.id + '|' + r.date + '|s">✅ موافقة فصل</button>' : '✅ فحوصات سالبة — جاهز للفصل من تبويب «فصل مشتقات الدم»') + '</td></tr>';
+  }).join('') + '</table>' : '<p class="hint">لا توجد أكياس بانتظار الفصل.</p>';
+  renderPipeStock();
+}
+function renderPipeStock() {
+  const box = $('#pipeStock'); if (!box) return;
+  const types = getList('component');
+  const cnt = {};
+  loadComponents().filter(u => effectiveStatus(u) === 'متاح').forEach(u => { const k = (u.blood || '؟') + '|' + u.type; cnt[k] = (cnt[k] || 0) + (parseInt(u.quantity, 10) || 1); });
+  const rows = getList('blood').map(b => { const cells = types.map(t => cnt[b + '|' + t] || 0); return { b, cells, tot: cells.reduce((a, x) => a + x, 0) }; }).filter(r => r.tot > 0);
+  if (!rows.length) { box.innerHTML = '<p class="hint">لا يوجد رصيد متاح حالياً.</p>'; return; }
+  const colTot = types.map((t, i) => rows.reduce((a, r) => a + r.cells[i], 0));
+  box.innerHTML = '<table class="preview"><tr><th>فصيلة الدم</th>' + types.map(t => '<th>' + esc(t) + '</th>').join('') + '<th>المجموع</th></tr>' +
+    rows.map(r => '<tr><td><b>' + esc(r.b) + '</b></td>' + r.cells.map(c => '<td>' + (c || '') + '</td>').join('') + '<td><b>' + r.tot + '</b></td></tr>').join('') +
+    '<tr><td><b>المجموع</b></td>' + colTot.map(c => '<td><b>' + (c || '') + '</b></td>').join('') + '<td><b>' + colTot.reduce((a, x) => a + x, 0) + '</b></td></tr></table>';
+}
+// Item 9: name + identity barcode stay locked in edit mode unless the
+// manager granted the «editIdentity» permission (readOnly, so the form
+// still submits the unchanged values).
+function lockIdentityFields() {
+  const lock = !!editingId && !can('editIdentity');
+  const f = $('#donorForm'); if (!f) return;
+  ['name','barcode'].forEach(k => { const el = f.elements[k]; if (el) el.readOnly = lock; });
+}
+// Hb auto-flag: a reading above the threshold ticks «زيادة» (employee can untick).
+document.addEventListener('input', e => {
+  if (e.target && e.target.id === 'hbInput') {
+    const v = parseFloat(e.target.value);
+    if (isFinite(v) && v > hbThreshold()) { const c = $('#chkExtra'); if (c && !c.checked) { c.checked = true; toast('Hb فوق ' + hbThreshold() + ' — عُلّم هذا التبرع «زيادة» تلقائياً'); } }
+  }
+  if (e.target && e.target.id === 'hbThr') { const v = parseFloat(e.target.value); if (isFinite(v) && v > 0) { localStorage.setItem('bloodDonors.hbThreshold', String(v)); toast('حُفظت عتبة Hb: ' + v); } }
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-pipe-approve]');
+  if (a) { const p = a.dataset.pipeApprove.split('|'); pipeApprove(p[0], p[1], p[2]); return; }
+  const t = e.target.closest('[data-pipe-tests]');
+  if (t) { const p = t.dataset.pipeTests.split('|'); pipeSaveTests(p[0], p[1]); return; }
+});
+if ($('#returnBagScanBtn')) $('#returnBagScanBtn').addEventListener('click', () => startBarcodeScanFor($('#returnBagBarcode')));
+
 // ---------- separation tab ----------
 // Barcode (scan or type) -> the donor appears; tapping a product button
 // immediately adds one unit of that product (quantity 1, expiry computed
 // from the separation date by the standard shelf life, status متاح,
 // storage optional). Minimum typing: barcode + one tap per product.
-let sepDonor = null;
+let sepDonor = null, sepScanned = '', sepMatchDate = null;
 async function lookupSepDonor(barcode) {
   barcode = normalizeBarcode(barcode);
-  if (!barcode) { sepDonor = null; renderSepDonor(); renderSepUnits(); return; }
+  if (!barcode) { sepDonor = null; sepScanned = ''; sepMatchDate = null; renderSepDonor(); renderSepUnits(); return; }
   let d = findByBarcode(barcode);
   if (!d && syncSignedIn()) {
     try {
       const res = await sheetsGetRows();
       if (res.status === 'ok') {
-        const row = (res.rows || []).find(r => normalizeBarcode(r[15]) === barcode);
+        const row = (res.rows || []).find(r => normalizeBarcode(r[15]) === barcode || Object.values(parseBagHist(r[31] || '')).some(v => normalizeBarcode(v) === barcode));
         if (row) { d = rowToDonor(row); const list = load(); list.unshift(d); save(list); }
       }
     } catch (e) { /* offline: local only */ }
   }
   sepDonor = d || null;
+  sepScanned = d ? barcode : '';
+  sepMatchDate = null;
+  if (d) {
+    const h = d.bagBarHist || {};
+    const k = Object.keys(h).find(x => normalizeBarcode(h[x]) === barcode);
+    const ds = normalizeDonations(d.donations || d.lastDonation);
+    sepMatchDate = k || ds[ds.length - 1] || null;
+  }
   renderSepDonor(); renderSepUnits();
   if (!sepDonor) toast('لا يوجد متبرع بهذا الباركود — سجّل المتبرع أولاً');
 }
@@ -5526,15 +5804,18 @@ function renderSepDonor() {
   if (!sepDonor) { box.innerHTML = '<p class="hint">اكتب باركود الكيس أو امسحه بالكاميرا لعرض المتبرع.</p>'; return; }
   box.innerHTML = '<div class="io-box"><h3>' + esc(sepDonor.name || sepDonor.phone) + ' <span class="blood">' + esc(sepDonor.blood) + '</span></h3>' +
     '<p>📞 <span dir="ltr">' + esc(sepDonor.phone) + '</span>' + (sepDonor.birthdate ? ' • 🎂 ' + esc(sepDonor.birthdate) : '') + '</p>' +
-    '<p>' + readinessBadge(sepDonor) + '</p></div>';
+    '<p>' + readinessBadge(sepDonor) + '</p>' +
+    (() => { const g = separationGate(sepDonor, sepMatchDate); return '<p>' + (sepMatchDate ? '📅 تبرع ' + esc(sepMatchDate) + ' — ' : '') + (g.block ? '⛔ ' + esc(g.msg) : '✅ جاهز للفصل') + '</p>'; })() + '</div>';
 }
 function addComponentUnit(type) {
   if (!sepDonor) { toast('اختر الكيس بالباركود أولاً'); return; }
+  const __gate = separationGate(sepDonor, sepMatchDate);
+  if (__gate.block) { toast(__gate.msg); return; }
   const sepDate = ($('#sepDate') && $('#sepDate').value) || todayStr();
   const storage = ($('#sepStorage') && $('#sepStorage').value || '').trim();
   const inst = loadInstitution();
   const u = {
-    id: uid(), bagBarcode: sepDonor.barcode, donorName: sepDonor.name, blood: sepDonor.blood,
+    id: uid(), bagBarcode: sepScanned || sepDonor.barcode, donorName: sepDonor.name, blood: sepDonor.blood,
     separationDate: sepDate, type, quantity: 1,
     expiryDate: expiryFor(type, sepDate), storage, status: 'متاح',
     enteredBy: currentEnteredBy(), healthDirectorate: inst.healthDirectorate, bloodBank: inst.bloodBank,
@@ -5553,7 +5834,7 @@ function renderSepProductButtons() {
 }
 function renderSepUnits() {
   const box = $('#sepUnits'); if (!box) return;
-  const units = loadComponents().filter(u => !sepDonor || u.bagBarcode === sepDonor.barcode);
+  const units = loadComponents().filter(u => !sepDonor || u.bagBarcode === (sepScanned || sepDonor.barcode));
   if (!units.length) { box.innerHTML = '<p class="hint">لا توجد مشتقات بعد لهذا الكيس.</p>'; return; }
   box.innerHTML = '<table class="preview"><tr><th>المشتق</th><th>الفصيلة</th><th>تاريخ الفصل</th><th>الكمية</th><th>تاريخ الانتهاء</th><th>مكان الخزن</th><th>الحالة</th><th></th></tr>' +
     units.map(u => '<tr><td>' + esc(u.type) + '</td><td>' + esc(u.blood) + '</td><td dir="ltr">' + esc(u.separationDate) + '</td>' +
@@ -6925,7 +7206,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     ]);
   // ----- blood units («مشتقات الدم») as a source: stock = متاح, issued = مصروف -----
   let bcMap = null;
-  const barcodeOwner = (() => { return u => { let m = bcMap; if (!m) { m = bcMap = {}; m = {}; load().forEach(d => { if (d.barcode) m[normalizeBarcode(d.barcode)] = d; }); } return (u.bagBarcode && m[normalizeBarcode(u.bagBarcode)]) || null; }; })();
+  const barcodeOwner = (() => { return u => { let m = bcMap; if (!m) { m = bcMap = {}; m = {}; load().forEach(d => { if (d.barcode) m[normalizeBarcode(d.barcode)] = d; Object.values(d.bagBarHist || {}).forEach(v => { if (v) m[normalizeBarcode(v)] = d; }); }); } return (u.bagBarcode && m[normalizeBarcode(u.bagBarcode)]) || null; }; })();
   const UF = [
     { k: 'type', l: 'نوع المشتق', t: 'list', list: () => getList('component'), get: u => u.type },
     { k: 'blood', l: 'فصيلة الدم', t: 'list', list: () => getList('blood'), get: u => u.blood },
@@ -8136,7 +8417,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
       list.sort((a, b) => Number(a.active) - Number(b.active) || a.name.localeCompare(b.name));
       try { const bb = document.getElementById('joinBadge'), n = list.filter(u => !u.active).length; if (bb && me0().role === 'admin') { bb.textContent = '🔔 ' + n; bb.style.display = n ? '' : 'none'; setBanner(n); } } catch (e) {}
       const me = window.FB.state(), meAdmin = me.role === 'admin';
-      const PL = [['addDonor', 'إضافة متبرع'], ['editDonor', 'تعديل متبرع'], ['addDonation', 'إضافة تبرع'], ['units', 'وحدات الدم والمشتقات (والمرضى وطلبات الدم)'], ['campaigns', 'الحملات'], ['lists', 'تعديل القوائم'], ['delete', 'حذف السجلات'], ['monthly', 'الإحصائيات الشهرية'], ['query', 'منشئ الاستعلام'], ['infected', 'قائمة المصابين'], ['import', 'الاستيراد'], ['export', 'التصدير'], ['overrideInterval', 'تجاوز فاصل التبرع (4 أشهر)'], ['users', 'إدارة المستخدمين']];
+      const PL = [['addDonor', 'إضافة متبرع'], ['editDonor', 'تعديل متبرع'], ['editIdentity', 'تعديل اسم المتبرع وباركود الهوية'], ['addDonation', 'إضافة تبرع'], ['units', 'وحدات الدم والمشتقات (والمرضى وطلبات الدم)'], ['campaigns', 'الحملات'], ['lists', 'تعديل القوائم'], ['delete', 'حذف السجلات'], ['monthly', 'الإحصائيات الشهرية'], ['query', 'منشئ الاستعلام'], ['infected', 'قائمة المصابين'], ['import', 'الاستيراد'], ['export', 'التصدير'], ['overrideInterval', 'تجاوز فاصل التبرع (4 أشهر)'], ['users', 'إدارة المستخدمين']];
       const DEF = { entry: ['addDonor', 'editDonor', 'addDonation', 'units', 'campaigns', 'lists', 'monthly', 'query', 'infected', 'import', 'export'], viewer: ['monthly', 'query', 'infected', 'export'] };
       const viewers = list.filter(u => u.role === 'viewer');
       box.innerHTML = (viewers.length ? '<p class="hint">يوجد ' + viewers.length + ' حساب بصلاحية قراءة فقط (قديمة). <button id="btnViewersToEntry" class="primary">منحهم القراءة والكتابة</button></p>' : '') + list.map(u =>
@@ -8146,7 +8427,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
         '<div style="margin:6px 0">' + (u.active ? '✅ مفعّل' : '⏳ بانتظار الموافقة') + '</div>' +
         '<label style="display:block;margin:6px 0">الدور <select class="uRole" style="width:100%;padding:8px"' + ((!meAdmin || u.uid === me.uid) ? ' disabled' : '') + '><option value="entry"' + (u.role !== 'admin' ? ' selected' : '') + '>مدخل (قراءة وكتابة)</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>مدير</option></select></label>' +
         (u.role === 'admin' ? '<div class="hint">المدير يملك كل الصلاحيات.</div>' : '<div class="uPerms" style="margin:6px 0;line-height:2"><button type="button" class="uViewOnly">👁️ عرض فقط</button>' + PL.map(x => { const k = x[0]; const have = u.perms == null ? (DEF[u.role] || []).includes(k) : u.perms.split(',').includes(k); return '<label style="display:block"><input type="checkbox" class="uPerm" data-p="' + k + '"' + (have ? ' checked' : '') + ((k === 'users' && !meAdmin) ? ' disabled' : '') + '> ' + x[1] + '</label>'; }).join('') + '</div>') +
-        '<div class="actions"><button class="uSave primary" data-act="' + (u.active ? 'off' : 'on') + '">' + (u.active ? 'تعطيل الحساب' : 'موافقة وتفعيل') + '</button> <button class="uRoleSave">حفظ الصلاحيات</button></div></div>').join('');
+        '<div class="actions"><button class="uSave primary" data-act="' + (u.active ? 'off' : 'on') + '">' + (u.active ? 'تعطيل الحساب' : 'موافقة وتفعيل') + '</button> <button class="uRoleSave">حفظ الصلاحيات</button>' + (meAdmin && u.uid !== me.uid ? ' <button class="uDel" style="color:#991b1b">🗑️ حذف الحساب نهائياً</button>' : '') + '</div></div>').join('');
       const bv = $('#btnViewersToEntry');
       if (bv) bv.addEventListener('click', async () => { try { for (const u of viewers) await window.FB.setUser(u.uid, u.active, 'entry', 'addDonor,editDonor,addDonation,units,campaigns,lists,monthly,query,infected,import,export'); } catch (e) { alert('تعذّر الحفظ: ' + (e.message || '')); } renderUsers(); });
     } catch (e) { box.textContent = 'تعذّر تحميل المستخدمين: ' + (e.message || ''); }
@@ -8196,6 +8477,11 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
         const turnOn = ev.target.dataset.act === 'on';
         if (!turnOn && uid === st.uid) { alert('لا يمكنك تعطيل حسابك'); return; }
         await window.FB.setUser(uid, turnOn, role, perms);
+      } else if (ev.target.classList.contains('uDel')) {
+        if (uid === st.uid) { alert('لا يمكنك حذف حسابك'); return; }
+        if (!confirm('⚠️ حذف الحساب نهائياً؟ لا يمكن التراجع — لن يتمكن الموظف من الدخول بهذا الحساب أبداً. (إذا أردت إيقافه مؤقتاً استخدم «تعطيل الحساب»)')) return;
+        await window.FB.deleteUser(uid);
+        try { auditLog('حذف حساب مستخدم', uid); } catch (e) {}
       } else if (ev.target.classList.contains('uRoleSave')) {
         const active = tr.dataset.active === '1';
         if (uid === st.uid && role !== 'admin') { alert('لا يمكنك إزالة دور المدير عن نفسك'); return; }
