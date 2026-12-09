@@ -815,7 +815,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
   <section id="tab-lists" class="panel">
     <h2>القوائم — قيم الاختيارات</h2>
     <div class="io-box">
-      <p>من هنا تضيف قيماً جديدة إلى القوائم المنسدلة (فصيلة الدم، نوع التبرع، الجنس، نوع الرفض) فتظهر فوراً في كل النماذج والفلاتر. القيم الافتراضية لا يمكن حذفها، والقيم التي تضيفها أنت يمكن حذفها بالضغط على ✕ بجانبها. تُحفظ القوائم على هذا الجهاز وتُزامَن مع تبويب «القوائم» في الجدول المشترك عند المزامنة، فتصل القيم المضافة من صفحة الويب أيضاً.</p>
+      <p>من هنا تضيف قيماً جديدة إلى القوائم المنسدلة (فصيلة الدم، نوع التبرع، الجنس، نوع الرفض) فتظهر فوراً في كل النماذج والفلاتر. اضغط ✏️ بجانب أي قيمة لتعديلها (يتغير الاسم في السجلات الموجودة أيضاً وعلى كل الأجهزة) أو ✕ لحذفها. القيم الافتراضية (بعلامة •) يعدّلها ويحذفها المدير فقط. تُحفظ القوائم على هذا الجهاز وتُزامَن مع تبويب «القوائم» في الجدول المشترك عند المزامنة، فتصل القيم المضافة من صفحة الويب أيضاً.</p>
       <div id="listsBox"></div>
       <p id="listsSyncNote" class="hint"></p>
     </div>
@@ -925,7 +925,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <h3>9) استيراد وتصدير إكسل</h3>
       <p>من تبويب «استيراد / تصدير» صدّر قائمة المتبرعين أو نتائج البحث إلى ملف إكسل، أو استورد متبرعين من ملف إكسل بالقالب نفسه (26 عموداً) مع معاينة قبل التأكيد.</p>
       <h3>10) الجنس والرفض والقوائم</h3>
-      <p>في نموذج التسجيل اختر الجنس بعد فصيلة الدم. وإذا كان المتبرع مرفوضاً يظهر حقلا «نوع الرفض» (دائمي/مؤقت) و«سبب الرفض» — اكتبهما معاً؛ وعند اختيار «مقبول» يختفيان ويُمسحان تلقائياً. ومن تبويب «القوائم» تستطيع إضافة قيم جديدة إلى قوائم الاختيارات (فصيلة الدم، نوع التبرع، الجنس، نوع الرفض) فتظهر فوراً في كل النماذج والفلاتر، وحذف القيم التي أضفتها أنت فقط — القيم الافتراضية لا تُحذف. وتُزامَن القوائم مع الجدول عند المزامنة، فتصل القيم المضافة من صفحة الويب أيضاً.</p>
+      <p>في نموذج التسجيل اختر الجنس بعد فصيلة الدم. وإذا كان المتبرع مرفوضاً يظهر حقلا «نوع الرفض» (دائمي/مؤقت) و«سبب الرفض» — اكتبهما معاً؛ وعند اختيار «مقبول» يختفيان ويُمسحان تلقائياً. ومن تبويب «القوائم» تستطيع إضافة قيم جديدة إلى قوائم الاختيارات (فصيلة الدم، نوع التبرع، الجنس، نوع الرفض) فتظهر فوراً في كل النماذج والفلاتر، وتعديلها وحذفها بالضغط على ✏️ أو ✕ بجانبها — والقيم الافتراضية يعدّلها ويحذفها المدير فقط. وتُزامَن القوائم مع الجدول عند المزامنة، فتصل القيم المضافة من صفحة الويب أيضاً.</p>
       <h3>11) بيانات المؤسسة (وزارة الصحة)</h3>
       <p>عند أول فتح للتطبيق يظهر مربع يطلب دائرة الصحة واسم المصرف أو المركز — املأهما معاً قبل المتابعة. يظهر الشعار و«وزارة الصحة» وبيانات مؤسستك في أعلى التطبيق، وتُختم كل متبرع تلقائياً بدائرة الصحة والمصرف/المركز (وتظهر للقراءة فقط في نموذج التسجيل)، فتتميز متبرعو كل مؤسسة عن الأخرى في الجدول. لتغيير المؤسسة لاحقاً اضغط زر «تغيير المؤسسة» أعلى الشاشة.</p>
       <h3>12) استكشاف الأخطاء</h3>
@@ -1642,7 +1642,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-09.1823';
+const BUILD_ID = '2026-12-09.2007';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -1856,9 +1856,73 @@ function saveCustomLists(custom) {
   localStorage.setItem(LISTS_KEY, JSON.stringify(clean));
   return clean;
 }
+// Tombstones: values deliberately deleted (custom or default). A tombstoned
+// value is hidden from every list, is never resurrected by sync, and is not
+// re-learned from typed form values. Tombstones travel to other devices in a
+// reserved column of the «القوائم» tab, so a deletion sticks everywhere.
+const TOMBS_KEY = 'bloodDonors.listTombs.v1';
+function emptyTombs() { const o = {}; for (const k of Object.keys(DEFAULT_LISTS)) o[k] = []; return o; }
+function loadTombs() { try { const v = JSON.parse(localStorage.getItem(TOMBS_KEY)) || {}; const o = emptyTombs(); for (const k of Object.keys(o)) if (Array.isArray(v[k])) o[k] = v[k]; return o; } catch (e) { return emptyTombs(); } }
+function saveTombs(t) { localStorage.setItem(TOMBS_KEY, JSON.stringify(t)); }
+function untombstone(key, v) { const t = loadTombs(); const i = t[key].indexOf(v); if (i >= 0) { t[key].splice(i, 1); saveTombs(t); } }
+// Renames log: renames this device created and has not yet seen on the shared
+// tab. Sheet column «إعادة التسمية» carries them to every device; each device
+// applies unseen renames to its local records once (tracked by applied ids).
+const RENAMES_LOG_KEY = 'bloodDonors.listRenames.v1';
+const RENAMES_APPLIED_KEY = 'bloodDonors.appliedRenames.v1';
+function loadRenamesLog() { try { const v = JSON.parse(localStorage.getItem(RENAMES_LOG_KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function saveRenamesLog(a) { localStorage.setItem(RENAMES_LOG_KEY, JSON.stringify(a.slice(-200))); }
+function loadAppliedRenames() { try { const v = JSON.parse(localStorage.getItem(RENAMES_APPLIED_KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function saveAppliedRenames(a) { localStorage.setItem(RENAMES_APPLIED_KEY, JSON.stringify(a.slice(-500))); }
+function renameId(r) { return r.ts + '|' + r.k + '|' + r.o; }
+function renameCell(r) { return r.k + ':' + r.o + '>' + r.n + '@' + r.ts; }
+function parseRenameCell(v) {
+  const ci = v.indexOf(':'); if (ci < 1) return null;
+  const k = v.slice(0, ci), rest = v.slice(ci + 1);
+  const gi = rest.indexOf('>'); if (gi < 0) return null;
+  const o = rest.slice(0, gi), rest2 = rest.slice(gi + 1);
+  const ai = rest2.lastIndexOf('@'); if (ai < 1) return null;
+  const n = rest2.slice(0, ai), ts = parseInt(rest2.slice(ai + 1), 10);
+  if (!DEFAULT_LISTS[k] || !o || !n || isNaN(ts)) return null;
+  return { k, o, n, ts };
+}
+// Rename cascade: list key -> [store, field] pairs rewritten on a rename.
+// d=donors (pendingSheetUpdate), c=components (pendingSheet), p=patients
+// (pendingSheet), r=requests (pendingSheet); the normal syncs upload them.
+const RENAME_CASCADE = {
+  blood: [['d', 'blood'], ['c', 'blood'], ['c', 'patientBlood'], ['p', 'blood'], ['r', 'blood']],
+  donationType: [['d', 'donationType']], gender: [['d', 'gender']], rejectionType: [['d', 'rejectionType']],
+  rejectionReason: [['d', 'rejectionReason']], failReason: [['d', 'failReason']],
+  discardReason: [['d', 'discardReason'], ['c', 'destroyReason']], storage: [['c', 'storage']],
+  address: [['d', 'address']], hospital: [['p', 'hospital'], ['c', 'hospital'], ['r', 'hospital']],
+  urgency: [['r', 'urgency']], compat: [['p', 'compat'], ['c', 'compatResult']],
+  component: [['c', 'type'], ['p', 'type'], ['r', 'component']], componentStatus: [['c', 'status']],
+  bagType: [['d', 'bagType']], issuedParty: [['c', 'issuedTo']],
+  directorate: [['d', 'healthDirectorate'], ['c', 'healthDirectorate'], ['p', 'healthDirectorate'], ['r', 'healthDirectorate']],
+  bloodBankName: [['d', 'bloodBank'], ['c', 'bloodBank'], ['p', 'bloodBank'], ['r', 'bloodBank']],
+};
+function applyRenameToRecords(entry) {
+  const map = RENAME_CASCADE[entry.k]; if (!map) return;
+  const stores = {}; map.forEach(([s]) => { stores[s] = true; });
+  const renList = (list, s, dirty) => {
+    let t = false;
+    list.forEach(o => {
+      let m = false;
+      map.forEach(([ss, f]) => { if (ss === s && o[f] === entry.o) { o[f] = entry.n; m = true; } });
+      if (s === 'd' && entry.k === 'bagType' && o.bagHist && o.bagHist[entry.o] != null) { o.bagHist[entry.n] = (o.bagHist[entry.n] || 0) + o.bagHist[entry.o]; delete o.bagHist[entry.o]; m = true; }
+      if (m) { dirty(o); t = true; }
+    });
+    return t;
+  };
+  try { if (stores.d) { const l = load(); if (renList(l, 'd', d => { d.pendingSheetUpdate = true; })) save(l); } } catch (e) {}
+  try { if (stores.c) { const l = loadComponents(); if (renList(l, 'c', u => { u.pendingSheet = true; })) saveComponents(l); } } catch (e) {}
+  try { if (stores.p) { const l = loadPatients(); if (renList(l, 'p', x => { x.pendingSheet = true; })) savePatients(l); } } catch (e) {}
+  try { if (stores.r) { const l = loadRequests(); if (renList(l, 'r', x => { x.pendingSheet = true; })) saveRequests(l); } } catch (e) {}
+}
 function getList(key) {
   const custom = loadCustomLists();
-  const out = [...DEFAULT_LISTS[key], ...(custom[key] || [])];
+  const tombs = loadTombs()[key] || [];
+  const out = [...DEFAULT_LISTS[key], ...(custom[key] || [])].filter(v => !tombs.includes(v));
   // «زيادة» and «فاشل» are no longer donation types (they are a tick and a discard reason)
   return key === 'donationType' ? out.filter(v => v !== 'زيادة' && v !== 'فاشل') : out;
 }
@@ -1866,6 +1930,7 @@ function getList(key) {
 function learnValue(key, v) {
   v = String(v || '').trim();
   if (!v || !DEFAULT_LISTS[key] || getList(key).includes(v)) return;
+  if ((loadTombs()[key] || []).includes(v)) return; // deleted on purpose: do not resurrect
   const c = loadCustomLists(); c[key].push(v); saveCustomLists(c);
   try { fillReasonDatalists(); renderListsUI(); } catch (e) {}
   if (syncSignedIn() && navigator.onLine !== false) syncLists().catch(() => {});
@@ -1876,7 +1941,10 @@ function addListValue(key, value) {
   value = String(value || '').trim();
   if (!value || !DEFAULT_LISTS[key]) return { ok: false, reason: 'empty' };
   const custom = loadCustomLists();
-  if (DEFAULT_LISTS[key].includes(value) || custom[key].includes(value)) return { ok: false, reason: 'exists' };
+  if (DEFAULT_LISTS[key].includes(value) && !(loadTombs()[key] || []).includes(value)) return { ok: false, reason: 'exists' };
+  if (custom[key].includes(value)) return { ok: false, reason: 'exists' };
+  untombstone(key, value); // an explicit add revives a previously deleted value
+  if (DEFAULT_LISTS[key].includes(value)) { renderChoiceControls(); renderListsUI(); if (syncSignedIn() && navigator.onLine !== false) syncLists().catch(() => {}); return { ok: true }; }
   custom[key].push(value);
   saveCustomLists(custom);
   renderChoiceControls();
@@ -1884,13 +1952,46 @@ function addListValue(key, value) {
   if (syncSignedIn() && navigator.onLine !== false) syncLists().catch(() => {});
   return { ok: true };
 }
-function removeListValue(key, value) {
-  if (!DEFAULT_LISTS[key] || DEFAULT_LISTS[key].includes(value)) return { ok: false, reason: 'default' };
+function removeListValue(key, value, opts) {
+  opts = opts || {};
+  if (!DEFAULT_LISTS[key]) return { ok: false, reason: 'missing' };
+  const isDefault = DEFAULT_LISTS[key].includes(value);
+  if (isDefault && !opts.admin) return { ok: false, reason: 'default' };
   const custom = loadCustomLists();
   const i = custom[key].indexOf(value);
-  if (i < 0) return { ok: false, reason: 'missing' };
-  custom[key].splice(i, 1);
+  if (!isDefault && i < 0) return { ok: false, reason: 'missing' };
+  if (i >= 0) { custom[key].splice(i, 1); saveCustomLists(custom); }
+  const t = loadTombs();
+  if (!t[key].includes(value)) { t[key].push(value); saveTombs(t); }
+  renderChoiceControls();
+  renderListsUI();
+  if (syncSignedIn() && navigator.onLine !== false) syncLists().catch(() => {});
+  return { ok: true };
+}
+// Rename a list value: tombstones the old name (so it vanishes on every
+// device), adds the new name, records the rename for the records cascade
+// (applied locally now, applied on other devices at their next sync).
+function renameListValue(key, oldV, newV, opts) {
+  opts = opts || {};
+  oldV = String(oldV || '').trim(); newV = String(newV || '').trim();
+  if (!DEFAULT_LISTS[key] || !oldV || !newV) return { ok: false, reason: 'empty' };
+  if (newV === oldV) return { ok: false, reason: 'same' };
+  const isDefault = DEFAULT_LISTS[key].includes(oldV);
+  if (isDefault && !opts.admin) return { ok: false, reason: 'default' };
+  const custom = loadCustomLists();
+  const ci = custom[key].indexOf(oldV);
+  if (!isDefault && ci < 0) return { ok: false, reason: 'missing' };
+  if (getList(key).includes(newV)) return { ok: false, reason: 'exists' };
+  if (isDefault) custom[key].push(newV); else custom[key][ci] = newV;
   saveCustomLists(custom);
+  untombstone(key, newV);
+  const t = loadTombs();
+  if (!t[key].includes(oldV)) { t[key].push(oldV); saveTombs(t); }
+  const entry = { k: key, o: oldV, n: newV, ts: Date.now() };
+  const log = loadRenamesLog(); log.push(entry); saveRenamesLog(log);
+  try { applyRenameToRecords(entry); } catch (e) {}
+  const applied = loadAppliedRenames(); applied.push(renameId(entry)); saveAppliedRenames(applied);
+  try { auditLog('تعديل قائمة', LIST_TITLES[key] + ': «' + oldV + '» ← «' + newV + '»'); } catch (e) {}
   renderChoiceControls();
   renderListsUI();
   if (syncSignedIn() && navigator.onLine !== false) syncLists().catch(() => {});
@@ -1911,23 +2012,36 @@ function parseListsRows(rows) {
   const header = rows[hi] || [];
   const cols = {};
   header.forEach((h, i) => {
-    const key = LIST_HEADER_TO_KEY[String(h || '').trim()];
+    const hs = String(h || '').trim();
+    const key = LIST_HEADER_TO_KEY[hs] || (hs === 'المحذوفات' ? '_tombs' : hs === 'إعادة التسمية' ? '_renames' : null);
     if (key) cols[i] = key;
   });
-  const out = { blood: [], donationType: [], gender: [], rejectionType: [], component: [], componentStatus: [], bagType: [], urgency: [], compat: [], failReason: [], rejectionReason: [], storage: [], address: [], directorate: [], bloodBankName: [], hospital: [], issuedParty: [], discardReason: [], tests: [] };
+  const out = { blood: [], donationType: [], gender: [], rejectionType: [], component: [], componentStatus: [], bagType: [], urgency: [], compat: [], failReason: [], rejectionReason: [], storage: [], address: [], directorate: [], bloodBankName: [], hospital: [], issuedParty: [], discardReason: [], tests: [], _tombs: [], _renames: [] };
   for (let r = 0; r < rows.length; r++) {
     if (r === hi) continue;
     for (const [i, key] of Object.entries(cols)) {
       const v = String((rows[r] || [])[i] ?? '').trim();
-      if (v && !LIST_HEADER_TO_KEY[v] && !out[key].includes(v)) out[key].push(v);
+      if (!v || LIST_HEADER_TO_KEY[v] || v === 'المحذوفات' || v === 'إعادة التسمية') continue;
+      if (key === '_tombs') { if (!out._tombs.includes(v)) out._tombs.push(v); continue; }
+      if (key === '_renames') { const rn = parseRenameCell(v); if (rn && !out._renames.some(x => renameId(x) === renameId(rn))) out._renames.push(rn); continue; }
+      if (!out[key].includes(v)) out[key].push(v);
     }
   }
   return out;
 }
-function listsRowsForSheet(merged) {
-  const headers = ['فصيلة الدم', 'نوع التبرع', 'الجنس', 'نوع الرفض', 'نتائج الفحوصات', 'نوع المشتق', 'حالات المشتق', 'نوع الكيس', 'درجة الاستعجال', 'نتيجة فحص التوافق', 'سبب الفشل', 'سبب الرفض', 'مكان الخزن', 'العنوان', 'اسم الدائرة', 'اسم المصرف الرئيسي', 'اسم المستشفى', 'الجهة المصروف لها (من جهز)', 'سبب الإتلاف'];
-  const keys = ['blood', 'donationType', 'gender', 'rejectionType', 'tests', 'component', 'componentStatus', 'bagType', 'urgency', 'compat', 'failReason', 'rejectionReason', 'storage', 'address', 'directorate', 'bloodBankName', 'hospital', 'issuedParty', 'discardReason'];
-  const lists = keys.map(k => (merged[k] && merged[k].length ? merged[k] : (k === 'tests' ? ['سلبي', 'إيجابي'] : DEFAULT_LISTS[k])));
+function listsRowsForSheet(merged, tombs, renames) {
+  tombs = tombs || loadTombs();
+  renames = renames || loadRenamesLog();
+  const headers = ['فصيلة الدم', 'نوع التبرع', 'الجنس', 'نوع الرفض', 'نتائج الفحوصات', 'نوع المشتق', 'حالات المشتق', 'نوع الكيس', 'درجة الاستعجال', 'نتيجة فحص التوافق', 'سبب الفشل', 'سبب الرفض', 'مكان الخزن', 'العنوان', 'اسم الدائرة', 'اسم المصرف الرئيسي', 'اسم المستشفى', 'الجهة المصروف لها (من جهز)', 'سبب الإتلاف', 'المحذوفات', 'إعادة التسمية'];
+  const keys = ['blood', 'donationType', 'gender', 'rejectionType', 'tests', 'component', 'componentStatus', 'bagType', 'urgency', 'compat', 'failReason', 'rejectionReason', 'storage', 'address', 'directorate', 'bloodBankName', 'hospital', 'issuedParty', 'discardReason', '_tombs', '_renames'];
+  const tombsFlat = [];
+  Object.keys(tombs).forEach(tk => (tombs[tk] || []).forEach(v => tombsFlat.push(tk + ':' + v)));
+  const lists = keys.map(k => {
+    if (k === '_tombs') return tombsFlat;
+    if (k === '_renames') return renames.map(renameCell);
+    if (merged[k]) return merged[k]; // an explicitly empty column stays empty (deleted defaults)
+    return k === 'tests' ? ['سلبي', 'إيجابي'] : DEFAULT_LISTS[k];
+  });
   const max = Math.max(...lists.map(l => l.length));
   const rows = [headers];
   for (let i = 0; i < max; i++) rows.push(lists.map(l => l[i] || ''));
@@ -1948,28 +2062,60 @@ async function syncListsInner() {
   // A brand-new Firestore project has an EMPTY lists tab: treat it as «nothing
   // there yet» so the first added value gets uploaded and shared with everyone.
   const emptyTab = !res.rows || !res.rows.length;
-  const sheetLists = emptyTab ? { blood: [], donationType: [], gender: [], rejectionType: [], component: [], componentStatus: [], bagType: [], urgency: [], compat: [], tests: [] } : parseListsRows(res.rows);
+  const sheetLists = emptyTab ? { blood: [], donationType: [], gender: [], rejectionType: [], component: [], componentStatus: [], bagType: [], urgency: [], compat: [], tests: [], _tombs: [], _renames: [] } : parseListsRows(res.rows);
   if (!sheetLists) return { ok: false, reason: 'no_tab' };
+  const sheetTombs = sheetLists._tombs || [];
+  const sheetRenames = sheetLists._renames || [];
+  // 1) renames made on other devices: apply each one to local records once.
+  const applied = loadAppliedRenames();
+  let appliedChanged = false;
+  sheetRenames.forEach(rn => {
+    if (applied.includes(renameId(rn))) return;
+    try { applyRenameToRecords(rn); } catch (e) {}
+    applied.push(renameId(rn)); appliedChanged = true;
+  });
+  if (appliedChanged) saveAppliedRenames(applied);
+  // 2) tombstones: union of local + sheet — a deletion on any device wins.
+  const tombs = loadTombs();
+  sheetTombs.forEach(tv => {
+    const ci = tv.indexOf(':'); if (ci < 1) return;
+    const k = tv.slice(0, ci), v = tv.slice(ci + 1);
+    if (DEFAULT_LISTS[k] && v && !tombs[k].includes(v)) tombs[k].push(v);
+  });
+  saveTombs(tombs);
+  // 3) renames log: entries not yet on the sheet stay pending for upload.
+  const onSheetRn = new Set(sheetRenames.map(renameId));
+  const pendingRenames = loadRenamesLog().filter(r => !onSheetRn.has(renameId(r)));
+  const allRenames = sheetRenames.concat(pendingRenames);
+  // 4) merged custom values: (sheet ∪ local) − tombstoned.
   const custom = loadCustomLists();
   const merged = {};
   for (const k of Object.keys(DEFAULT_LISTS)) {
     const fromSheet = (sheetLists[k] || []).filter(v => !DEFAULT_LISTS[k].includes(v));
-    merged[k] = [...DEFAULT_LISTS[k], ...new Set([...fromSheet, ...custom[k]])];
+    merged[k] = [...new Set([...fromSheet, ...(custom[k] || [])])].filter(v => !tombs[k].includes(v));
   }
-  merged.tests = sheetLists.tests && sheetLists.tests.length ? sheetLists.tests : ['سلبي', 'إيجابي'];
-  const newCustom = {};
-  for (const k of Object.keys(DEFAULT_LISTS)) newCustom[k] = merged[k].filter(v => !DEFAULT_LISTS[k].includes(v));
-  saveCustomLists(newCustom);
-  const sheetHasAll = Object.keys(DEFAULT_LISTS).every(k => newCustom[k].every(v => (sheetLists[k] || []).includes(v)));
-  const hdrLen = (rows => { let m = 0; for (const row of res.rows) { const n = (row || []).filter(c => LIST_HEADER_TO_KEY[String(c || '').trim()]).length; if (n > m) m = n; } return m; })(res.rows);
-  const titleRows = res.rows.filter(row => (row || []).filter(c => LIST_HEADER_TO_KEY[String(c || '').trim()]).length >= 3).length;
-  const sheetPoisoned = !emptyTab && (titleRows !== 1 || res.rows.some(row => (row || []).length > 19));
+  saveCustomLists(merged);
+  // desired columns = defaults not tombstoned + merged customs.
+  const full = {};
+  for (const k of Object.keys(DEFAULT_LISTS)) full[k] = [...DEFAULT_LISTS[k].filter(v => !tombs[k].includes(v)), ...merged[k]];
+  full.tests = sheetLists.tests && sheetLists.tests.length ? sheetLists.tests : ['سلبي', 'إيجابي'];
+  // 5) upload when the sheet differs in either direction: local values the
+  // sheet lacks (adds), sheet values we no longer hold (deletes), missing
+  // tombstone/rename entries, or a poisoned tab.
+  const sheetMissing = Object.keys(DEFAULT_LISTS).some(k => merged[k].some(v => !(sheetLists[k] || []).includes(v)));
+  const sheetExtra = Object.keys(DEFAULT_LISTS).some(k => (sheetLists[k] || []).some(v => !full[k].includes(v)));
+  const tombsFlat = [];
+  Object.keys(tombs).forEach(tk => (tombs[tk] || []).forEach(v => tombsFlat.push(tk + ':' + v)));
+  const tombsMissing = tombsFlat.some(tv => !sheetTombs.includes(tv));
+  const titleRows = emptyTab ? 1 : res.rows.filter(row => (row || []).filter(c => LIST_HEADER_TO_KEY[String(c || '').trim()]).length >= 3).length;
+  const sheetPoisoned = !emptyTab && (titleRows !== 1 || res.rows.some(row => (row || []).length > 21));
   let uploaded = false;
-  if (!sheetHasAll || sheetPoisoned) {
+  if (sheetMissing || sheetExtra || tombsMissing || pendingRenames.length || sheetPoisoned) {
     try {
-      const up = await sheetsUpdateLists(listsRowsForSheet(merged));
+      const up = await sheetsUpdateLists(listsRowsForSheet(full, tombs, allRenames));
       uploaded = !!(up && up.status === 'ok');
     } catch (e) { uploaded = false; }
+    if (uploaded) saveRenamesLog([]); // the pending renames are on the sheet now
   }
   renderChoiceControls();
   renderListsUI();
@@ -2164,7 +2310,7 @@ function addComboValue(box, value) {
   const key = comboListKey(box);
   if (!key) return;
   const r = addListValue(key, value);
-  if (!r.ok) { toast(r.reason === 'exists' ? 'هذه القيمة موجودة already في القائمة' : 'اكتب قيمة أولاً'); return; }
+  if (!r.ok) { toast(r.reason === 'exists' ? 'هذه القيمة موجودة في القائمة' : 'اكتب قيمة أولاً'); return; }
   // addListValue rebuilt every control; re-find the box state and select
   const hidden = comboHidden(box);
   if (hidden) {
@@ -2252,21 +2398,31 @@ document.addEventListener('keydown', e => {
   if (visible.length) visible[0].click();
 });
 
+let listEditState = null;
+// Lists whose defaults the program logic depends on (stats, filters, status
+// flow): renaming/deleting them gets a stronger warning even for the admin.
+const STRUCTURAL_LISTS = ['blood', 'donationType', 'gender', 'rejectionType', 'component', 'componentStatus', 'bagType', 'urgency', 'compat', 'discardReason'];
 function renderListsUI() {
   const box = $('#listsBox');
   if (!box) return;
   const note = $('#listsSyncNote');
+  const canLists = (typeof can === 'function') && can('lists');
+  const admin = (typeof isListAdmin === 'function') && isListAdmin();
   box.innerHTML = Object.keys(DEFAULT_LISTS).map(key => {
     const values = getList(key);
     const chips = values.map(v => {
-      const removable = !DEFAULT_LISTS[key].includes(v);
-      return '<span class="list-chip' + (removable ? ' custom' : '') + '">' + esc(v) +
-        (removable ? ' <button type="button" class="list-remove" data-list="' + key + '" data-value="' + esc(v) + '" title="حذف">✕</button>' : ' <span class="list-default" title="قيمة افتراضية">•</span>') + '</span>';
+      const isDef = DEFAULT_LISTS[key].includes(v);
+      const mayTouch = isDef ? admin : canLists;
+      if (listEditState && listEditState.key === key && listEditState.value === v) {
+        return '<span class="list-chip custom"><input type="text" id="listEditInput" value="' + esc(v) + '" style="width:140px;padding:2px 6px;margin:0" autocomplete="off"> <button type="button" class="list-remove" data-edit-save="' + key + '" data-value="' + esc(v) + '" title="حفظ التعديل">✓</button> <button type="button" class="list-remove" data-edit-cancel="1" title="إلغاء">✗</button></span>';
+      }
+      return '<span class="list-chip' + (isDef ? '' : ' custom') + '">' + esc(v) +
+        (mayTouch ? ' <button type="button" class="list-remove" data-edit-list="' + key + '" data-value="' + esc(v) + '" title="تعديل">✏️</button> <button type="button" class="list-remove" data-list="' + key + '" data-value="' + esc(v) + '" title="حذف">✕</button>' : (isDef ? ' <span class="list-default" title="قيمة افتراضية — تعديلها وحذفها للمدير">•</span>' : '')) + '</span>';
     }).join('');
     return '<div class="io-box"><h3>' + esc(LIST_TITLES[key]) + '</h3><div class="list-chips">' + chips + '</div>' +
-      '<div class="list-add"><input type="text" id="listAdd-' + key + '" placeholder="قيمة جديدة…" autocomplete="off">' +
-      '<button type="button" class="primary" data-add-list="' + key + '">➕ إضافة</button></div>' +
-      '<p class="hint">القيم الافتراضية (بعلامة •) لا يمكن حذفها. القيم التي تضيفها تظهر في كل القوائم المنسدلة فوراً، وتُزامَن مع الجدول عند المزامنة التالية.</p></div>';
+      (canLists ? '<div class="list-add"><input type="text" id="listAdd-' + key + '" placeholder="قيمة جديدة…" autocomplete="off">' +
+      '<button type="button" class="primary" data-add-list="' + key + '">➕ إضافة</button></div>' : '') +
+      '<p class="hint">✏️ تعدّل القيمة وتغيّر اسمها في السجلات الموجودة أيضاً، و✕ تحذفها — ويصل التغيير إلى كل الأجهزة عند المزامنة. القيم الافتراضية (بعلامة •) يعدّلها ويحذفها المدير فقط.</p></div>';
   }).join('');
   box.insertAdjacentHTML('beforeend', '<div class="io-box"><button type="button" id="btnHarvestReasons">📥 اجلب العناوين وأسباب الرفض والفشل وأماكن الخزن المستعملة سابقاً إلى القوائم</button><p class="hint">القوائم هنا اقتراحات. تبقى تكدر تكتب سبباً جديداً بالاستمارة، والإحصائيات تحسبه مثل قبل.</p></div>');
   if (note) note.textContent = syncSignedIn() ? '' : 'القوائم المحفوظة هنا على هذا الجهاز فقط إلى أن تسجّل الدخول وتزامن — عندها تُرفع القيم التي أضفتها إلى الجدول وتُنزَّل القيم المضافة من الصفحة.';
@@ -3525,7 +3681,7 @@ $('#returningBanner').addEventListener('click', e => {
 $('#addReturnDonation').addEventListener('click', () => {
   if (!returningId) return;
   const picked = ($('#returnDonationDate').value || '').trim() || new Date().toISOString().slice(0, 10);
-  if (returningDonations.includes(picked)) { toast('هذا التاريخ مسجَّل already — لم تتم إضافة تبرع مكرر'); return; }
+  if (returningDonations.includes(picked)) { toast('هذا التاريخ مسجَّل — لم تتم إضافة تبرع مكرر'); return; }
   const donor = load().find(x => x.id === returningId);
   if (donor) {
     const st = readinessStatus(donor, picked);
@@ -3676,7 +3832,7 @@ $('#donateAgain').addEventListener('click', () => {
       }).catch(() => { markPendingSheetUpdate(d.id); toast('تم تسجيل التبرع على الجهاز فقط — لم يصل إلى الجدول — ستتم إعادة المحاولة عند المزامنة التالية'); });
     }
   } else {
-    toast('هذا التاريخ مسجَّل already — لم تتم إضافة تبرع مكرر');
+    toast('هذا التاريخ مسجَّل — لم تتم إضافة تبرع مكرر');
   }
 });
 
@@ -4935,25 +5091,66 @@ document.addEventListener('click', e => {
     const key = addBtn.dataset.addList;
     const input = $('#listAdd-' + key);
     const r = addListValue(key, input ? input.value : '');
-    if (!r.ok) toast(r.reason === 'exists' ? 'هذه القيمة موجودة already في القائمة' : 'اكتب قيمة أولاً');
+    if (!r.ok) toast(r.reason === 'exists' ? 'هذه القيمة موجودة في القائمة' : 'اكتب قيمة أولاً');
     else toast('تمت إضافة القيمة إلى القائمة');
     return;
   }
+  const editBtn = e.target && e.target.closest ? e.target.closest('[data-edit-list]') : null;
+  if (editBtn) {
+    listEditState = { key: editBtn.dataset.editList, value: editBtn.dataset.value };
+    renderListsUI();
+    const inp = $('#listEditInput'); if (inp) { inp.focus(); inp.select(); }
+    return;
+  }
+  const cancelBtn = e.target && e.target.closest ? e.target.closest('[data-edit-cancel]') : null;
+  if (cancelBtn) { listEditState = null; renderListsUI(); return; }
+  const saveBtn = e.target && e.target.closest ? e.target.closest('[data-edit-save]') : null;
+  if (saveBtn) {
+    const key = saveBtn.dataset.editSave, oldV = saveBtn.dataset.value;
+    const inp = $('#listEditInput');
+    const newV = inp ? inp.value : '';
+    const isDef = DEFAULT_LISTS[key] && DEFAULT_LISTS[key].includes(oldV);
+    if (isDef && STRUCTURAL_LISTS.includes(key)) {
+      if (!confirm('«' + oldV + '» قيمة أساسية يعتمد عليها البرنامج في الإحصائيات والفلاتر. تعديلها يغيّر الاسم في كل السجلات الموجودة وعلى كل الأجهزة. متأكد؟')) return;
+    } else {
+      if (!confirm('تعديل «' + oldV + '» إلى «' + String(newV || '').trim() + '»؟ يتغير الاسم في كل السجلات الموجودة وعلى كل الأجهزة.')) return;
+    }
+    const r = renameListValue(key, oldV, newV, { admin: (typeof isListAdmin === 'function') && isListAdmin() });
+    if (!r.ok) toast(r.reason === 'exists' ? 'هذه القيمة موجودة في القائمة' : r.reason === 'same' ? 'نفس القيمة — غيّر الاسم أولاً' : r.reason === 'default' ? 'تعديل القيم الافتراضية للمدير فقط' : 'اكتب قيمة أولاً');
+    else toast('تم تعديل القيمة في القائمة وفي السجلات');
+    listEditState = null; renderListsUI();
+    return;
+  }
   const rmBtn = e.target && e.target.closest ? e.target.closest('.list-remove') : null;
-  if (rmBtn) {
-    const r = removeListValue(rmBtn.dataset.list, rmBtn.dataset.value);
-    if (r.ok) toast('تم حذف القيمة من القائمة');
-    else toast('لا يمكن حذف قيمة افتراضية');
+  if (rmBtn && rmBtn.dataset.list) {
+    const key = rmBtn.dataset.list, v = rmBtn.dataset.value;
+    const isDef = DEFAULT_LISTS[key] && DEFAULT_LISTS[key].includes(v);
+    if (isDef && !((typeof isListAdmin === 'function') && isListAdmin())) { toast('حذف القيم الافتراضية للمدير فقط'); return; }
+    if (isDef && STRUCTURAL_LISTS.includes(key)) {
+      if (!confirm('«' + v + '» قيمة أساسية يعتمد عليها البرنامج في الإحصائيات والفلاتر، وحذفها لا يغيّر السجلات الموجودة لكنه قد يؤثر على الفلاتر والإدخال لاحقاً. متأكد من الحذف؟')) return;
+    } else {
+      if (!confirm('حذف «' + v + '» من القائمة على كل الأجهزة؟')) return;
+    }
+    const r = removeListValue(key, v, { admin: (typeof isListAdmin === 'function') && isListAdmin() });
+    if (r.ok) { toast('تم حذف القيمة من القائمة'); try { auditLog('حذف من قائمة', LIST_TITLES[key] + ': «' + v + '»'); } catch (e) {} }
+    else toast('تعذّر الحذف');
   }
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
+  const editInp = e.target && e.target.closest ? e.target.closest('#listEditInput') : null;
+  if (editInp) {
+    e.preventDefault();
+    const sb = document.querySelector('[data-edit-save]');
+    if (sb) sb.click();
+    return;
+  }
   const input = e.target && e.target.closest ? e.target.closest('input[id^="listAdd-"]') : null;
   if (!input) return;
   e.preventDefault();
   const key = input.id.replace('listAdd-', '');
   const r = addListValue(key, input.value);
-  if (!r.ok) toast(r.reason === 'exists' ? 'هذه القيمة موجودة already في القائمة' : 'اكتب قيمة أولاً');
+  if (!r.ok) toast(r.reason === 'exists' ? 'هذه القيمة موجودة في القائمة' : 'اكتب قيمة أولاً');
   else toast('تمت إضافة القيمة إلى القائمة');
 });
 
@@ -5206,7 +5403,7 @@ async function addRole(email, name, role) {
   email = String(email || '').trim().toLowerCase();
   if (!validEmail(email)) { toast('البريد الإلكتروني غير صحيح'); return { ok: false }; }
   const roles = loadRoles();
-  if (roles.some(r => r.email.toLowerCase() === email)) { toast('هذا البريد مسجَّل already'); return { ok: false }; }
+  if (roles.some(r => r.email.toLowerCase() === email)) { toast('هذا البريد مسجَّل'); return { ok: false }; }
   const entry = { email, name: String(name || '').trim(), role: role === 'مدير' ? 'مدير' : 'موظف' };
   roles.push(entry); saveRoles(roles);
   auditLog('إضافة مخوَّل', entry.email + ' — ' + entry.role);
@@ -5720,6 +5917,15 @@ async function syncPatients() {
       if (up && up.status === 'ok') { const base = rows.length + 2; fresh.forEach((p, i) => { p.sheetRow = base + i; }); uploaded = fresh.length; }
     } catch (e) { /* stays local */ }
   }
+  // retry pending updates (e.g. a list rename that touched this patient)
+  for (const p of local) {
+    if (p.pendingSheet && p.sheetRow) {
+      try {
+        const up = await sheetsUpdateRange('المرضى!A' + p.sheetRow + ':L' + p.sheetRow, patientToRow(p));
+        if (up && up.status === 'ok') delete p.pendingSheet;
+      } catch (e) {}
+    }
+  }
   savePatients(local);
   return { ok: true, uploaded, downloaded };
 }
@@ -6035,7 +6241,7 @@ async function fulfillRequest(requestId) {
   const list = loadRequests();
   const r = list.find(x => x.id === requestId);
   if (!r) return { ok: false };
-  if (r.status === 'مصروف' || r.status === 'ملغى') { toast('هذا الطلب ' + r.status + ' already'); return { ok: false }; }
+  if (r.status === 'مصروف' || r.status === 'ملغى') { toast('هذا الطلب ' + r.status); return { ok: false }; }
   const units = loadComponents();
   let need = r.quantity;
   const issued = [];
