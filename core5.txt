@@ -161,7 +161,7 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
 .combo{position:relative;display:block}
 .filters .combo{flex:1;min-width:140px}
 .filters label{flex:1;min-width:160px}
-.combo-input{margin:0;cursor:text}
+.combo-input{margin:0;cursor:pointer}
 .combo[data-selectonly] .combo-input{cursor:pointer}
 .combo-input:disabled{background:#fafaf9;color:#57534e}
 .combo-panel{position:absolute;top:calc(100% + 4px);right:0;left:0;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);max-height:240px;overflow-y:auto;z-index:30;display:none;padding:4px}
@@ -263,7 +263,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <p class="sub">بيانات المتبرع • الفحوصات • سجل التبرعات • باركود الكيس</p>
     </div>
   </div>
-  <button id="btnHeaderUpdate" class="header-update">⬆ تحديث التطبيق</button><button id="joinBadge" class="join-badge" type="button" style="display:none" title="طلبات انضمام بانتظار موافقتك"></button>
+  <button id="btnHeaderUpdate" class="header-update" style="display:none">⬆ تحديث التطبيق</button><button id="joinBadge" class="join-badge" type="button" style="display:none" title="طلبات انضمام بانتظار موافقتك"></button>
   <button id="btnHeaderIO" class="header-update">📥📤 استيراد / تصدير</button>
   <button id="btnHeaderHelp" class="header-update">📖 مساعدة</button>
   <div class="stats" id="stats"></div>
@@ -310,14 +310,14 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         <label>فصيلة الدم *
           <span class="combo" data-selectonly="1" data-list="blood" data-all-value="" data-all-label="اختر فصيلة الدم">
             <input type="hidden" id="blood" name="blood">
-            <input type="text" class="combo-input" id="bloodInput" placeholder="اضغط للاختيار" autocomplete="off">
+            <input type="text" readonly class="combo-input" id="bloodInput" placeholder="اضغط للاختيار" autocomplete="off">
             <div class="combo-panel"></div>
           </span>
         </label>
         <label>الجنس
           <span class="combo" data-selectonly="1" data-list="gender" data-all-value="" data-all-label="اختر الجنس">
             <input type="hidden" id="gender" name="gender">
-            <input type="text" class="combo-input" id="genderInput" placeholder="اضغط للاختيار" autocomplete="off">
+            <input type="text" readonly class="combo-input" id="genderInput" placeholder="اضغط للاختيار" autocomplete="off">
             <div class="combo-panel"></div>
           </span>
         </label>
@@ -328,7 +328,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         <label>نوع التبرع
           <span class="combo" data-selectonly="1" data-list="donationType" data-all-value="" data-all-label="اختر نوع التبرع">
             <input type="hidden" id="donationType" name="donationType">
-            <input type="text" class="combo-input" id="donationTypeInput" placeholder="اضغط للاختيار" autocomplete="off">
+            <input type="text" readonly class="combo-input" id="donationTypeInput" placeholder="اضغط للاختيار" autocomplete="off">
             <div class="combo-panel"></div>
           </span>
         </label>
@@ -343,14 +343,14 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         <label>نوع الكيس
           <span class="combo" data-selectonly="1" data-list="bagType" data-all-value="" data-all-label="اختر نوع الكيس">
             <input type="hidden" id="bagType" name="bagType">
-            <input type="text" class="combo-input" id="bagTypeInput" placeholder="اضغط للاختيار" autocomplete="off">
+            <input type="text" readonly class="combo-input" id="bagTypeInput" placeholder="اضغط للاختيار" autocomplete="off">
             <div class="combo-panel"></div>
           </span>
         </label>
         <label>مقبول أم مرفوض
           <span class="combo" data-selectonly="1" data-fixed="decision" data-all-value="" data-all-label="اختر…">
             <input type="hidden" id="accepted" name="accepted">
-            <input type="text" class="combo-input" id="acceptedInput" placeholder="اضغط للاختيار" autocomplete="off">
+            <input type="text" readonly class="combo-input" id="acceptedInput" placeholder="اضغط للاختيار" autocomplete="off">
             <div class="combo-panel"></div>
           </span>
         </label>
@@ -358,7 +358,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
           <label>نوع الرفض
             <span class="combo" data-selectonly="1" data-list="rejectionType" data-all-value="" data-all-label="اختر نوع الرفض">
               <input type="hidden" id="rejectionType" name="rejectionType">
-              <input type="text" class="combo-input" id="rejectionTypeInput" placeholder="اضغط للاختيار" autocomplete="off">
+              <input type="text" readonly class="combo-input" id="rejectionTypeInput" placeholder="اضغط للاختيار" autocomplete="off">
               <div class="combo-panel"></div>
             </span>
           </label>
@@ -373,7 +373,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         <label>الحملة (اختياري)
           <span class="combo" data-all-value="" data-all-label="لا توجد حملة">
             <input type="hidden" id="campaign" name="campaign">
-            <input type="text" class="combo-input" id="campaignInput" placeholder="لا توجد حملة" autocomplete="off">
+            <input type="text" readonly class="combo-input" id="campaignInput" placeholder="لا توجد حملة" autocomplete="off">
             <div class="combo-panel"></div>
           </span>
         </label>
@@ -453,12 +453,12 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <select id="qField" title="البحث في"></select>
       <span class="combo" data-list="blood" data-all-value="" data-all-label="كل الفصائل">
         <input type="hidden" id="qBlood">
-        <input type="text" class="combo-input" id="qBloodInput" placeholder="كل الفصائل" autocomplete="off">
+        <input type="text" readonly class="combo-input" id="qBloodInput" placeholder="كل الفصائل" autocomplete="off">
         <div class="combo-panel"></div>
       </span>
       <span class="combo" data-list="gender" data-all-value="" data-all-label="الكل">
         <input type="hidden" id="qGender">
-        <input type="text" class="combo-input" id="qGenderInput" placeholder="الكل" autocomplete="off">
+        <input type="text" readonly class="combo-input" id="qGenderInput" placeholder="الكل" autocomplete="off">
         <div class="combo-panel"></div>
       </span>
     </div>
@@ -471,12 +471,12 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
     <div class="filters">
       <span class="combo" data-all-value="" data-all-label="كل أنواع الإصابة">
         <input type="hidden" id="infType">
-        <input type="text" class="combo-input" id="infTypeInput" placeholder="كل أنواع الإصابة" autocomplete="off">
+        <input type="text" readonly class="combo-input" id="infTypeInput" placeholder="كل أنواع الإصابة" autocomplete="off">
         <div class="combo-panel"></div>
       </span>
       <span class="combo" data-list="blood" data-all-value="" data-all-label="كل الفصائل">
         <input type="hidden" id="infBlood">
-        <input type="text" class="combo-input" id="infBloodInput" placeholder="كل الفصائل" autocomplete="off">
+        <input type="text" readonly class="combo-input" id="infBloodInput" placeholder="كل الفصائل" autocomplete="off">
         <div class="combo-panel"></div>
       </span>
       <select id="infBank" title="المصرف / المركز التابع"></select>
@@ -500,12 +500,12 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         <label>من تاريخ <input type="date" id="qFrom"></label>
         <label>إلى تاريخ <input type="date" id="qTo"></label>
         <label>المصرف / المركز <select class="bankSel" id="qStatBank"></select></label>
-        <label>فصيلة الدم <span class="combo" data-list="blood" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatBlood" value="all"><input type="text" class="combo-input" id="qStatBloodInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
-        <label>الجنس <span class="combo" data-list="gender" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatGender" value="all"><input type="text" class="combo-input" id="qStatGenderInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
-        <label>نوع التبرع <span class="combo" data-list="donationType" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatType" value="all"><input type="text" class="combo-input" id="qStatTypeInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
-        <label>حالة الإصابة <span class="combo" data-fixed="infection" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatInfection" value="all"><input type="text" class="combo-input" id="qStatInfectionInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
-        <label>القبول <span class="combo" data-fixed="decision" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatDecision" value="all"><input type="text" class="combo-input" id="qStatDecisionInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
-        <label>نوع الرفض <span class="combo" data-list="rejectionType" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatRejection" value="all"><input type="text" class="combo-input" id="qStatRejectionInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
+        <label>فصيلة الدم <span class="combo" data-list="blood" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatBlood" value="all"><input type="text" readonly class="combo-input" id="qStatBloodInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
+        <label>الجنس <span class="combo" data-list="gender" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatGender" value="all"><input type="text" readonly class="combo-input" id="qStatGenderInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
+        <label>نوع التبرع <span class="combo" data-list="donationType" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatType" value="all"><input type="text" readonly class="combo-input" id="qStatTypeInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
+        <label>حالة الإصابة <span class="combo" data-fixed="infection" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatInfection" value="all"><input type="text" readonly class="combo-input" id="qStatInfectionInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
+        <label>القبول <span class="combo" data-fixed="decision" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatDecision" value="all"><input type="text" readonly class="combo-input" id="qStatDecisionInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
+        <label>نوع الرفض <span class="combo" data-list="rejectionType" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatRejection" value="all"><input type="text" readonly class="combo-input" id="qStatRejectionInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
         <button id="btnRunQuery" class="primary">📊 عرض الإحصائية</button>
       </div>
       <div id="periodResults"></div>
@@ -541,7 +541,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <div class="filters">
         <span class="combo" data-list="component" data-all-value="" data-all-label="اختر نوعاً آخر…">
           <input type="hidden" id="sepOtherType">
-          <input type="text" class="combo-input" id="sepOtherTypeInput" placeholder="اختر نوعاً آخر…" autocomplete="off">
+          <input type="text" readonly class="combo-input" id="sepOtherTypeInput" placeholder="اختر نوعاً آخر…" autocomplete="off">
           <div class="combo-panel"></div>
         </span>
         <button id="sepAddOther" class="primary">➕ إضافة هذا النوع</button>
@@ -606,17 +606,17 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <div class="filters">
         <span class="combo" data-list="component" data-all-value="" data-all-label="كل الأنواع">
           <input type="hidden" id="prepType">
-          <input type="text" class="combo-input" id="prepTypeInput" placeholder="كل الأنواع" autocomplete="off">
+          <input type="text" readonly class="combo-input" id="prepTypeInput" placeholder="كل الأنواع" autocomplete="off">
           <div class="combo-panel"></div>
         </span>
         <span class="combo" data-list="blood" data-all-value="" data-all-label="كل الفصائل">
           <input type="hidden" id="prepBlood">
-          <input type="text" class="combo-input" id="prepBloodInput" placeholder="كل الفصائل" autocomplete="off">
+          <input type="text" readonly class="combo-input" id="prepBloodInput" placeholder="كل الفصائل" autocomplete="off">
           <div class="combo-panel"></div>
         </span>
         <span class="combo" data-list="componentStatus" data-all-value="" data-all-label="كل الحالات">
           <input type="hidden" id="prepStatus">
-          <input type="text" class="combo-input" id="prepStatusInput" placeholder="كل الحالات" autocomplete="off">
+          <input type="text" readonly class="combo-input" id="prepStatusInput" placeholder="كل الحالات" autocomplete="off">
           <div class="combo-panel"></div>
         </span>
         <label>من تاريخ <input type="date" id="prepFrom"></label>
@@ -720,18 +720,18 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         <input id="reqHospital" list="dl-hospital" placeholder="اسم المستشفى *">
         <span class="combo" data-list="blood" data-all-value="" data-all-label="فصيلة الدم المطلوبة">
           <input type="hidden" id="reqBlood">
-          <input type="text" class="combo-input" id="reqBloodInput" placeholder="فصيلة الدم المطلوبة" autocomplete="off">
+          <input type="text" readonly class="combo-input" id="reqBloodInput" placeholder="فصيلة الدم المطلوبة" autocomplete="off">
           <div class="combo-panel"></div>
         </span>
         <span class="combo" data-list="component" data-all-value="" data-all-label="نوع المشتق">
           <input type="hidden" id="reqComponent">
-          <input type="text" class="combo-input" id="reqComponentInput" placeholder="نوع المشتق" autocomplete="off">
+          <input type="text" readonly class="combo-input" id="reqComponentInput" placeholder="نوع المشتق" autocomplete="off">
           <div class="combo-panel"></div>
         </span>
         <label>الكمية <input type="number" id="reqQty" min="1" value="1" style="width:80px"></label>
         <span class="combo" data-fixed="urgency" data-all-value="" data-all-label="درجة الاستعجال">
           <input type="hidden" id="reqUrgency">
-          <input type="text" class="combo-input" id="reqUrgencyInput" placeholder="درجة الاستعجال" autocomplete="off">
+          <input type="text" readonly class="combo-input" id="reqUrgencyInput" placeholder="درجة الاستعجال" autocomplete="off">
           <div class="combo-panel"></div>
         </span>
         <button id="btnAddRequest" class="primary">➕ تسجيل الطلب</button>
@@ -957,13 +957,13 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
     <p class="hint" style="font-size:13.5px;line-height:1.8;color:#44403c">قبل البدء، أدخل بيانات مؤسستك — ستظهر في أعلى التطبيق تحت «وزارة الصحة»، وتُحفظ تلقائياً مع كل متبرع لتتميز متبرعو كل مؤسسة عن الأخرى. يمكنك تغييرها لاحقاً من زر «تغيير المؤسسة».</p>
     <label>دائرة الصحة *
       <span class="combo">
-        <input type="text" class="combo-input" id="instDirectorate" list="dl-directorate" autocomplete="off" placeholder="مثال: دائرة صحة بغداد">
+        <input type="text" readonly class="combo-input" id="instDirectorate" list="dl-directorate" autocomplete="off" placeholder="مثال: دائرة صحة بغداد">
         <div class="combo-panel"></div>
       </span>
     </label>
     <label>اسم المصرف أو المركز *
       <span class="combo">
-        <input type="text" class="combo-input" id="instBloodBank" list="dl-bloodBankName" autocomplete="off" placeholder="مثال: مصرف الدم الرئيسي">
+        <input type="text" readonly class="combo-input" id="instBloodBank" list="dl-bloodBankName" autocomplete="off" placeholder="مثال: مصرف الدم الرئيسي">
         <div class="combo-panel"></div>
       </span>
     </label>
@@ -982,7 +982,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
     <label>فصيلة دم المريض
       <span class="combo" data-list="blood" data-all-value="" data-all-label="فصيلة دم المريض">
         <input type="hidden" id="issuePatientBlood">
-        <input type="text" class="combo-input" id="issuePatientBloodInput" placeholder="فصيلة دم المريض" autocomplete="off">
+        <input type="text" readonly class="combo-input" id="issuePatientBloodInput" placeholder="فصيلة دم المريض" autocomplete="off">
         <div class="combo-panel"></div>
       </span>
     </label>
@@ -992,7 +992,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
     <label style="display:none">نتيجة فحص التوافق
       <span class="combo" data-fixed="compat" data-all-value="" data-all-label="نتيجة فحص التوافق">
         <input type="hidden" id="issueCompat">
-        <input type="text" class="combo-input" id="issueCompatInput" placeholder="نتيجة فحص التوافق" autocomplete="off">
+        <input type="text" readonly class="combo-input" id="issueCompatInput" placeholder="نتيجة فحص التوافق" autocomplete="off">
         <div class="combo-panel"></div>
       </span>
     </label>
@@ -1626,7 +1626,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-09.1352';
+const BUILD_ID = '2026-12-09.1423';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -2062,6 +2062,14 @@ function openCombo(box) {
     panel.innerHTML = comboOptions(box).map(v => '<button type="button" class="combo-opt' + (v === cur ? ' selected' : '') + '" data-combo-value="' + esc(v) + '">' + esc(v) + '</button>').join('');
   }
   showAllComboOptions(box);
+  // select-only pickers: editable lists get a footer add-row (no typing in the field)
+  const ack = comboAddKind(box);
+  if (panel && (ack === 'campaign' || ack === 'inst') && !panel.querySelector('.combo-add-new')) {
+    const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'combo-opt combo-add-new';
+    ab.textContent = '➕ إضافة قيمة جديدة…';
+    ab.addEventListener('click', () => { const v = prompt('اكتب القيمة الجديدة:'); if (v && v.trim()) addComboValue(box, v); });
+    panel.appendChild(ab);
+  }
   box.classList.add('open');
 }
 function filterCombo(box) {
@@ -2169,31 +2177,28 @@ document.addEventListener('focusin', e => {
   const inp = e.target && e.target.closest ? e.target.closest('.combo-input') : null;
   if (!inp) return;
   const box = comboBox(inp);
-  if (box && box.dataset.selectonly) { inp.readOnly = true; try { inp.inputMode = 'none'; } catch (err) {} }
+  inp.readOnly = true; try { inp.inputMode = 'none'; } catch (err) {} // P30: select-only everywhere
   openCombo(box);
-  if (!(box && box.dataset.selectonly)) { try { inp.select(); } catch (err) {} }
 });
 // select-only combos (donor form): no typing — pick from القوائم; jump to the next field after a pick
 function jumpNextField(el) {
   if (!el) return;
-  const scope = el.closest('form') || document;
+  const scope = el.closest('form'); if (!scope) return; // P30: jump only within forms
   const els = [...scope.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea')].filter(x => !x.disabled && x.offsetParent !== null);
   const i = els.indexOf(el); if (i < 0) return;
   const nx = els[i + 1]; if (!nx) return;
   setTimeout(() => { nx.focus(); if (!nx.readOnly) { try { nx.select(); } catch (e) {} } }, 120);
 }
-document.querySelectorAll('.combo[data-selectonly] .combo-input').forEach(inp => { inp.readOnly = true; try { inp.inputMode = 'none'; } catch (e) {} });
+document.querySelectorAll('.combo-input').forEach(inp => { inp.readOnly = true; try { inp.inputMode = 'none'; } catch (e) {} });
 document.addEventListener('input', e => {
   const inp = e.target && e.target.closest ? e.target.closest('.combo-input') : null;
   if (!inp) return;
   const box = comboBox(inp);
-  if (box && box.dataset.selectonly) return;
-  if (!box.classList.contains('open')) openCombo(box);
-  filterCombo(box);
+  return; // P30: select-only everywhere, typing never filters
 });
 document.addEventListener('click', e => {
   const opt = e.target && e.target.closest ? e.target.closest('.combo-opt') : null;
-  if (opt) { const ob = comboBox(opt); selectComboValue(ob, opt.dataset.comboValue, opt.textContent.trim()); if (ob && ob.dataset.selectonly) jumpNextField(comboInput(ob)); return; }
+  if (opt) { const ob = comboBox(opt); selectComboValue(ob, opt.dataset.comboValue, opt.textContent.trim()); jumpNextField(comboInput(ob)); return; }
   const add = e.target && e.target.closest ? e.target.closest('.combo-add') : null;
   if (add) { addComboValue(comboBox(add), add.dataset.value); return; }
   if (!e.target.closest || !e.target.closest('.combo')) closeAllCombos();
@@ -2462,7 +2467,7 @@ function buildTestFields() {
   $('#testFields').innerHTML = TESTS.map(t => `
     <div class="test-row"><span>${t.label}</span>
       <div class="combo" data-fixed="testResult">
-        <input type="text" class="combo-input" id="test_${t.key}Input" placeholder="لم يُفحص" autocomplete="off">
+        <input type="text" readonly class="combo-input" id="test_${t.key}Input" placeholder="لم يُفحص" autocomplete="off">
         <div class="combo-panel seg test-seg">
           <button type="button" data-seg="test_${t.key}" data-value="لم يُفحص" data-tone="none">لم يُفحص</button>
           <button type="button" data-seg="test_${t.key}" data-value="سلبي" data-tone="ok">✓ سلبي</button>
@@ -2511,6 +2516,7 @@ $('#donorForm').addEventListener('click', e => {
   if (btn.dataset.seg.indexOf('test_') === 0) updateAutoStatus();
   const box = comboBox(btn);
   if (box) closeCombo(box);
+  try { jumpNextField(box ? comboInput(box) : null); } catch (e) {}
 });
 // Blood-type grid: show how many donors already have each type (like the web page).
 function updateBloodGridCounts() {
@@ -4452,11 +4458,11 @@ async function checkWebUpdate() {
       const nb = buildOf(pendingPageText);
       if (el) el.innerHTML = 'تتوفر نسخة جديدة' + (nb ? ' (إصدار <b>' + esc(nb) + '</b>)' : '') + '. اضغط «تطبيق التحديث الآن». بياناتك المحفوظة تبقى كما هي.';
       if (dl) { dl.style.display = ''; dl.textContent = '⬇️ تطبيق التحديث الآن'; dl.onclick = applyWebUpdate; }
-      if (hb) hb.textContent = '⬆ تحديث متوفر';
+      if (hb) { hb.textContent = '⬆ تحديث متوفر'; hb.style.display = isListAdmin() ? '' : 'none'; }
     } else {
       if (el) el.textContent = 'التطبيق محدَّث — لديك أحدث نسخة (' + APP_VERSION + ').';
       if (dl) dl.style.display = 'none';
-      if (hb) hb.textContent = '⬆ تحديث التطبيق';
+      if (hb) { hb.textContent = '⬆ تحديث التطبيق'; hb.style.display = 'none'; }
     }
   } catch (err) {
     if (el) el.textContent = 'تعذّر التحقق من التحديث: ' + (err.message || '');
@@ -4469,7 +4475,7 @@ async function applyWebUpdate() {
     await pageCachePut(pendingPageText);
     try { const nb = buildOf(pendingPageText); if (isListAdmin() && nb && window.FB && FB.rtRelease) await Promise.race([FB.rtRelease(nb), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
     pendingPageText = null;
-    const hb0 = $('#btnHeaderUpdate'); if (hb0) hb0.textContent = '⬆ تحديث التطبيق';
+    const hb0 = $('#btnHeaderUpdate'); if (hb0) { hb0.textContent = '⬆ تحديث التطبيق'; hb0.style.display = 'none'; }
     if (el) el.textContent = 'تم التحديث، جارٍ إعادة التشغيل…';
     setTimeout(() => location.reload(), 400);
   } catch (e) { if (el) el.textContent = 'تعذّر حفظ التحديث على الجهاز: ' + (e.message || ''); }
@@ -4478,7 +4484,7 @@ if (window.PAGE_LOADER) {
   // quiet check a few seconds after start: only marks the header button
   setTimeout(() => {
     if (navigator.onLine === false) return;
-    webUpdateAvailable(false).then(has => { const hb = $('#btnHeaderUpdate'); if (hb) hb.textContent = has ? '⬆ تحديث متوفر' : '⬆ تحديث التطبيق'; }).catch(() => {});
+    webUpdateAvailable(false).then(has => { const hb = $('#btnHeaderUpdate'); if (hb) { const show = !!(has && isListAdmin()); hb.style.display = show ? '' : 'none'; if (show) hb.textContent = '⬆ تحديث متوفر'; } }).catch(() => {});
   }, 8000);
 }
 async function checkForUpdate() {
@@ -5471,7 +5477,7 @@ function renderPrepared() {
   const sorted = units.slice().sort((a, b) => (a.expiryDate || '9999') < (b.expiryDate || '9999') ? -1 : 1);
   tbl.innerHTML = '<table class="preview"><tr><th>المشتق</th><th>الفصيلة</th><th>باركود الكيس</th><th>المتبرع</th><th>مصروف إلى (من جهز)</th><th>تاريخ الفصل</th><th>تاريخ الانتهاء</th><th>مكان الخزن</th><th>الحالة</th><th></th></tr>' +
     sorted.map(u => '<tr><td>' + esc(u.type) + '</td><td>' + esc(u.blood) + '</td><td dir="ltr">' + esc(u.bagBarcode) + '</td><td>' + esc(u.donorName) + '</td><td>' + esc(u.status === 'مصروف' ? ((u.issuedParty || u.hospital || '') + (u.issuedTo ? ' — ' + u.issuedTo : '')) : '') + '</td><td dir="ltr">' + esc(u.separationDate) + '</td><td dir="ltr">' + esc(u.expiryDate || '—') + (isNearExpiry(u) ? ' ⏰' : '') + '</td><td>' + esc(u.storage || '—') + '</td>' +
-      '<td><div class="combo combo-small" data-list="componentStatus"><input type="text" class="combo-input" value="' + esc(effectiveStatus(u)) + '" autocomplete="off" data-comp-status-id="' + u.id + '"><div class="combo-panel"></div><input type="hidden" class="comp-status-input" data-comp-id="' + u.id + '" value="' + esc(u.status) + '"></div></td>' +
+      '<td><div class="combo combo-small" data-list="componentStatus"><input type="text" readonly class="combo-input" value="' + esc(effectiveStatus(u)) + '" autocomplete="off" data-comp-status-id="' + u.id + '"><div class="combo-panel"></div><input type="hidden" class="comp-status-input" data-comp-id="' + u.id + '" value="' + esc(u.status) + '"></div></td>' +
       '<td><button type="button" data-comp-issue="' + u.id + '"' + (effectiveStatus(u) === 'متاح' ? '' : ' disabled') + '>📤 صرف</button> <button type="button" data-comp-del="' + u.id + '">🗑️</button></td></tr>').join('') + '</table>';
 }
 // Prepared-components report: counts per type / blood / status over the
