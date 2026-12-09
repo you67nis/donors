@@ -896,8 +896,8 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <p><b>ز3) أعمدة الاستيراد والتصدير (26 عموداً).</b> كل ملف تصدير او نسخة احتياطية فيه: الاسم، المواليد، فصيلة الدم، الهاتف، العنوان، تاريخ التبرع، مصاب او غير مصاب، نتائج الفحوصات الخمسة، المدخل، نوع التبرع، مقبول أم مرفوض، باركود الكيس، دائرة الصحة، المصرف أو المركز، الجنس، نوع الرفض، سبب الرفض، تاريخ انتهاء الرفض، الحملة، نوع الكيس، أنواع الأكياس حسب التبرع، سبب الفشل. نفس الأعمدة تُقرأ عند الاستيراد، فالملف المصدَّر يرجع كما هو.</p>
       <p><b>ز4) استيراد المصابين فقط.</b> بتبويب «استيراد / تصدير» علّم «استيراد المصابين فقط» قبل الاستيراد: يُستورد فقط من نتيجته «إيجابي» او عموده «مصاب او غير مصاب» = مصاب، والباقي يُتخطى. المعاينة تعرض: صفوف الملف، المصابون، المتخطّون. منع التكرار نفسه (الهاتف او الباركود او الاسم + المواليد).</p>
       <p><b>ز6) فلاتر الاستيراد والتصدير.</b> أعلى تبويب «استيراد / تصدير» ثلاثة فلاتر اختيارية: فترة تاريخ التبرع، قائمة المصرف / المركز، وقائمة «فلتر بقيمة معينة» (اختر الحقل ثم القيمة، مثل الفصيلة أو الجنس أو نوع التبرع أو الحملة أو الحالة مصاب/غير مصاب). تُطبَّق على التصدير (يُصدَّر المطابقون فقط) وعلى الاستيراد (يُستورد المطابقون فقط، ومعها «المصابين فقط» إن علّمتها). بدون فلاتر = كل البيانات. النسخة الاحتياطية الكاملة لا تتأثر بالفلاتر.</p>
-      <p><b>ز7) إزالة المكررين.</b> بتبويب «قاعدة البيانات المشتركة» (للمدير) قسم «إزالة المتبرعين المكررين»: اضغط «معاينة» ثم «حذف المكررات». يُبقي نسخة واحدة لكل متبرع مع كل تبرعاته ويحذف الزائد.</p>
-      <p><b>ز8) حذف المتبرعين المحددين.</b> للمدير: بتبويب «قائمة المتبرعون» ضع علامة ✓ على كل متبرع (أو «تحديد الكل»). عند وجود تحديد يظهر زر «حذف المحددين». الضغط عليه ينقلك لقسم «تنظيف البيانات» ويحسب العدد تلقائياً؛ اكتب العبارة «احذف N» الظاهرة ثم اضغط «حذف نهائي» فيُحذفون نهائياً من القاعدة ومن كل الأجهزة (تصدير نسخة احتياطية قبلها اختياري). من أصيب بأي وقت يبقى دائماً حتى مع تحديد الكل.</p>
+      <p><b>ز7) منع التكرار تلقائياً.</b> البرنامج يمنع أصلاً تسجيل متبرع بنفس رقم الهاتف أو نفس الباركود — يتحقق من الجهاز ومن القاعدة المشتركة معاً — والمزامنة لا ترفع ولا تنزّل مكررات. من يوجد سابقاً يُفتح سجله لإضافة تبرع جديد بدل إنشاء نسخة ثانية.</p>
+      <p><b>ز8) حذف المتبرعين المحددين.</b> للمدير: بتبويب «قائمة المتبرعون» ضع علامة ✓ على كل متبرع (أو «تحديد الكل»). عند وجود تحديد يظهر زر «حذف المحددين». الضغط عليه يعرض تأكيداً واحداً بالعدد، وعند الموافقة يُحذفون مباشرة ونهائياً من القاعدة المشتركة ومن كل الأجهزة. من أصيب بأي وقت يبقى دائماً حتى مع تحديد الكل.</p>
       <p><b>ز9) صورة الشعار.</b> مربع صغير بأعلى التطبيق: اضغط عليه واختر صورة من المعرض في أي وقت (واضغط مطولاً لإزالتها). الصورة تُصغَّر تلقائياً وتبقى محفوظة على الجهاز. إذا غيّرها المدير تنتقل لكل أجهزة الموظفين عند المزامنة. أما غير المدير فتتغير صورته على جهازه فقط.</p>
       <p><b>ز14) إنشاء حساب موظف.</b> للمدير: بقسم «المستخدمون» بطاقة «إنشاء حساب موظف»: الاسم، اسم المستخدم، كلمة المرور، دائرة الصحة والمصرف، والصلاحيات (مدخل أو عرض فقط). الحساب يشتغل مباشرة بدون موافقة، والمصرف يتثبت له تلقائياً ويدخل على كل سجلاته. أعطِ الموظف اسم المستخدم وكلمة المرور، ويكدر يغيّر كلمته من «تغيير كلمة المرور». تعدّل صلاحياته بعدين من القائمة.</p>
       <p><b>ز13) قائمة العناوين.</b> «العنوان» صار قائمة بتبويب «القوائم» (إضافة، حذف، تتزامن). بالاستمارة تطلع العناوين كاقتراحات وتكدر تكتب عنواناً جديداً. زر «اجلب العناوين...» ينقل العناوين الموجودة بالسجلات للقائمة.</p>
@@ -1626,7 +1626,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-09.1333';
+const BUILD_ID = '2026-12-09.1352';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -3237,7 +3237,7 @@ document.addEventListener('click', e => {
   else if (t.id === 'selDelete') {
     if (!isListAdmin() || !selKeys.size) return;
     const total = load().filter(d => syncKey(d.phone, d.name)).length;
-    if (window.PurgeSelected) window.PurgeSelected(Array.from(selKeys), selKeys.size >= total);
+    if (window.PurgeSelectedNow) window.PurgeSelectedNow(Array.from(selKeys), selKeys.size >= total);
   }
 });
 function renderList() {
@@ -4468,6 +4468,8 @@ async function applyWebUpdate() {
   try {
     await pageCachePut(pendingPageText);
     try { const nb = buildOf(pendingPageText); if (isListAdmin() && nb && window.FB && FB.rtRelease) await Promise.race([FB.rtRelease(nb), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
+    pendingPageText = null;
+    const hb0 = $('#btnHeaderUpdate'); if (hb0) hb0.textContent = '⬆ تحديث التطبيق';
     if (el) el.textContent = 'تم التحديث، جارٍ إعادة التشغيل…';
     setTimeout(() => location.reload(), 400);
   } catch (e) { if (el) el.textContent = 'تعذّر حفظ التحديث على الجهاز: ' + (e.message || ''); }
@@ -4476,7 +4478,7 @@ if (window.PAGE_LOADER) {
   // quiet check a few seconds after start: only marks the header button
   setTimeout(() => {
     if (navigator.onLine === false) return;
-    webUpdateAvailable(false).then(has => { const hb = $('#btnHeaderUpdate'); if (has && hb) hb.textContent = '⬆ تحديث متوفر'; }).catch(() => {});
+    webUpdateAvailable(false).then(has => { const hb = $('#btnHeaderUpdate'); if (hb) hb.textContent = has ? '⬆ تحديث متوفر' : '⬆ تحديث التطبيق'; }).catch(() => {});
   }, 8000);
 }
 async function checkForUpdate() {
@@ -7275,48 +7277,10 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     '<div class="actions"><button id="pgExport" disabled>2) تصدير نسخة كاملة (إكسل + JSON)</button></div><div id="pgExpMsg" class="hint"></div>' +
     '<label class="chk"><input type="checkbox" id="pgTick" disabled> فتحت الملف المصدَّر وتأكدت أنه سليم</label>' +
     '<label>3) اكتب العبارة للتأكيد: <b id="pgPhrase" dir="auto"></b> <input type="text" id="pgType" disabled autocomplete="off"></label>' +
-    '<div class="actions"><button id="pgGo" disabled>🗑️ حذف نهائي</button></div><div id="pgRes" class="hint"></div>' +
-    '<hr><h3>🧹 إزالة مكررات نفس الهاتف</h3>' +
-    '<p class="hint">يبحث في القاعدة المشتركة عن صفوف بنفس رقم الهاتف، يبقي أحدثها ويحذف الباقي نهائياً، ثم يزيل المكررات من هذا الجهاز (يبقى السجل الأكثر تبرعات). نفّذه مرة واحدة بعد تحديث كل الأجهزة.</p>' +
-    '<div class="actions"><button id="pgDedupe">🔎 فحص المكررات وإزالتها</button></div><div id="pgDedupeOut" class="hint"></div>';
+    '<div class="actions"><button id="pgGo" disabled>🗑️ حذف نهائي</button></div><div id="pgRes" class="hint"></div>';
   tab.appendChild(box);
 
   let pv = null, exported = false, busy = false;
-  box.querySelector('#pgDedupe').addEventListener('click', async () => {
-    if (!requireManager('إزالة المكررات') || busy) return;
-    busy = true;
-    const out = box.querySelector('#pgDedupeOut');
-    try {
-      out.textContent = 'جارٍ فحص القاعدة المشتركة…';
-      const res = await callBridgeAsync('sheetsGetRowsIds', 'المتبرعون!A2:Z');
-      if (!res || res.status !== 'ok') throw new Error((res && res.message) || 'تعذّرت قراءة القاعدة');
-      const groups = {};
-      (res.rows || []).forEach(r => { const k = syncKey(r.cells[3], r.cells[0]); if (k) (groups[k] = groups[k] || []).push(r); });
-      const dupGroups = Object.values(groups).filter(g => g.length > 1);
-      const delIds = [];
-      dupGroups.forEach(g => { g.sort((a, b) => (b.ts || 0) - (a.ts || 0)); g.slice(1).forEach(r => delIds.push(r.id)); });
-      const list = load();
-      const seen = {}; const keep = []; let localDups = 0;
-      list.forEach(d => {
-        const k = syncKey(d.phone, d.name);
-        if (k && seen[k]) {
-          localDups++;
-          const a = seen[k];
-          if ((d.donations || []).length > (a.donations || []).length) { keep[keep.indexOf(a)] = d; seen[k] = d; }
-        } else { if (k) seen[k] = d; keep.push(d); }
-      });
-      if (!delIds.length && !localDups) { out.textContent = 'لا توجد مكررات — القاعدة وهذا الجهاز نظيفان.'; return; }
-      if (!confirm('وُجد ' + dupGroups.length + ' مجموعة مكررة في القاعدة (' + delIds.length + ' صف سيُحذف نهائياً) و' + localDups + ' مكرر على هذا الجهاز. أكمل؟')) { out.textContent = 'أُلغيت العملية.'; return; }
-      out.textContent = 'جارٍ الحذف…';
-      if (delIds.length) { const r2 = await callBridgeAsync('sheetsDeleteIds', 'donors', JSON.stringify(delIds)); if (!r2 || r2.status !== 'ok') throw new Error((r2 && r2.message) || 'فشل حذف صفوف القاعدة'); }
-      if (localDups) save(keep);
-      try { if (window.FB && FB.dropSmall) FB.dropSmall('donors'); } catch (e) {}
-      auditLog('إزالة مكررات نفس الهاتف', 'حُذف ' + delIds.length + ' صف مكرر من القاعدة و' + localDups + ' مكرر من هذا الجهاز');
-      renderAll();
-      out.textContent = 'تم: حُذف ' + delIds.length + ' صف مكرر من القاعدة و' + localDups + ' مكرر من هذا الجهاز. بقية الأجهزة تتنظف عند أول مزامنة لها.';
-    } catch (e) { out.textContent = 'تعذّر: ' + (e.message || e); }
-    finally { busy = false; }
-  });
   const arDigits = s => String(s || '').replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776));
   const phrase = () => pv ? 'احذف ' + pv.total : '';
   function getRule() {
@@ -7378,10 +7342,10 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     });
     return c;
   }
-  async function compute() {
+  async function compute(rule0) {
     try { window.FB.forceNext(); } catch (e) { /* ignore */ }
     await doSync(true); // applies earlier purges first and uploads unsynced donors
-    const rule = getRule();
+    const rule = rule0 || getRule();
     const ar = await callBridgeAsync('sheetsGetRowsIds', 'الأرشيف!A2:V');
     const dd = await callBridgeAsync('sheetsGetRowsIds', 'المتبرعون!A2:Z');
     if (ar.status !== 'ok' || dd.status !== 'ok') throw new Error('تعذّرت قراءة القاعدة المشتركة');
@@ -7492,13 +7456,48 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     } finally { busy = false; updateGo(); }
   });
 
+  // One-tap selection delete: tick -> delete -> single confirm -> done.
+  window.PurgeSelectedNow = async function (keys, everyone) {
+    if (getAuth().role !== 'admin') { toast('حذف المتبرعين للمدير فقط'); return; }
+    if (!everyone && !keys.length) return;
+    if (!syncSignedIn()) { toast('الحذف يحتاج تسجيل دخول واتصال بالإنترنت'); return; }
+    if (!confirm(everyone ? 'حذف نهائي: كل المتبرعين من القاعدة المشتركة ومن كل الأجهزة (المصابون يبقون دائماً). متأكد؟' : 'حذف نهائي: ' + keys.length + ' متبرع محدد من القاعدة المشتركة ومن كل الأجهزة (المصاب بينهم يبقى). متأكد؟')) return;
+    toast('جارٍ الحذف…');
+    try {
+      const rule = everyone ? { kind: 'all', keepInfected: true, blankNames: false } : { kind: 'sel', sel: keys.slice().sort(), keepInfected: true, blankNames: false };
+      const old = await compute(rule);
+      if (old.tooBig) { toast('العدد كبير لمرة واحدة — استخدم قسم «تنظيف البيانات» بتبويب القاعدة'); return; }
+      if (!old.ops) { toast('لا يوجد ما يُحذف (المحددون مصابون أو محذوفون أصلاً)'); return; }
+      const id = 'p' + Date.now().toString(36);
+      auditLog('حذف محددين - بدء', 'قاعدة: ' + JSON.stringify(old.rule) + ' — حذف كلي ' + old.donors.del.length + ' وتعديل ' + old.donors.trim.length + ' — معرف ' + id);
+      try { await syncAudit(); } catch (e) { /* uploaded later */ }
+      const CH = 1000, nch = Math.ceil(old.keyList.length / CH);
+      const rowsM = [];
+      for (let i = 0; i < nch; i++) rowsM.push(['PURGEKEYS', id, String(i), JSON.stringify(old.keyList.slice(i * CH, (i + 1) * CH))]);
+      rowsM.push(['PURGE', id, JSON.stringify(old.rule), new Date().toISOString(), String(nch)]);
+      const mk = await sheetsAppendRange('الإعدادات!A:E', rowsM);
+      if (!mk || mk.status !== 'ok') throw new Error('تعذّر كتابة العلامة، لم يُحذف شيء: ' + ((mk && mk.message) || ''));
+      const call = async (m, slug, arr) => { if (!arr.length) return; const r = await callBridgeAsync(m, slug, JSON.stringify(arr)); if (r.status !== 'ok') throw new Error(r.message || 'فشل'); };
+      await call('sheetsUpdateIds', 'donors', old.donors.trim);
+      await call('sheetsUpdateIds', 'archive', old.arch.trim);
+      await call('sheetsDeleteIds', 'donors', old.donors.del.map(x => x.id));
+      await call('sheetsDeleteIds', 'archive', old.arch.del.map(x => x.id));
+      await call('sheetsUpdateIds', 'components', old.units);
+      applyLocal(old.rule, null, new Set(old.keyList));
+      const ap = applied(); ap.push(id); setApplied(ap);
+      auditLog('حذف محددين - انتهاء', 'حُذف ' + old.donors.del.length + ' وعُدّل ' + old.donors.trim.length + ' (المتبرعون)، حُذف ' + old.arch.del.length + ' وعُدّل ' + old.arch.trim.length + ' (الأرشيف) — معرف ' + id);
+      try { await syncAudit(); } catch (e) { /* later */ }
+      try { selKeys.clear(); } catch (e) { /* ignore */ }
+      renderAll();
+      toast('تم. حُذف ' + old.donors.del.length + ' متبرع نهائياً من القاعدة المشتركة، ويُحذف من بقية الأجهزة عند أول مزامنة');
+    } catch (e) {
+      toast('لم يكتمل الحذف: ' + (e.message || '') + ' — أعد المحاولة');
+    }
+  };
+
 
   // ---- remove duplicate donors (same key repeated), admin only ----
-  const dbox = document.createElement('div');
-  dbox.className = 'io-box'; dbox.id = 'dedupBox'; dbox.style.display = 'none';
-  dbox.innerHTML = '<h3>🧽 إزالة المتبرعين المكررين (المدير فقط)</h3><p class="hint">يجمع نفس المتبرع المكرر (نفس الهاتف، أو نفس الاسم والنص إذا الهاتف بلا أرقام) ويُبقي نسخة واحدة بكل تبرعاته، ويحذف الباقي من القاعدة المشتركة ومن هذا الجهاز. اضغط «معاينة» أولاً.</p>' +
-    '<button id="ddPreview">معاينة</button> <button id="ddGo" class="danger" disabled>حذف المكررات</button><div id="ddOut"></div>';
-  tab.appendChild(dbox);
+  const dbox = null; // P27: duplicate-removal UI removed (user request 2026-12-09)
   let ddPlan = null;
   const ddKey = d => syncKey(d.phone, d.name) || ('n:' + normPersonName(d.name) + '|' + (d.birthdate || ''));
   async function ddCompute() {
@@ -7520,7 +7519,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     });
     return { total: dd.rows.length, del, upd, names };
   }
-  $('#ddPreview').addEventListener('click', async () => {
+  if ($('#ddPreview')) $('#ddPreview').addEventListener('click', async () => {
     const out = $('#ddOut'); out.textContent = 'جارٍ الفحص…'; $('#ddGo').disabled = true;
     try {
       ddPlan = await ddCompute();
@@ -7528,7 +7527,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
       $('#ddGo').disabled = !ddPlan.del.length;
     } catch (e) { out.textContent = 'تعذّر: ' + (e.message || ''); }
   });
-  $('#ddGo').addEventListener('click', async () => {
+  if ($('#ddGo')) $('#ddGo').addEventListener('click', async () => {
     if (!ddPlan || !ddPlan.del.length) return;
     const out = $('#ddOut'); $('#ddGo').disabled = true; out.textContent = 'جارٍ الحذف…';
     try {
@@ -7547,7 +7546,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     } catch (e) { out.textContent = 'لم يكتمل: ' + (e.message || ''); }
   });
 
-  function show() { dbox.style.display = (getAuth().status === 'signed_in' && getAuth().role === 'admin') ? '' : 'none'; box.style.display = (getAuth().status === 'signed_in' && getAuth().role === 'admin') ? '' : 'none'; }
+  function show() { box.style.display = (getAuth().status === 'signed_in' && getAuth().role === 'admin') ? '' : 'none'; }
   setInterval(show, 1500); show();
 })();
 
