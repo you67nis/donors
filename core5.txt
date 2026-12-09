@@ -123,11 +123,14 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
 .blood-opt.selected{background:var(--accent);color:#fff;border-color:var(--accent)}
 .blood-opt.selected small{color:#fecaca}
 .blood-opt:disabled{opacity:.55;cursor:not-allowed}
-/* barcode field + scan button */
-.barcode-row{display:flex;gap:8px;align-items:stretch}
-.barcode-row input{flex:1;min-width:0;margin:0}
-.scan-btn{white-space:nowrap;padding:7px 12px;font-size:13px;font-weight:900;background:#fff;border-color:var(--accent);color:var(--accent);border-radius:8px;flex:none}
+/* barcode field + scan button: always one row — the input grows from a zero
+   basis so it can never push the scan button off the row on narrow phones */
+.barcode-row{display:flex;gap:8px;align-items:stretch;max-width:100%}
+.barcode-row input{flex:1 1 0;min-width:0;margin:0}
+.scan-btn{white-space:nowrap;padding:7px 12px;font-size:13px;font-weight:900;background:#fff;border-color:var(--accent);color:var(--accent);border-radius:8px;flex:0 0 auto}
 .scan-btn:active{background:var(--surface-alt)}
+.filters .barcode-row{flex:1 1 100%;min-width:0}
+@media (max-width:400px){.scan-btn{padding:7px 8px;font-size:12px}}
 /* barcode scanner overlay */
 .scan-overlay{position:fixed;inset:0;background:rgba(15,23,42,.78);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
 .scan-box{background:#fff;border-radius:16px;padding:16px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.35)}
@@ -532,8 +535,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <h3>فصل كيس جديد</h3>
       <p>اختر الكيس بالباركود (مسحاً بالكاميرا أو كتابة) فيظهر المتبرع، ثم اضغط على أنواع المنتجات المراد إنتاجها من الكيس — كل نوع تضغطه يُضاف فوراً كوحدة مشتق: الكمية 1، وتاريخ الانتهاء يُحسب تلقائياً من تاريخ الفصل، والحالة متاح.</p>
       <div class="filters">
-        <label>باركود الكيس <input id="sepBarcode" inputmode="text" dir="ltr" style="text-align:right" autocomplete="off" placeholder="امسح الباركود أو اكتبه"></label>
-        <button id="sepScanBtn" class="scan-btn">📷 مسح</button>
+        <label style="flex:1 1 100%">باركود الكيس <span class="barcode-row"><input id="sepBarcode" inputmode="text" dir="ltr" style="text-align:right" autocomplete="off" placeholder="امسح الباركود أو اكتبه"><button type="button" id="sepScanBtn" class="scan-btn">📷 مسح</button></span></label>
         <label>تاريخ الفصل <input type="date" id="sepDate"></label>
         <label>مكان الخزن (اختياري) <input id="sepStorage" list="dl-storage" autocomplete="off" placeholder="مثال: ثلاجة 1"></label>
       </div>
@@ -1676,7 +1678,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-10.2100';
+const BUILD_ID = '2026-12-10.2101';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -3036,12 +3038,22 @@ function selectReturningDonor(d) {
   const f = $('#donorForm');
   ['name','birthdate','blood','phone','address'].forEach(k => { if (f.elements[k]) f.elements[k].value = d[k] || ''; });
   if (f.elements['donationDate']) f.elements['donationDate'].value = '';
-  TESTS.forEach(t => { if (f.elements['test_' + t.key]) f.elements['test_' + t.key].value = (d.tests && d.tests[t.key]) || 'لم يُفحص'; });
-  if (f.elements['donationType']) f.elements['donationType'].value = d.donationType || '';
-  if (f.elements['bagType']) f.elements['bagType'].value = d.bagType || '';
-  if (f.elements['failReason']) f.elements['failReason'].value = d.failReason || '';
-  setDonationFlags(d);
-  if (f.elements['accepted']) f.elements['accepted'].value = d.accepted || '';
+  // كل تبرع جديد يبدأ بحقول فارغة: لا تنتقل قيم التبرع السابق (نوع التبرع،
+  // نوع الكيس، Hb، زيادة، المشتقات، الحملة) ولا نتائج الفحوصات السابقة إلى
+  // التبرع الجديد — كل تبرع يُفحص من جديد. (المصاب لا يصل إلى هنا أصلاً:
+  // فحص الأهلية يمنع تبرعه، فلا خطر من مسح نتائجه الموجبة.)
+  TESTS.forEach(t => { if (f.elements['test_' + t.key]) f.elements['test_' + t.key].value = 'لم يُفحص'; });
+  if (f.elements['donationType']) f.elements['donationType'].value = '';
+  if (f.elements['bagType']) f.elements['bagType'].value = '';
+  if (f.elements['failReason']) f.elements['failReason'].value = '';
+  setDonationFlags({});
+  if (f.elements['accepted']) f.elements['accepted'].value = '';
+  if (f.elements['campaign']) f.elements['campaign'].value = '';
+  if ($('#hbInput')) $('#hbInput').value = '';
+  if ($('#returnBagBarcode')) $('#returnBagBarcode').value = '';
+  if ($('#compYN')) $('#compYN').value = 'لا';
+  $$('#compList .compKey').forEach(c => { c.checked = false; });
+  syncCompVisibility();
   if (f.elements['barcode']) f.elements['barcode'].value = d.barcode || '';
   if (f.elements['gender']) f.elements['gender'].value = d.gender || '';
   if (f.elements['rejectionType']) f.elements['rejectionType'].value = d.rejectionType || '';
@@ -3404,14 +3416,22 @@ async function startBarcodeScanFor(inputEl, onDone) {
   }
   const overlay = $('#scanOverlay');
   const video = $('#scanVideo');
+  const hint = overlay ? overlay.querySelector('.hint') : null;
+  // Show the overlay right away so the first tap gives visible feedback even
+  // while the browser is still waiting on the camera-permission answer.
+  overlay.style.display = '';
+  if (hint) hint.textContent = 'جاري تشغيل الكاميرا…';
   try {
-    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    try { scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); }
+    catch (e1) { scanStream = await navigator.mediaDevices.getUserMedia({ video: true }); } // some WebViews reject facingMode
   } catch (err) {
+    overlay.style.display = 'none';
+    if (hint) hint.textContent = 'وجّه الكاميرا نحو الباركود الموجود على الكيس.';
     toast('تعذّر فتح الكاميرا — تأكد من السماح بالكاميرا للتطبيق، أو اكتب الباركود يدوياً');
     return;
   }
+  if (hint) hint.textContent = 'وجّه الكاميرا نحو الباركود الموجود على الكيس.';
   scanActive = true;
-  overlay.style.display = '';
   video.srcObject = scanStream;
   try { const p = video.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
   try { scanDetector = new window.BarcodeDetector({ formats: BARCODE_FORMATS }); }
@@ -3605,7 +3625,7 @@ function latinDigits(s) { return String(s ?? '').replace(/[٠-٩]/g, c => String
 function searchTexts(d, field) {
   const bags = Array.from(new Set(Object.values(d.bagHist || {}).concat([d.bagType]).filter(Boolean)));
   const m = {
-    name: [d.name], phone: [d.phone], barcode: [d.barcode], blood: [d.blood], campaign: [d.campaign], bag: bags,
+    name: [d.name], phone: [d.phone], barcode: [d.barcode].concat(Object.values(d.bagBarHist || {})), blood: [d.blood], campaign: [d.campaign], bag: bags,
     donationType: [d.donationType, decisionLabel(d)], address: [d.address], enteredBy: [d.enteredBy],
     date: normalizeDonations(d.donations || d.lastDonation).concat([d.birthdate]), fail: [d.failReason, d.rejectionReason, d.rejectionType],
     inf: isInfected(d) ? [infectionNames(d), 'مصاب'] : [], bank: [d.bloodBank, d.healthDirectorate],
@@ -3620,10 +3640,13 @@ function matchQuery(d, q, blood, infection, gender, field) {
     const hay = texts.map(x => normPersonName(x)).join(' | ');
     const digits = texts.map(x => normalizePhone(x)).filter(Boolean).join(' | ');
     const rawHay = texts.join(' | ').toLowerCase();
+    const bars = [d.barcode].concat(Object.values(d.bagBarHist || {})).filter(Boolean).map(normalizeBarcode);
     const toks = /^[\d\s+\-]+$/.test(q) ? [q.replace(/[\s\-]/g, '')] : q.split(/\s+/); // a phone typed with spaces stays one word
     const ok = toks.every(w => {
       const nw = normPersonName(w);
       if (hay.includes(nw) || rawHay.includes(w.toLowerCase())) return true;
+      const nb = normalizeBarcode(w);
+      if (nb && bars.includes(nb)) return true;
       const nd = /^[\d+\-]+$/.test(w) ? normalizePhone(w) : '';
       return !!nd && digits.includes(nd);
     });
@@ -3706,7 +3729,7 @@ function switchTab(name) {
 $$('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 $('#qField').innerHTML = SEARCH_FIELDS.map(x => `<option value="${x[0]}">${x[1]}</option>`).join('');
 ['q','qBlood','qGender','qField'].forEach(id => $('#' + id).addEventListener('input', renderSearch));
-$('#qScanBtn').addEventListener('click', () => startBarcodeScanFor($('#q')));
+$('#qScanBtn').addEventListener('click', () => startBarcodeScanFor($('#q'), () => renderSearch()));
 ['infType','infBlood','infQ','infBank'].forEach(id => $('#' + id).addEventListener('input', renderInfected));
 
 // ---------- returning donor flow listeners ----------
@@ -4925,6 +4948,7 @@ function groupCounts(donors, keyFn) {
 function buildQueryReport(donors, from, to, filters) {
   const inf = donors.filter(isInfected);
   const rejected = donors.filter(d => decisionLabel(d) === 'مرفوض');
+  const pps = pipePeriodStats(donors, from, to);
   const reasonMap = {};
   rejected.forEach(d => { const r = (d.rejectionReason || '').trim() || 'بدون سبب'; reasonMap[r] = (reasonMap[r] || 0) + 1; });
   return {
@@ -4943,6 +4967,12 @@ function buildQueryReport(donors, from, to, filters) {
     rejectedNoType: rejected.filter(d => !(d.rejectionReason || '').trim()).length,
     byReason: Object.entries(reasonMap).sort((a, b) => b[1] - a[1]),
     byTest: TESTS.map(t => [t.label, donors.filter(d => d.tests && d.tests[t.key] === 'إيجابي').length]),
+    bagsTotal: pps.total,
+    byStage: [['بانتظار الفحص', pps.stage['بانتظار الفحص'] || 0], ['بانتظار الفصل', pps.stage['بانتظار الفصل'] || 0], ['مفصول', pps.stage['مفصول'] || 0], ['متلف', pps.stage['متلف'] || 0]].filter(x => x[1] > 0),
+    byDiscardReason: Object.entries(pps.discardReasons).sort((a, b) => b[1] - a[1]),
+    extraDon: pps.extra,
+    hbCount: pps.hbVals.length,
+    hbAvg: pps.hbVals.length ? Math.round(pps.hbVals.reduce((a, x) => a + x, 0) / pps.hbVals.length * 10) / 10 : null,
     byDirectorate: groupCounts(donors, d => d.healthDirectorate),
     byBloodBank: groupCounts(donors, d => d.bloodBank),
   };
@@ -4961,6 +4991,9 @@ function queryReportHtml(rep) {
   html += section('داخل المرفوضين — أسباب الرفض', rep.byReason.length ? rep.byReason.map(x => chip(x[0], x[1])).join('') : '<span class="hint">لا يوجد مرفوضون</span>');
   html += section('حسب دائرة الصحة', rep.byDirectorate.map(x => chip(x[0], x[1])).join('') || '<span class="hint">لا يوجد متبرعون</span>');
   html += section('حسب المصرف / المركز', rep.byBloodBank.map(x => chip(x[0], x[1])).join('') || '<span class="hint">لا يوجد متبرعون</span>');
+  html += section('أكياس تبرعات الفترة حسب المرحلة', chip('الأكياس', rep.bagsTotal) + rep.byStage.map(x => chip(x[0], x[1])).join(''));
+  html += section('الأكياس المتلفة — الأسباب', rep.byDiscardReason.length ? rep.byDiscardReason.map(x => chip(x[0], x[1])).join('') : '<span class="hint">لا توجد أكياس متلفة في الفترة</span>');
+  html += section('Hb والزيادة', chip('تبرعات «زيادة»', rep.extraDon) + chip('Hb مُقاس', rep.hbCount) + (rep.hbAvg != null ? chip('معدل Hb', rep.hbAvg) : ''));
   if (rep.donors.length) {
     // The dates column shows the donor's FULL donation history (all dates,
     // oldest first) — a donor is in the query because at least one of their
@@ -5097,6 +5130,9 @@ function queryReportSections(rep) {
   s.push(['داخل المرفوضين — أسباب الرفض', rep.byReason]);
   s.push(['حسب دائرة الصحة', rep.byDirectorate]);
   s.push(['حسب المصرف / المركز', rep.byBloodBank]);
+  s.push(['أكياس تبرعات الفترة حسب المرحلة', [['الأكياس', rep.bagsTotal]].concat(rep.byStage)]);
+  s.push(['الأكياس المتلفة — الأسباب', rep.byDiscardReason]);
+  s.push(['Hb والزيادة', [['تبرعات «زيادة»', rep.extraDon], ['Hb مُقاس', rep.hbCount]].concat(rep.hbAvg != null ? [['معدل Hb', rep.hbAvg]] : [])]);
   return s;
 }
 // Full report rows for the xlsx export: header lines + every breakdown
@@ -5701,6 +5737,35 @@ function pipeSaveTests(id, dt) {
   toast(code.indexOf('+') >= 0 ? '⚠️ فحص موجب — أُتلف الكيس وسُجّل المتبرع مصاباً' : 'حُفظت الفحوصات');
   renderPipeline();
 }
+// ---------- إحصائيات مسار الأكياس ----------
+function hbFor(d, dt) { const h = (d.hbHist || {})[dt]; if (h != null && h !== '') return h; return (dt === lastDonationDate(d) && d.hbValue) ? d.hbValue : ''; }
+// مرحلة الكيس الحالية لتبرع واحد: متلف (فشل/إصابة/سبب) ← مفصول ← بانتظار الفحص ← بانتظار الفصل.
+function bagStageOf(r, usedBags) {
+  if (r.failed) return { stage: 'متلف', reason: 'فشل' };
+  if (r.disc) return { stage: 'متلف', reason: (r.d.discardReason || '').trim() || 'إصابة' };
+  if (r.th && r.th.indexOf('+') >= 0) return { stage: 'متلف', reason: 'إصابة' };
+  const effBag = r.bag || r.d.barcode || '';
+  if (effBag && usedBags && usedBags.has(normalizeBarcode(effBag))) return { stage: 'مفصول', reason: '' };
+  if (!r.th || r.th.indexOf('.') >= 0) return { stage: 'بانتظار الفحص', reason: '' };
+  return { stage: 'بانتظار الفصل', reason: '' };
+}
+// إحصائية مسار الأكياس لتبرعات فترة معينة (تُصنَّف بحالتها الحالية).
+function pipePeriodStats(donors, from, to) {
+  const usedBags = new Set(loadComponents().map(u => normalizeBarcode(u.bagBarcode || '')).filter(Boolean));
+  const ids = donors ? new Set(donors.map(d => d.id)) : null;
+  const st = { stage: {}, discardReasons: {}, extra: 0, hbVals: [], total: 0 };
+  pipeEntries().forEach(r => {
+    if (ids && !ids.has(r.d.id)) return;
+    if (r.date < from || r.date > to) return;
+    st.total++;
+    const g = bagStageOf(r, usedBags);
+    st.stage[g.stage] = (st.stage[g.stage] || 0) + 1;
+    if (g.stage === 'متلف') { const rr = g.reason || 'بدون سبب'; st.discardReasons[rr] = (st.discardReasons[rr] || 0) + 1; }
+    if (r.extra) st.extra++;
+    const hb = parseFloat(hbFor(r.d, r.date)); if (isFinite(hb)) st.hbVals.push(hb);
+  });
+  return st;
+}
 function renderPipeline() {
   const tbox = $('#pipeTests'); if (!tbox) return;
   const thr = $('#hbThr'); if (thr && document.activeElement !== thr) thr.value = hbThreshold();
@@ -5732,18 +5797,18 @@ function renderPipeline() {
   }).join('') + '</table>' : '<p class="hint">لا توجد أكياس بانتظار الفصل.</p>';
   renderPipeStock();
 }
-function renderPipeStock() {
-  const box = $('#pipeStock'); if (!box) return;
+function stockTableHtml() {
   const types = getList('component');
   const cnt = {};
   loadComponents().filter(u => effectiveStatus(u) === 'متاح').forEach(u => { const k = (u.blood || '؟') + '|' + u.type; cnt[k] = (cnt[k] || 0) + (parseInt(u.quantity, 10) || 1); });
   const rows = getList('blood').map(b => { const cells = types.map(t => cnt[b + '|' + t] || 0); return { b, cells, tot: cells.reduce((a, x) => a + x, 0) }; }).filter(r => r.tot > 0);
-  if (!rows.length) { box.innerHTML = '<p class="hint">لا يوجد رصيد متاح حالياً.</p>'; return; }
+  if (!rows.length) return '<p class="hint">لا يوجد رصيد متاح حالياً.</p>';
   const colTot = types.map((t, i) => rows.reduce((a, r) => a + r.cells[i], 0));
-  box.innerHTML = '<table class="preview"><tr><th>فصيلة الدم</th>' + types.map(t => '<th>' + esc(t) + '</th>').join('') + '<th>المجموع</th></tr>' +
+  return '<table class="preview"><tr><th>فصيلة الدم</th>' + types.map(t => '<th>' + esc(t) + '</th>').join('') + '<th>المجموع</th></tr>' +
     rows.map(r => '<tr><td><b>' + esc(r.b) + '</b></td>' + r.cells.map(c => '<td>' + (c || '') + '</td>').join('') + '<td><b>' + r.tot + '</b></td></tr>').join('') +
     '<tr><td><b>المجموع</b></td>' + colTot.map(c => '<td><b>' + (c || '') + '</b></td>').join('') + '<td><b>' + colTot.reduce((a, x) => a + x, 0) + '</b></td></tr></table>';
 }
+function renderPipeStock() { const box = $('#pipeStock'); if (box) box.innerHTML = stockTableHtml(); }
 // Item 9: name + identity barcode stay locked in edit mode unless the
 // manager granted the «editIdentity» permission (readOnly, so the form
 // still submits the unchanged values).
@@ -6667,6 +6732,7 @@ function renderDashboard() {
   const periodDonors = donors.filter(d => (d.donations || []).some(dt => dt >= from && dt <= to));
   const periodEvents = donors.reduce((n, d) => n + (d.donations || []).filter(dt => dt >= from && dt <= to).length, 0);
   const balance = buildBalanceReport(componentsInPeriod(from, to), from, to);
+  const pps = pipePeriodStats(donors, from, to);
   const allUnits = loadComponents();
   const near = allUnits.filter(u => effectiveStatus(u) === 'متاح' && isNearExpiry(u, today)).sort((a, b) => (a.expiryDate || '') < (b.expiryDate || '') ? -1 : 1);
   const low = lowStockAlerts(allUnits);
@@ -6685,6 +6751,10 @@ function renderDashboard() {
       (todayDonors.length ? '<p>' + todayDonors.map(d => esc(d.name || '') + ' (' + esc(d.blood || '') + ')').join('، ') + '</p>' : '') + '</div>' +
     '<div class="dash-card"><h3>📅 تبرعات الفترة</h3><p class="dash-big">' + periodEvents + '</p><p class="hint">' + periodDonors.length + ' متبرع في الفترة <span dir="ltr">' + esc(from) + ' ← ' + esc(to) + '</span></p></div>' +
     '<div class="dash-card"><h3>🧪 المشتقات في الفترة</h3><p>أُنتج <b>' + balance.produced + '</b> — صُرف <b>' + balance.issued + '</b> — انتهى <b>' + balance.expired + '</b> — متاح <b>' + balance.available + '</b></p></div>' +
+    '<div class="dash-card"><h3>🧪 مسار أكياس الفترة</h3><p>أكياس <b>' + pps.total + '</b> — بانتظار الفحص <b>' + (pps.stage['بانتظار الفحص'] || 0) + '</b> — بانتظار الفصل <b>' + (pps.stage['بانتظار الفصل'] || 0) + '</b> — مفصول <b>' + (pps.stage['مفصول'] || 0) + '</b> — متلف <b>' + (pps.stage['متلف'] || 0) + '</b></p>' +
+      (Object.keys(pps.discardReasons).length ? '<p>🗑️ أسباب الإتلاف: ' + Object.entries(pps.discardReasons).sort((a, b) => b[1] - a[1]).map(x => esc(x[0]) + ' (' + x[1] + ')').join('، ') + '</p>' : '') +
+      '<p>🩸 تبرعات «زيادة»: <b>' + pps.extra + '</b>' + (pps.hbVals.length ? ' — Hb مُقاس لـ <b>' + pps.hbVals.length + '</b> تبرع (معدل ' + (Math.round(pps.hbVals.reduce((a, x) => a + x, 0) / pps.hbVals.length * 10) / 10) + ')' : '') + '</p></div>' +
+    '<div class="dash-card"><h3>📦 الرصيد المتاح (فصيلة × مشتق)</h3>' + stockTableHtml() + '</div>' +
     '<div class="dash-card"><h3>⏰ قريبة من الانتهاء (7 أيام)</h3>' + (near.length ? '<p><b>' + near.length + '</b> وحدة — صرف الأقدم انتهاءً أولاً:</p><p>' + near.slice(0, 5).map(u => esc(u.type) + ' ' + esc(u.blood) + ' — <span dir="ltr">' + esc(u.expiryDate || '') + '</span>').join('<br>') + '</p>' : '<p>لا توجد وحدات قريبة من الانتهاء.</p>') + '</div>' +
     '</div>' +
     (low.length ? '<div class="alert-box">⚠️ <b>تنبيه انخفاض الرصيد:</b><br>' + low.map(a => esc(a.label)).join('<br>') + '</div>' : '') +
