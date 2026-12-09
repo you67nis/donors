@@ -1626,7 +1626,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-09.1249';
+const BUILD_ID = '2026-12-09.1312';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -3457,7 +3457,7 @@ document.addEventListener('click', e => {
   }
   if (btn.dataset.act === 'del') {
     if (!requireManager('حذف متبرع')) return;
-    if (confirm('حذف المتبرع ' + (d.name || d.phone) + ' نهائياً؟')) { save(list.filter(x => x.id !== d.id)); auditLog('حذف متبرع', d.name + ' — ' + d.blood + ' — هاتف ' + d.phone); renderAll(); toast('تم حذف المتبرع'); }
+    if (confirm('حذف المتبرع ' + (d.name || d.phone) + ' نهائياً من القاعدة المشتركة ومن كل الأجهزة؟')) deleteDonorFlow(d);
     return;
   }
   if (btn.dataset.act === 'edit') {
@@ -3503,11 +3503,36 @@ function showDetails(d) {
   if (!dlg.open) dlg.showModal();
 }
 $('#closeDetails').addEventListener('click', () => $('#detailsDialog').close());
+async function deleteDonorEverywhere(d) {
+  if (!syncSignedIn() || navigator.onLine === false) { toast('الحذف النهائي يحتاج اتصالاً بالإنترنت وتسجيل دخول'); return false; }
+  const key = syncKey(d.phone, d.name);
+  try {
+    const res = await callBridgeAsync('sheetsGetRowsIds', 'المتبرعون!A2:Z');
+    if (!res || res.status !== 'ok') throw new Error((res && res.message) || 'تعذّرت قراءة القاعدة');
+    const ids = (res.rows || []).filter(r => syncKey(r.cells[3], r.cells[0]) === key).map(r => r.id);
+    if (ids.length) { const r2 = await callBridgeAsync('sheetsDeleteIds', 'donors', JSON.stringify(ids)); if (!r2 || r2.status !== 'ok') throw new Error((r2 && r2.message) || 'فشل حذف الصف من القاعدة'); }
+    const id = 'd' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+    const mk = await sheetsAppendRange('الإعدادات!A:E', [['DELDONOR', id, key, new Date().toISOString(), String(d.name || '')]]);
+    if (!mk || mk.status !== 'ok') throw new Error('تعذّرت كتابة علامة الحذف — أعد حذف المتبرع نفسه ليكتمل');
+    try { if (window.FB && FB.dropSmall) FB.dropSmall('donors'); } catch (e) {}
+    try { if (window.FB && FB.resetCache) await FB.resetCache(['donors']); } catch (e) {}
+    return true;
+  } catch (e) { toast('تعذّر الحذف من القاعدة: ' + (e.message || e)); return false; }
+}
+async function deleteDonorFlow(d) {
+  if (!d) return;
+  if (!await deleteDonorEverywhere(d)) return;
+  save(load().filter(x => x.id !== d.id));
+  auditLog('حذف متبرع نهائي', (d.name || '') + ' — ' + (d.blood || '') + ' — هاتف ' + (d.phone || ''));
+  try { await syncAudit(); } catch (e) { /* يُرفع لاحقاً */ }
+  try { const dg = $('#detailsDialog'); if (dg && dg.open) dg.close(); } catch (e) {}
+  renderAll();
+  toast('تم حذف المتبرع نهائياً — تُحذف نسخته من بقية الأجهزة عند أول مزامنة لها');
+}
 $('#deleteDonor').addEventListener('click', () => {
   if (!requireManager('حذف متبرع')) return;
-  const list = load();
-  const d = list.find(x => x.id === currentId);
-  if (confirm('حذف هذا المتبرع نهائياً؟')) { save(list.filter(x => x.id !== currentId)); if (d) auditLog('حذف متبرع', d.name + ' — ' + d.blood + ' — هاتف ' + d.phone); $('#detailsDialog').close(); renderAll(); toast('تم حذف المتبرع'); }
+  const d = load().find(x => x.id === currentId);
+  if (confirm('حذف هذا المتبرع نهائياً من القاعدة المشتركة ومن كل الأجهزة؟')) deleteDonorFlow(d);
 });
 $('#editDonor').addEventListener('click', () => {
   const d = load().find(x => x.id === currentId);
@@ -4158,6 +4183,23 @@ async function doSyncInner(quiet) {
       seenDl[k] = 1; return true;
     });
     const downloaded = toDownload.map(rowToDonor).filter(d => d.name && d.phone && getList('blood').includes(d.blood));
+    // edits made elsewhere: update local donors that have no unsynced local edit
+    let editsApplied = 0;
+    {
+      const list0 = load(); const byKey = {};
+      list0.forEach(d => { const k = syncKey(d.phone, d.name); if (k) byKey[k] = d; });
+      const uploadedKeys = new Set(toUpload.map(d => syncKey(d.phone, d.name)));
+      sheetRows.forEach(r => {
+        if (!r[3] || !r[0]) return;
+        const k = syncKey(r[3], r[0]); const d = k && byKey[k];
+        if (!d || d.pendingSheetUpdate || uploadedKeys.has(k)) return;
+        if (JSON.stringify(donorToRow(d)) === JSON.stringify(r)) return;
+        const nd = rowToDonor(r); if (!nd || !nd.name || !nd.phone) return;
+        nd.id = d.id; if (d.sheetPhone) nd.sheetPhone = d.sheetPhone;
+        list0[list0.indexOf(d)] = nd; editsApplied++;
+      });
+      if (editsApplied) save(list0);
+    }
     if (downloaded.length) {
       const list = load();
       downloaded.forEach(d => list.push(d));
@@ -4166,7 +4208,11 @@ async function doSyncInner(quiet) {
     // retry updates that failed to reach the Sheet earlier (edits / donations)
     let retried = 0, retryFailed = 0;
     const justUploadedPhones = new Set(toUpload.map(d => syncKey(d.phone, d.name)));
-    const pending = load().filter(x => x.pendingSheetUpdate);
+    const __tomb = window.__deletedDonorKeys;
+    const pending = load().filter(x => x.pendingSheetUpdate).filter(x => {
+      if (__tomb && __tomb.has(syncKey(x.phone, x.name))) { clearPendingSheetUpdate(x.id); return false; } // deleted by admin elsewhere: never resurrect
+      return true;
+    });
     if (pending.length) {
       const fresh = await sheetsGetRows();
       if (fresh.status === 'ok') {
@@ -7198,7 +7244,19 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
       done.push(m[1]); setApplied(done); any = true;
       auditLog('تطبيق تنظيف البيانات على هذا الجهاز', 'حُذف ' + res.del + ' وعُدّل ' + res.trim + ' متبرع محلياً' + (res.units ? '، وأُزيل اسم المتبرع من ' + res.units + ' وحدة' : ''));
     }
-    if (any && typeof renderAll === 'function') renderAll();
+    // single-donor permanent deletes (admin): one DELDONOR settings row each.
+    // Applied once per device (shared applied-set) so a later re-add survives.
+    const tomb = window.__deletedDonorKeys = new Set((r.rows || []).filter(x => x[0] === 'DELDONOR').map(x => x[2]));
+    const doneD = applied(); let anyD = false;
+    for (const m of (r.rows || []).filter(x => x[0] === 'DELDONOR')) {
+      if (doneD.includes(m[1])) continue;
+      const key = m[2]; let removed = 0;
+      save(load().filter(d => { if (syncKey(d.phone, d.name) === key) { removed++; return false; } return true; }));
+      doneD.push(m[1]); anyD = true;
+      if (removed) { await window.FB.resetCache(['donors']); auditLog('تطبيق حذف متبرع صادر من جهاز آخر', String(m[4] || key)); }
+    }
+    if (anyD) setApplied(doneD);
+    if ((any || anyD) && typeof renderAll === 'function') renderAll();
   };
 
   // ---- UI ----
