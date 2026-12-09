@@ -1642,7 +1642,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-09.2007';
+const BUILD_ID = '2026-12-09.2008';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -3382,8 +3382,11 @@ function computedDecision(d, asOf) {
   }
   const da = normalizeDonations(d.donations || d.lastDonation).slice().sort();
   const last = da[da.length - 1] || '';
-  if (last && !isFailedDon(d) && !d.discarded) {
-    const until = addMonthsStr(last, 4);
+  const goodDon = !!(last && !isFailedDon(d) && !d.discarded);
+  if (goodDon && last >= asOf) return { state: 'مقبول', reason: '', until: '', nextEligible: addMonthsStr(last, 4), donatedToday: true };
+  const prev = da.filter(x => x < asOf).pop() || '';
+  if (goodDon && prev) {
+    const until = addMonthsStr(prev, 4);
     if (until && until > asOf) return { state: 'مؤقت', reason: 'الفترة بين التبرعين (4 أشهر)', until: until, interval: true };
   }
   return { state: 'مقبول', reason: '', until: '' };
@@ -3394,6 +3397,7 @@ function decisionLabel(d, asOf) { return computedDecision(d, asOf).state === 'م
 function decisionBadgeText(d, asOf) {
   const cd = computedDecision(d, asOf);
   if (cd.expired) return '✅ انتهت مدة الرفض';
+  if (cd.donatedToday) return '✅ مقبول — تبرع اليوم' + (cd.nextEligible ? ' (يحق له التبرع بعد ' + cd.nextEligible + ')' : '');
   if (cd.state === 'مقبول') return '✅ مقبول';
   if (cd.state === 'دائمي') return cd.infected ? ('⛔ مرفوض دائمي لأنه ' + cd.reason) : ('⛔ مرفوض دائمي بسبب ' + cd.reason);
   return '⏳ مرفوض مؤقت بسبب ' + cd.reason + (cd.until ? ' حتى ' + cd.until : '');
