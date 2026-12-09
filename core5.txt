@@ -1031,7 +1031,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
 <div id="toast"></div>
 <script>
 // Firebase project: donor-registry-test (test only, dummy data)
-window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectId: 'donor-registry-test' };
+window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectId: 'donor-registry-test', databaseURL: 'https://donor-registry-test-default-rtdb.firebaseio.com' };
 
 </script>
 <script>
@@ -1439,6 +1439,17 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
   }
   async function putRows(slug, rows) {
     const old = await listAll(slug);
+    if (old.length + rows.length <= 490) {
+      const base = 'projects/' + CFG().projectId + '/databases/(default)/documents/tabs/' + slug + '/rows/';
+      const items = rows.map(cells => ({ id: rid(), ts: nextTs(), cells }));
+      const writes = old.map(r => ({ delete: base + r.id }))
+        .concat(items.map(it => ({ update: Object.assign({ name: base + it.id }, docBody(it.cells, it.ts)), currentDocument: { exists: false } })));
+      await fs('POST', ':commit', { writes });
+      const e = caches[slug];
+      if (e) { old.forEach(r => e.map.delete(r.id)); items.forEach(it => e.map.set(it.id, { id: it.id, ts: it.ts, upd: 0, cells: norm(it.cells) })); e.sorted = null; persist(slug); }
+      delete small[slug];
+      return;
+    }
     for (const r of old) await fs('DELETE', '/tabs/' + slug + '/rows/' + r.id);
     delete small[slug];
     await appendRows(slug, rows);
@@ -1501,6 +1512,10 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     async driveUploadBackup() { return { status: 'error', code: 'unsupported', message: 'النسخ الاحتياطي إلى درايف غير متاح في هذه النسخة' }; },
     async postJson() { return { status: 'error', message: 'غير متاح' }; },
   };
+  [['sheetsAppendRows', () => 'donors'], ['sheetsUpdateRow', () => 'donors'], ['sheetsUpdateIds', a => a[0]], ['sheetsDeleteIds', a => a[0]], ['sheetsUpdateLists', () => 'lists'], ['sheetsPutRange', a => parseRange(a[0]).slug], ['sheetsAppendRange', a => parseRange(a[0]).slug], ['sheetsUpdateRange', a => parseRange(a[0]).slug]].forEach(([m, k]) => {
+    const orig = methods[m]; if (!orig) return;
+    methods[m] = async function () { const r = await orig.apply(null, arguments); try { if (r && r.status === 'ok') rtPing(k(Array.from(arguments))); } catch (e) {} return r; };
+  });
   // the old sheet-row layout kept the header in row 1 for tabs written by put; rows are data-only here.
   async function call(method, args) {
     const fn = methods[method];
@@ -1524,7 +1539,37 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     await fs('PATCH', '/public/' + doc + '?updateMask.fieldPaths=j', { fields: { j: { stringValue: JSON.stringify(obj || {}) } } });
     return true;
   }
-  root.FB = { configured, state, signIn, signUp, createStaff, changePassword, refreshProfile, listUsers, setUser, getInvite, setInvite, getTree, putTree, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
+  // ---- Realtime Database pings: a tiny signal so every open screen syncs within a second (data itself stays in Firestore) ----
+  const rtBase = () => String(CFG().databaseURL || '').split('?')[0].replace(/\/+$/, '');
+  const rtNs = () => { const q = String(CFG().databaseURL || '').split('?')[1]; return q ? '&' + q : ''; };
+  const rtU = (path, tok) => rtBase() + '/' + path + '.json?auth=' + encodeURIComponent(tok) + rtNs();
+  const rtCfgOk = () => !!rtBase() && !/PUT_|PLACEHOLDER/i.test(rtBase());
+  async function rtPut(path, val) {
+    if (!rtCfgOk() || !session) return false;
+    try { const t = await refreshIfNeeded(); const r = await fetch(rtU(path, t), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(val) }); return r.ok; } catch (e) { return false; }
+  }
+  const rtPing = key => rtPut('pings/' + key, { '.sv': 'timestamp' });
+  const rtRelease = build => rtPut('pings/app', { b: String(build || '').slice(0, 30), t: { '.sv': 'timestamp' } });
+  let rtES = null, rtAliveAt = 0, rtTimerRt = null, rtCb = null, rtRetry = null;
+  function rtStop() { if (rtES) { try { rtES.close(); } catch (e) {} rtES = null; } rtAliveAt = 0; clearTimeout(rtTimerRt); clearTimeout(rtRetry); }
+  async function rtListen(cb) {
+    rtCb = cb || rtCb; rtStop();
+    if (!rtCfgOk() || !session || typeof EventSource === 'undefined') return false;
+    let t; try { t = await refreshIfNeeded(); } catch (e) { return false; }
+    let es; try { es = new EventSource(rtU('pings', t)); } catch (e) { return false; }
+    rtES = es;
+    const fire = (key, v) => { try { rtCb && rtCb(key, v); } catch (e) {} };
+    es.addEventListener('put', ev => { rtAliveAt = Date.now(); let d; try { d = JSON.parse(ev.data); } catch (e) { return; } if (!d) return;
+      if (d.path === '/') fire('*', d.data); else fire(String(d.path).split('/')[1], d.data); });
+    es.addEventListener('patch', ev => { rtAliveAt = Date.now(); let d; try { d = JSON.parse(ev.data); } catch (e) { return; } if (d && d.data) Object.keys(d.data).forEach(k => fire(k, d.data[k])); });
+    es.addEventListener('keep-alive', () => { rtAliveAt = Date.now(); });
+    es.addEventListener('auth_revoked', () => { rtRetry = setTimeout(() => rtListen(), 500); });
+    es.onerror = () => { rtAliveAt = 0; try { es.close(); } catch (e) {} if (rtES === es) { rtES = null; rtRetry = setTimeout(() => rtListen(), 8000); } };
+    rtTimerRt = setTimeout(() => rtListen(), 45 * 60000);
+    return true;
+  }
+  const rtAlive = () => !!rtES && rtAliveAt > 0 && Date.now() - rtAliveAt < 120000;
+  root.FB = { configured, state, signIn, signUp, createStaff, changePassword, refreshProfile, listUsers, setUser, getInvite, setInvite, getTree, putTree, rtPing, rtRelease, rtListen, rtStop, rtAlive, rtEnabled: rtCfgOk, signOut, call, has: m => !!methods[m], forceNext, resetCache, dropSmall: sl => { delete small[sl]; }, stats, _listRows: listAll };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1581,7 +1626,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID='2026-12-09.0659';
+const BUILD_ID = '2026-12-09.1207';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -1834,15 +1879,23 @@ function removeListValue(key, value) {
 // below holds that list's values. Unknown layout or no tab -> null.
 function parseListsRows(rows) {
   if (!rows || !rows.length) return null;
-  const header = rows[0] || [];
+  // find the header row: the row (within the first 6) with the most recognised
+  // titles — a poisoned tab can carry data rows above a duplicated title row.
+  let hi = 0, best = 0;
+  for (let r = 0; r < rows.length; r++) {
+    const n = (rows[r] || []).filter(h => LIST_HEADER_TO_KEY[String(h || '').trim()]).length;
+    if (n > best) { best = n; hi = r; }
+  }
+  if (!best) return null; // unrecognised layout: do not touch
+  const header = rows[hi] || [];
   const cols = {};
   header.forEach((h, i) => {
     const key = LIST_HEADER_TO_KEY[String(h || '').trim()];
     if (key) cols[i] = key;
   });
-  if (!Object.keys(cols).length) return null; // unrecognised layout: do not touch
   const out = { blood: [], donationType: [], gender: [], rejectionType: [], component: [], componentStatus: [], bagType: [], urgency: [], compat: [], failReason: [], rejectionReason: [], storage: [], address: [], directorate: [], bloodBankName: [], hospital: [], issuedParty: [], discardReason: [], tests: [] };
-  for (let r = 1; r < rows.length; r++) {
+  for (let r = 0; r < rows.length; r++) {
+    if (r === hi) continue;
     for (const [i, key] of Object.entries(cols)) {
       const v = String((rows[r] || [])[i] ?? '').trim();
       if (v && !LIST_HEADER_TO_KEY[v] && !out[key].includes(v)) out[key].push(v);
@@ -1887,7 +1940,9 @@ async function syncListsInner() {
   for (const k of Object.keys(DEFAULT_LISTS)) newCustom[k] = merged[k].filter(v => !DEFAULT_LISTS[k].includes(v));
   saveCustomLists(newCustom);
   const sheetHasAll = Object.keys(DEFAULT_LISTS).every(k => newCustom[k].every(v => (sheetLists[k] || []).includes(v)));
-  const sheetPoisoned = !emptyTab && res.rows.slice(1).some(row => (row || []).some(cell => LIST_HEADER_TO_KEY[String(cell || '').trim()]));
+  const hdrLen = (rows => { let m = 0; for (const row of res.rows) { const n = (row || []).filter(c => LIST_HEADER_TO_KEY[String(c || '').trim()]).length; if (n > m) m = n; } return m; })(res.rows);
+  const titleRows = res.rows.filter(row => (row || []).filter(c => LIST_HEADER_TO_KEY[String(c || '').trim()]).length >= 3).length;
+  const sheetPoisoned = !emptyTab && (titleRows !== 1 || res.rows.some(row => (row || []).length > 19));
   let uploaded = false;
   if (!sheetHasAll || sheetPoisoned) {
     try {
@@ -3285,6 +3340,7 @@ function switchTab(name) {
   hideNameSuggestions();
   $$('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+  try { localStorage.setItem('bloodDonors.lastTab.v1', name); } catch (e) {}
   if (name === 'io' && typeof ioFillSelects === 'function') ioFillSelects();
   if (name === 'list') renderList();
   if (name === 'search') renderSearch();
@@ -4272,6 +4328,35 @@ function pageCacheDb() {
     catch (e) { rej(e); }
   });
 }
+// ---------- live signals (Realtime Database pings) ----------
+let rtStarted = false, rtTimerSig = null, rtLastSync = 0;
+function liveSync() {
+  clearTimeout(rtTimerSig);
+  const wait = Math.max(150, 800 - (Date.now() - rtLastSync));
+  rtTimerSig = setTimeout(() => { rtLastSync = Date.now(); if (syncSignedIn() && navigator.onLine !== false) doSync(true).catch(() => {}); }, wait);
+}
+async function followRelease(b) {
+  try {
+    if (!b || b === BUILD_ID || !window.PAGE_LOADER || isListAdmin()) return;
+    const t = await fetchLatestPage(true); if (buildOf(t) !== b) return;
+    await pageCachePut(t);
+    if (window.__relToast !== b) { window.__relToast = b; toast('تحديث جديد جاهز — حدّث الصفحة بنفسك عندما تنهي، تبويبك محفوظ'); }
+  } catch (e) {}
+}
+function onSignal(key, val) {
+  if (key === 'clk') return;
+  if (key && key !== '*' && key !== 'app' && window.FB && FB.dropSmall) FB.dropSmall(key);
+  if (key === 'app') { if (val && val.b) followRelease(val.b); return; }
+  if (key === '*') { if (val && val.app && val.app.b) followRelease(val.app.b); }
+  liveSync();
+}
+setInterval(() => {
+  const on = syncSignedIn() && window.FB && FB.rtEnabled && FB.rtEnabled();
+  if (on && !rtStarted) { rtStarted = true; FB.rtListen(onSignal); }
+  if (!on && rtStarted) { rtStarted = false; if (FB.rtStop) FB.rtStop(); }
+}, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && syncSignedIn() && navigator.onLine !== false) doSync(true).catch(() => {}); });
+
 async function pageCacheGet() {
   try { const db = await pageCacheDb(); return await new Promise(res => { const q = db.transaction('kv').objectStore('kv').get('page'); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; }
 }
@@ -4322,6 +4407,7 @@ async function applyWebUpdate() {
   if (!pendingPageText) { await checkWebUpdate(); if (!pendingPageText) return; }
   try {
     await pageCachePut(pendingPageText);
+    try { const nb = buildOf(pendingPageText); if (isListAdmin() && nb && window.FB && FB.rtRelease) await Promise.race([FB.rtRelease(nb), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
     if (el) el.textContent = 'تم التحديث، جارٍ إعادة التشغيل…';
     setTimeout(() => location.reload(), 400);
   } catch (e) { if (el) el.textContent = 'تعذّر حفظ التحديث على الجهاز: ' + (e.message || ''); }
@@ -6334,6 +6420,7 @@ updateAutoStatus();
 renderAll();
 refreshSyncUI();
 renderInstitution();
+try { const lt = localStorage.getItem('bloodDonors.lastTab.v1'); if (lt && [...$$('.tab')].some(b => b.dataset.tab === lt) && document.getElementById('tab-' + lt)) switchTab(lt); } catch (e) {}
 ensureInstitutionSetup();
 // an account that has no institution of its own (second account on a shared device) must set it once
 setInterval(() => { try { const dlg = $('#institutionDialog'); if (syncSignedIn() && !institutionComplete() && dlg && !dlg.open) { openInstitutionDialog(true); } } catch (e) { /* ignore */ } }, 2500);
