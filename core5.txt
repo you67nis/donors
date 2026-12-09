@@ -1626,7 +1626,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-09.1207';
+const BUILD_ID = '2026-12-09.1249';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -4108,7 +4108,15 @@ async function syncAppName() {
   });
   renderAppName();
 })();
-async function doSync(quiet) {
+let doSyncState = null;
+function doSync(quiet) {
+  if (doSyncState) { doSyncState.again = true; return doSyncState.p; }
+  const st = { again: false, p: null };
+  st.p = (async () => { try { do { st.again = false; await doSyncInner(quiet); } while (st.again); } finally { doSyncState = null; } })();
+  doSyncState = st;
+  return st.p;
+}
+async function doSyncInner(quiet) {
   const auth = getAuth();
   if (auth.status === 'not_configured') { if (!quiet) toast('المزامنة غير مفعّلة بعد — أضف معرّف OAuth أولاً'); refreshSyncUI(); return; }
   if (auth.status !== 'signed_in') { if (!quiet) toast('سجّل الدخول بكوكل أولاً'); refreshSyncUI(); return; }
@@ -4142,7 +4150,13 @@ async function doSync(quiet) {
       save(list2);
     }
     // تنزيل: صفوف في الجدول غير موجودة على الجهاز (مطابقة برقم الهاتف)
-    const toDownload = sheetRows.filter(r => r[3] && r[0] && !localPhones[syncKey(r[3], r[0])]);
+    const seenDl = {};
+    const toDownload = sheetRows.filter(r => {
+      if (!r[3] || !r[0]) return false;
+      const k = syncKey(r[3], r[0]);
+      if (!k || localPhones[k] || seenDl[k]) return false;
+      seenDl[k] = 1; return true;
+    });
     const downloaded = toDownload.map(rowToDonor).filter(d => d.name && d.phone && getList('blood').includes(d.blood));
     if (downloaded.length) {
       const list = load();
@@ -7203,10 +7217,48 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
     '<div class="actions"><button id="pgExport" disabled>2) تصدير نسخة كاملة (إكسل + JSON)</button></div><div id="pgExpMsg" class="hint"></div>' +
     '<label class="chk"><input type="checkbox" id="pgTick" disabled> فتحت الملف المصدَّر وتأكدت أنه سليم</label>' +
     '<label>3) اكتب العبارة للتأكيد: <b id="pgPhrase" dir="auto"></b> <input type="text" id="pgType" disabled autocomplete="off"></label>' +
-    '<div class="actions"><button id="pgGo" disabled>🗑️ حذف نهائي</button></div><div id="pgRes" class="hint"></div>';
+    '<div class="actions"><button id="pgGo" disabled>🗑️ حذف نهائي</button></div><div id="pgRes" class="hint"></div>' +
+    '<hr><h3>🧹 إزالة مكررات نفس الهاتف</h3>' +
+    '<p class="hint">يبحث في القاعدة المشتركة عن صفوف بنفس رقم الهاتف، يبقي أحدثها ويحذف الباقي نهائياً، ثم يزيل المكررات من هذا الجهاز (يبقى السجل الأكثر تبرعات). نفّذه مرة واحدة بعد تحديث كل الأجهزة.</p>' +
+    '<div class="actions"><button id="pgDedupe">🔎 فحص المكررات وإزالتها</button></div><div id="pgDedupeOut" class="hint"></div>';
   tab.appendChild(box);
 
   let pv = null, exported = false, busy = false;
+  box.querySelector('#pgDedupe').addEventListener('click', async () => {
+    if (!requireManager('إزالة المكررات') || busy) return;
+    busy = true;
+    const out = box.querySelector('#pgDedupeOut');
+    try {
+      out.textContent = 'جارٍ فحص القاعدة المشتركة…';
+      const res = await callBridgeAsync('sheetsGetRowsIds', 'المتبرعون!A2:Z');
+      if (!res || res.status !== 'ok') throw new Error((res && res.message) || 'تعذّرت قراءة القاعدة');
+      const groups = {};
+      (res.rows || []).forEach(r => { const k = syncKey(r.cells[3], r.cells[0]); if (k) (groups[k] = groups[k] || []).push(r); });
+      const dupGroups = Object.values(groups).filter(g => g.length > 1);
+      const delIds = [];
+      dupGroups.forEach(g => { g.sort((a, b) => (b.ts || 0) - (a.ts || 0)); g.slice(1).forEach(r => delIds.push(r.id)); });
+      const list = load();
+      const seen = {}; const keep = []; let localDups = 0;
+      list.forEach(d => {
+        const k = syncKey(d.phone, d.name);
+        if (k && seen[k]) {
+          localDups++;
+          const a = seen[k];
+          if ((d.donations || []).length > (a.donations || []).length) { keep[keep.indexOf(a)] = d; seen[k] = d; }
+        } else { if (k) seen[k] = d; keep.push(d); }
+      });
+      if (!delIds.length && !localDups) { out.textContent = 'لا توجد مكررات — القاعدة وهذا الجهاز نظيفان.'; return; }
+      if (!confirm('وُجد ' + dupGroups.length + ' مجموعة مكررة في القاعدة (' + delIds.length + ' صف سيُحذف نهائياً) و' + localDups + ' مكرر على هذا الجهاز. أكمل؟')) { out.textContent = 'أُلغيت العملية.'; return; }
+      out.textContent = 'جارٍ الحذف…';
+      if (delIds.length) { const r2 = await callBridgeAsync('sheetsDeleteIds', 'donors', JSON.stringify(delIds)); if (!r2 || r2.status !== 'ok') throw new Error((r2 && r2.message) || 'فشل حذف صفوف القاعدة'); }
+      if (localDups) save(keep);
+      try { if (window.FB && FB.dropSmall) FB.dropSmall('donors'); } catch (e) {}
+      auditLog('إزالة مكررات نفس الهاتف', 'حُذف ' + delIds.length + ' صف مكرر من القاعدة و' + localDups + ' مكرر من هذا الجهاز');
+      renderAll();
+      out.textContent = 'تم: حُذف ' + delIds.length + ' صف مكرر من القاعدة و' + localDups + ' مكرر من هذا الجهاز. بقية الأجهزة تتنظف عند أول مزامنة لها.';
+    } catch (e) { out.textContent = 'تعذّر: ' + (e.message || e); }
+    finally { busy = false; }
+  });
   const arDigits = s => String(s || '').replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776));
   const phrase = () => pv ? 'احذف ' + pv.total : '';
   function getRule() {
