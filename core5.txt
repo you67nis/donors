@@ -287,7 +287,6 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
   <button class="tab" data-tab="components">🧪 فصل مشتقات الدم</button>
   <button class="tab" data-tab="prepared">📦 المشتقات المجهزة</button>
   <button class="tab" data-tab="pipeline">🧭 مسار الأكياس</button>
-  <button class="tab" data-tab="patients">🏥 المرضى</button>
   <button class="tab" data-tab="campaigns">🎪 حملات التبرع</button>
   <button class="tab" data-tab="requests">📋 طلبات الدم</button>
   <button class="tab" data-tab="sync">☁️ قاعدة البيانات المشتركة</button>
@@ -677,6 +676,11 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <div id="pipeStock"></div>
     </div>
     <div class="io-box">
+      <h3>🧾 سجل الأكياس — رحلة كل كيس</h3>
+      <p class="hint">سجل تلقائي لكل كيس: حالته في السلسلة وتواريخ مراحله (سحب، فحص، فصل، تجهيز) واسم من أدخله. يتحدث ذاتياً من بيانات التبرع والفحص والفصل والصرف — للعرض فقط، بلا إدخال يدوي.</p>
+      <div id="pipeBags"></div>
+    </div>
+    <div class="io-box">
       <h3>⚙️ إعداد المسار</h3>
       <label>عتبة Hb التي يُعتبر فوقها التبرع «زيادة» <input type="number" id="hbThr" step="0.1" min="1" max="30" dir="ltr" style="width:80px"></label>
       <label>الفاصل بين التبرعين للرجال (أشهر) <input type="number" id="intM" step="1" min="1" max="24" dir="ltr" style="width:80px"></label>
@@ -685,30 +689,6 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <p class="hint">عند إدخال قيمة Hb فوق هذه العتبة في نموذج التسجيل يُعلَّم التبرع «زيادة» تلقائياً (ويمكن للموظف إزالة العلامة يدوياً). أكياس «زيادة» تحتاج موافقة موظف التسجيل على الفحص ثم على الفصل.</p>
     </div>
   </section>
-  <section id="tab-patients" class="panel">
-    <h2>🏥 المرضى المتلقون</h2>
-    <div class="io-box">
-      <p>ملف كل مريض استلم مشتقات: فصيلته، ما استلمه، ومتى، ونتيجة فحص التوافق. اختر الفترة (من–إلى) لعرض السجل.</p>
-      <div class="filters">
-        <label>من تاريخ <input type="date" id="patFrom"></label>
-        <label>إلى تاريخ <input type="date" id="patTo"></label>
-        <input id="patQ" placeholder="ابحث بالاسم أو المستشفى أو الباركود">
-      </div>
-      <div id="patientsSummary"></div>
-      <div id="patientsList"></div>
-      <div class="actions">
-        <label style="flex:1;min-width:180px">حفظ التقرير بصيغة
-          <select id="patFormat">
-            <option value="docx">وورد (.docx)</option>
-            <option value="xlsx">إكسل (.xlsx)</option>
-          </select>
-        </label>
-        <button id="btnSavePatReport" class="primary">💾 حفظ تقرير المرضى</button>
-      </div>
-      <p id="patSaveResult" class="hint"></p>
-    </div>
-  </section>
-
   <!-- ===== Campaigns ===== -->
   <section id="tab-campaigns" class="panel">
     <h2>🎪 حملات التبرع</h2>
@@ -915,7 +895,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <p><b>ج) تسجيل الدخول.</b> بعد الموافقة اكتب اسم المستخدم وكلمة المرور واضغط «دخول». اذا طلع «بانتظار الموافقة» يعني المدير ما وافق بعد.</p>
       <p><b>د) تسجيل متبرع جديد.</b> تبويب «تسجيل متبرع»: املأ الاسم ورقم الهاتف وفصيلة الدم وبقية الحقول، وتاريخ التبرع، ثم «حفظ». التطبيق يتحقق اذا المتبرع مسجل قبل (بالهاتف او الباركود).</p>
       <p><b>هـ) متبرع سابق.</b> اكتب اسم المتبرع كامل بحقل الاسم واترك الحقل: اذا موجود تنزل بياناته كاملة ومقفلة، وانت تغيّر التاريخ والفحوصات فقط، فيبقى اسم واحد وتبرعاته مرتبة حسب التاريخ. اذا يوجد اكثر من واحد بنفس الاسم تطلع قائمة تختار منها (يظهر الهاتف). اذا طلع شخص غلط اضغط «اختيار متبرع آخر».</p>
-      <p><b>و) التقارير.</b> تبويب «استعلام مخصص» (وفي اللوحة والمشتقات والمرضى والحملات والطلبات): اختر من تاريخ الى تاريخ، وضيّق بالقوائم المنسدلة (الفصيلة، الجنس، نوع التبرع، الاصابة، القبول...)، واضغط «عرض». بعدها «حفظ» بصيغة وورد او اكسل. التقارير تُحسب من البيانات الموجودة بجهازك، فاضغط «مزامنة الآن» قبل التقرير حتى تصلك آخر بيانات الزملاء.</p>
+      <p><b>و) التقارير.</b> تبويب «استعلام مخصص» (وفي اللوحة والمشتقات والحملات والطلبات): اختر من تاريخ الى تاريخ، وضيّق بالقوائم المنسدلة (الفصيلة، الجنس، نوع التبرع، الاصابة، القبول...)، واضغط «عرض». بعدها «حفظ» بصيغة وورد او اكسل. التقارير تُحسب من البيانات الموجودة بجهازك، فاضغط «مزامنة الآن» قبل التقرير حتى تصلك آخر بيانات الزملاء.</p>
       <p><b>و2) منشئ الاستعلام.</b> بتبويب «استعلام مخصص» اختر العرض (لكل متبرع او لكل تبرع)، اضغط «+ شرط» واختر الحقل والشرط والقيمة، واختر «و» (كل الشروط) او «أو» (اي شرط). ممكن تحدد فترة من/الى، تختار الاعمدة والترتيب والتجميع، ثم «تنفيذ». التصدير اكسل او CSV او وورد، وتحفظ الاستعلام باسم يرجع لك بعدين (محفوظ على جهازك فقط). يشتغل على نسخة جهازك: اضغط «مزامنة الآن» قبله.</p>
       <p><b>و4) نوع الكيس.</b> بنموذج التسجيل (قسم «نوع التبرع والقبول») اختر نوع الكيس (احادي، ثنائي، ثلاثي، رباعي، مفلتر، Reveous) لكل تبرع. يحفظ لكل تبرع، يظهر بمنشئ الاستعلام وبإحصائية مركز التبرع (اكياس السحب حسب النوع).</p>
       <p><b>و3) الإحصائيات الشهرية.</b> تبويب «الإحصائيات الشهرية»: اختر الفترة باليوم (من/إلى) واضغط «تجهيز الإحصائية» — البرنامج يعبّي الأرقام من سجلاته ويحفظ نسخة مجمدة في «الإحصائيات المحفوظة» مرتبة حسب الشهر، وتُفتح النسخة وتُصدَّر Word او Excel او طباعة/PDF متى ما احتجتها. الخانات اليدوية (الكتات والسيتات والأرصدة وغيرها) تُكتب من زر «بيانات الإحصائية» وتُحفظ مشتركة بين الأجهزة لكل شهر، مع زر «تعبئة من الشهر السابق». المضاعفات تُحسب من مربع «مضاعفات؟» في نموذج التبرع، والأكياس المصروفة من وحدات الدم الكامل المصروفة، والإتلاف من إجراء «متلف» في حالة الوحدة. اضغط «مزامنة الآن» قبل التجهيز.</p>
@@ -975,9 +955,9 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <h3>14) لوحة التحكم والأهلية والتذكير</h3>
       <p>من تبويب «لوحة التحكم» اختر الفترة (من–إلى) فتظهر متبرعو اليوم وتبرعات الفترة والرصيد والوحدات القريبة من الانتهاء وتنبيهات انخفاض الرصيد والفصائل النادرة، مع مخططات للتبرعات الشهرية والرصيد حسب الفصيلة. وفي نتائج البحث تظهر بجانب كل متبرع شارة خضراء (مؤهل للتبرع) أو حمراء مع السبب: لم تمر 3 أشهر على آخر تبرع، أو العمر خارج 18–65، أو مصاب سابقاً، أو مرفوض، أو مؤرشف. ولا يسمح التطبيق بتسجيل تبرع جديد قبل مرور 3 أشهر من آخر تبرع، أو لمن عمره خارج 18–65، أو لمصاب سابقاً. ومن لوحة التحكم تجد قائمة «تذكير المتبرعين المؤهلين» (مرت 3 أشهر على آخر تبرع) مع زر واتساب لكل منهم، وقائمة «أصبحوا مؤهلين» (انتهت مدة رفضهم المؤقت). وزر الواتساب في بطاقة المتبرع يرسل رسالة شكر أو تذكير مباشرة من سجله، ونص الرسالتين يُعدَّل من تبويب «القوائم».</p>
       <h3>15) المرضى والحملات وطلبات الدم والصلاحيات</h3>
-      <p>عند صرف مشتق لمريض يُسجَّل اسم المريض والمستشفى والتاريخ ونتيجة فحص التوافق — ولا يتم الصرف إلا بنتيجة «متوافق» وفصيلة متوافقة مع فصيلة المريض (تُعرض الفصائل المتوافقة تلقائياً). وسجل كل مريض في تبويب «المرضى». ومن تبويب «حملات التبرع» سجّل كل حملة (التاريخ والمكان) واختر اسمها في نموذج التسجيل عند التسجيل أثناء الحملة فيُحسب عددها تلقائياً. ومن تبويب «طلبات الدم» سجّل طلبات المستشفيات واصرفها من المخزون بزر «صرف من المخزون» (الفصيلة نفسها أولاً ثم المتوافقة، والأقدم انتهاءً أولاً)، مع إحصائية الطلب مقابل العرض. وفي تبويب «قاعدة البيانات المشتركة» تجد صلاحيات المخولين: المدير يضيف ويحذف، والموظف يسجل ويبحث فقط.</p>
+      <p>عند صرف مشتق لمريض يُسجَّل اسم المريض والمستشفى والتاريخ ونتيجة فحص التوافق — ولا يتم الصرف إلا بنتيجة «متوافق» وفصيلة متوافقة مع فصيلة المريض (تُعرض الفصائل المتوافقة تلقائياً). ومن تبويب «حملات التبرع» سجّل كل حملة (التاريخ والمكان) واختر اسمها في نموذج التسجيل عند التسجيل أثناء الحملة فيُحسب عددها تلقائياً. ومن تبويب «طلبات الدم» سجّل طلبات المستشفيات واصرفها من المخزون بزر «صرف من المخزون» (الفصيلة نفسها أولاً ثم المتوافقة، والأقدم انتهاءً أولاً)، مع إحصائية الطلب مقابل العرض. وفي تبويب «قاعدة البيانات المشتركة» تجد صلاحيات المخولين: المدير يضيف ويحذف، والموظف يسجل ويبحث فقط.</p>
       <h3>16) الأرشفة والنسخ الاحتياطي والطباعة والتقارير</h3>
-      <p>المتبرع الذي لم يتبرع منذ سنتين يُنقل تلقائياً إلى الأرشيف (ويُستعاد بتسجيل تبرع جديد له أو من الأرشيف)، وتظهر شارة «مؤرشف» في بطاقته. والنسخة الاحتياطية التلقائية إلى درايف تُفعَّل من تبويب المزامنة وتُرفع بعد كل مزامنة ناجحة. ومن تفاصيل المتبرع تستطيع طباعة بطاقته، ومن تبويب الفصل طباعة ملصقات باركود لوحدات الكيس. وكل التقارير (الاستعلام الشامل، المشتقات، الرصيد، المشتقات المجهزة، المرضى، الحملات، طلبات الدم، التقرير الشهري) تُحفظ بصيغة وورد أساساً، والإكسل خيار إضافي للجداول فقط. وسجل التدقيق في لوحة التحكم يعرض من أدخل أو عدّل أو حذف أي سجل ومتى.</p>
+      <p>المتبرع الذي لم يتبرع منذ سنتين يُنقل تلقائياً إلى الأرشيف (ويُستعاد بتسجيل تبرع جديد له أو من الأرشيف)، وتظهر شارة «مؤرشف» في بطاقته. والنسخة الاحتياطية التلقائية إلى درايف تُفعَّل من تبويب المزامنة وتُرفع بعد كل مزامنة ناجحة. ومن تفاصيل المتبرع تستطيع طباعة بطاقته، ومن تبويب الفصل طباعة ملصقات باركود لوحدات الكيس. وكل التقارير (الاستعلام الشامل، المشتقات، الرصيد، المشتقات المجهزة، الحملات، طلبات الدم، التقرير الشهري) تُحفظ بصيغة وورد أساساً، والإكسل خيار إضافي للجداول فقط. وسجل التدقيق في لوحة التحكم يعرض من أدخل أو عدّل أو حذف أي سجل ومتى.</p>
     </div>
     <div class="actions">
       <button id="btnCloseHelp" class="primary">إغلاق</button>
@@ -1003,6 +983,13 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
     <label>اسم المستشفى (اختياري — يظهر في راسية الهوية)
       <input type="text" id="instHospital" autocomplete="off" placeholder="مثال: مستشفى الفلوجة التعليمي">
     </label>
+    <label>رسالة واتساب الشكر (تُرسل من بطاقة المتبرع)
+      <textarea id="instWaThank" rows="2"></textarea>
+    </label>
+    <label>رسالة واتساب التذكير (بعد انتهاء الفاصل بين التبرعات)
+      <textarea id="instWaReminder" rows="2"></textarea>
+    </label>
+    <p class="hint" style="font-size:12.5px;margin-top:0">اكتب {الاسم} مكان اسم المتبرع و{المصرف} مكان اسم المصرف — تُستبدل تلقائياً عند الإرسال. النصوص تُحفظ على هذا الجهاز.</p>
     <p id="instError" class="hint" style="color:#dc2626;min-height:16px"></p>
     <div class="actions">
       <button id="btnSaveInstitution" class="primary">💾 حفظ ومتابعة</button>
@@ -1122,6 +1109,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     'المرضى': 'patients', 'حملات التبرع': 'campaigns', 'المخولون': 'roles', 'طلبات الدم': 'requests',
     'بيانات الإحصائية': 'statman', 'الإحصائيات المحفوظة': 'statarch',
     'الإعدادات': 'settings', 'الأرشيف': 'archive',
+    'سجل الأكياس': 'bags',
   };
   const ls = () => root.localStorage;
   let session = null;
@@ -1707,8 +1695,8 @@ const OWNER_EMAIL = '-no-owner-';
 // plasma fits all, O plasma fits O only) — see compatibleDonorTypes().
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
-const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-10.2109';
+const APP_VERSION = '1.12';
+const BUILD_ID = '2026-12-10.2112';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -1782,6 +1770,7 @@ function openInstitutionDialog(required) {
   if (d) d.value = inst.healthDirectorate;
   if (b) b.value = inst.bloodBank;
   { const h = $('#instHospital'); if (h) h.value = inst.hospital || ''; }
+  { const _wt = waTemplates(); const wt = $('#instWaThank'); if (wt) wt.value = _wt.thankYou; const wr = $('#instWaReminder'); if (wr) wr.value = _wt.reminder; }
   renderInstitutionCombos();
   const err = $('#instError'); if (err) err.textContent = '';
   const cancel = $('#btnCancelInstitution');
@@ -1801,6 +1790,12 @@ function saveInstitutionFromDialog() {
     return false;
   }
   saveInstitution({ healthDirectorate: d, bloodBank: b, hospital: ($('#instHospital') ? $('#instHospital').value : '').trim() });
+  try {
+    localStorage.setItem(WA_TPL_KEY, JSON.stringify({
+      thankYou: (($('#instWaThank') || {}).value || '').trim() || WA_TPL_DEFAULTS.thankYou,
+      reminder: (($('#instWaReminder') || {}).value || '').trim() || WA_TPL_DEFAULTS.reminder,
+    }));
+  } catch (e) { /* حفظ الرسائل best-effort */ }
   learnValue('directorate', d); learnValue('bloodBankName', b);
   // remember used institutions so the dialog offers them as history options
   try {
@@ -3580,7 +3575,7 @@ function computedDecision(d, asOf) {
     const until = addMonthsStr(prev, intervalMonths(d));
     if (until && until > asOf) {
       // مرفوض مؤقت only when the donor came back EARLY: the previous gap was shorter than the interval.
-      // A single recorded donation (or a legitimate gap) is informational: «يحق له التبرع بتاريخ».
+      // A single recorded donation (or a legitimate gap) is informational: «يحق له التبرع بعد تاريخ».
       const before = da.filter(x => x < prev).pop() || '';
       const early = !!before && prev < addMonthsStr(before, intervalMonths(d));
       if (early) return { state: 'مؤقت', reason: 'تبرع مبكر قبل انتهاء الفاصل (' + intervalMonths(d) + ' أشهر)', until: until, interval: true };
@@ -3599,8 +3594,8 @@ function testsComplete(d) { return TESTS.every(t => d.tests && (d.tests[t.key] =
 function decisionBadgeText(d, asOf) {
   const cd = computedDecision(d, asOf);
   if (cd.expired) return '✅ انتهت مدة الرفض';
-  if (cd.state === 'مقبول' && !testsComplete(d)) return '🔵 غير مفحوص' + (cd.waiting ? ' — يحق له التبرع بتاريخ ' + cd.nextEligible : '');
-  if (cd.waiting) return '🕒 يحق له التبرع بتاريخ ' + cd.nextEligible;
+  if (cd.state === 'مقبول' && !testsComplete(d)) return '🔵 غير مفحوص';
+  if (cd.waiting) return '🕒 يحق له التبرع بعد تاريخ ' + cd.nextEligible;
   if (cd.donatedToday) return '✅ مقبول — تبرع اليوم' + (cd.nextEligible ? ' (يحق له التبرع بعد ' + cd.nextEligible + ')' : '');
   if (cd.state === 'مقبول') return '✅ مقبول';
   if (cd.state === 'دائمي') return cd.infected ? ('⛔ مرفوض دائمي لأنه ' + cd.reason) : ('⛔ مرفوض دائمي بسبب ' + cd.reason);
@@ -4365,7 +4360,7 @@ $('#btnBackupXlsx').addEventListener('click', async () => {
     if (syncSignedIn() && navigator.onLine !== false) {
       const donors = await sheetsGetRows();
       if (donors.status === 'ok') sheets[0] = ['المتبرعون', [HEADERS, ...donors.rows]];
-      for (const [name, rng] of [['مشتقات الدم', 'مشتقات الدم!A2:Z'], ['المرضى', 'المرضى!A2:Z'], ['حملات التبرع', 'حملات التبرع!A2:Z'], ['طلبات الدم', 'طلبات الدم!A2:Z'], ['سجل التدقيق', 'سجل التدقيق!A2:Z'], ['الأرشيف', 'الأرشيف!A2:Z']]) {
+      for (const [name, rng] of [['مشتقات الدم', 'مشتقات الدم!A2:Z'], ['سجل الأكياس', 'سجل الأكياس!A2:Z'], ['المرضى', 'المرضى!A2:Z'], ['حملات التبرع', 'حملات التبرع!A2:Z'], ['طلبات الدم', 'طلبات الدم!A2:Z'], ['سجل التدقيق', 'سجل التدقيق!A2:Z'], ['الأرشيف', 'الأرشيف!A2:Z']]) {
         const r = await sheetsGetRange(rng);
         if (r.status === 'ok') sheets.push([name, r.rows || []]);
       }
@@ -4738,6 +4733,7 @@ async function doSyncInner(quiet) {
     // best-effort, with a short note in the sync message.
     const extra = [];
     try { const c = await syncComponents(); if (c.ok) extra.push('المشتقات: رُفع ' + c.uploaded + '، نُزّل ' + c.downloaded); } catch (e) { extra.push('المشتقات: تعذّرت المزامنة'); }
+    try { const bg = await syncBags(); if (bg.ok) extra.push('سجل الأكياس: رُفع ' + bg.uploaded + '، نُزّل ' + bg.downloaded + (bg.updated ? '، حُدّث ' + bg.updated : '')); } catch (e) { extra.push('سجل الأكياس: تعذّرت المزامنة'); }
     try { const p = await syncPatients(); if (p.ok) extra.push('المرضى: رُفع ' + p.uploaded + '، نُزّل ' + p.downloaded); } catch (e) { extra.push('المرضى: تعذّرت المزامنة'); }
     try { const c = await syncCampaigns(); if (c.ok) extra.push('الحملات: رُفع ' + c.uploaded + '، نُزّل ' + c.downloaded); } catch (e) { extra.push('الحملات: تعذّرت المزامنة'); }
     try { const r = await syncRequests(); if (r.ok) extra.push('طلبات الدم: رُفع ' + r.uploaded + '، نُزّل ' + r.downloaded); } catch (e) { extra.push('طلبات الدم: تعذّرت المزامنة'); }
@@ -5430,6 +5426,7 @@ const RANGE = {
   rolesGet: 'المخولون!A2:C', rolesAppend: 'المخولون!A:C', rolesPut: 'المخولون!A1',
   auditGet: 'سجل التدقيق!A2:D', auditAppend: 'سجل التدقيق!A:D',
   requestsGet: 'طلبات الدم!A2:J', requestsAppend: 'طلبات الدم!A:J', requestsRow: n => 'طلبات الدم!A' + n + ':J' + n,
+  bagsGet: 'سجل الأكياس!A2:R', bagsAppend: 'سجل الأكياس!A:R', bagsRow: n => 'سجل الأكياس!A' + n + ':R' + n,
   archiveGet: 'الأرشيف!A2:V', archiveAppend: 'الأرشيف!A:V',
 };
 function sheetsGetRange(range) { return callBridgeAsync('sheetsGetRange', range); }
@@ -5727,6 +5724,147 @@ const COMPONENT_HEADERS = ['باركود الكيس','اسم المتبرع','ف
 const NEAR_EXPIRY_DAYS = 7;
 function loadComponents() { try { return JSON.parse(localStorage.getItem(COMPONENTS_KEY)) || []; } catch (e) { return []; } }
 function saveComponents(list) { localStorage.setItem(COMPONENTS_KEY, JSON.stringify(list)); }
+
+// ---------- سجل الأكياس (bag register) — phase 1 of the chain redesign ----------
+// One bag record per recorded donation, derived automatically from the donor
+// histories + separated units (no new data entry). Carries the chain stage,
+// the four unit dates (سحب/فحص/فصل/تجهيز) and who entered it (audit).
+const BAGS_KEY = 'bloodDonors.bags.v1';
+function loadBags() { try { return JSON.parse(localStorage.getItem(BAGS_KEY)) || []; } catch (e) { return []; } }
+function saveBags(list) { localStorage.setItem(BAGS_KEY, JSON.stringify(list)); }
+function bagShelfDays(t) { if (t === 'مفلتر' || t === 'Reveous') return 42; return 35; }
+function bagStageList() { return ['بانتظار الفحص', 'بانتظار الفصل', 'بالخزن', 'مصروف', 'متلف']; }
+// Recompute every bag record from the live donor + component data. Keeps the
+// record identity (id, enteredBy, stamped dates) and refreshes derived fields.
+function rebuildBags() {
+  const bags = loadBags();
+  const byKey = {}; bags.forEach(b => { byKey[b.donorId + '|' + b.date] = b; });
+  const unitsByBag = {};
+  loadComponents().forEach(u => {
+    const k = normalizeBarcode(u.bagBarcode || '');
+    if (k) (unitsByBag[k] = unitsByBag[k] || []).push(u);
+  });
+  const seen = {};
+  load().forEach(d => {
+    const ds = normalizeDonations(d.donations || d.lastDonation);
+    ds.forEach((dt, i) => {
+      const key = d.id + '|' + dt; seen[key] = 1;
+      const bagBar = (d.bagBarHist || {})[dt] || (i === 0 ? (d.barcode || '') : '');
+      let b = byKey[key];
+      if (!b) {
+        b = { id: uid(), donorId: d.id, date: dt, enteredBy: d.enteredBy || currentEnteredBy() || '—', dateTest: '', tests: '', confirm: '', sheetRow: null };
+        bags.push(b); byKey[key] = b;
+      }
+      b.bagBarcode = bagBar || '';
+      b.donorPhone = d.phone || ''; b.donorName = d.name || ''; b.blood = d.blood || '';
+      b.bagType = d.bagType || ''; b.donationType = d.donationType || ''; b.campaign = d.campaign || '';
+      if (!b.expiryDays) b.expiryDays = String(bagShelfDays(b.bagType));
+      b.expiryDate = (b.expiryDays && dt) ? addDays(dt, parseInt(b.expiryDays, 10) || 35) : '';
+      b.dateW = dt;
+      const th = testsCodeFor(d, dt) || '';
+      b.tests = th;
+      const failed = !!(d.failReason && dt === lastDonationDate(d));
+      const disc = !!(d.discarded && dt === lastDonationDate(d));
+      const units = bagBar ? (unitsByBag[normalizeBarcode(bagBar)] || []) : [];
+      const sepDates = units.map(u => u.separationDate).filter(Boolean).sort();
+      if (sepDates.length) b.dateSep = sepDates[0];
+      const issueDates = units.filter(u => u.status === 'مصروف' && u.issueDate).map(u => u.issueDate).sort();
+      if (issueDates.length) b.dateIssue = issueDates[issueDates.length - 1];
+      if (failed || disc) b.stage = 'متلف';
+      else if (th && th.indexOf('+') >= 0) b.stage = 'متلف';
+      else if (!th || th.indexOf('.') >= 0) b.stage = 'بانتظار الفحص';
+      else if (!units.length) b.stage = 'بانتظار الفصل';
+      else if (units.some(u => effectiveStatus(u) === 'متاح')) b.stage = 'بالخزن';
+      else if (units.every(u => u.status === 'مصروف')) b.stage = 'مصروف';
+      else b.stage = 'بالخزن';
+    });
+  });
+  const kept = bags.filter(b => seen[b.donorId + '|' + b.date] || b.manual);
+  saveBags(kept);
+  return kept;
+}
+function bagToRow(b) {
+  return [b.id || '', b.bagBarcode || '', b.donorPhone || '', b.donorName || '', b.blood || '', b.date || '',
+    b.bagType || '', b.donationType || '', b.campaign || '', String(b.expiryDays || ''), b.expiryDate || '',
+    b.stage || '', b.dateTest || '', b.dateSep || '', b.dateIssue || '', b.enteredBy || '', b.tests || '', b.confirm || ''];
+}
+function rowToBag(row, rowNumber) {
+  const g = i => ((row[i] ?? '').toString().trim());
+  return { id: g(0) || uid(), bagBarcode: g(1), donorPhone: g(2), donorName: g(3), blood: g(4), date: g(5),
+    bagType: g(6), donationType: g(7), campaign: g(8), expiryDays: g(9), expiryDate: g(10), stage: g(11),
+    dateTest: g(12), dateSep: g(13), dateIssue: g(14), enteredBy: g(15), tests: g(16), confirm: g(17),
+    donorId: '', dateW: g(5), sheetRow: rowNumber || null, manual: true };
+}
+function bagKey(b) { return [normalizeBarcode(b.bagBarcode || ''), b.donorPhone || '', b.date || ''].join('|'); }
+// State-based sync: download missing rows, upload new bags, update rows whose
+// derived content changed elsewhere/locally. Best-effort like the other tabs.
+async function syncBags() {
+  if (!syncSignedIn()) return { ok: false, reason: 'signed_out' };
+  rebuildBags();
+  let res;
+  try { res = await sheetsGetRange(RANGE.bagsGet); }
+  catch (e) { return { ok: false, reason: 'error' }; }
+  if (!res || res.status !== 'ok') return { ok: false, reason: (res && res.code) || 'no_tab' };
+  const rows = res.rows || [];
+  const local = loadBags();
+  const byRow = {}; local.forEach(b => { if (b.sheetRow) byRow[b.sheetRow] = b; });
+  const keyPool = {};
+  local.forEach(b => { (keyPool[bagKey(b)] = keyPool[bagKey(b)] || []).push(b); });
+  let downloaded = 0;
+  rows.forEach((row, i) => {
+    const rowNumber = i + 2;
+    if (byRow[rowNumber]) return;
+    const nb = rowToBag(row, rowNumber);
+    if (!nb.bagBarcode && !nb.donorPhone) return;
+    const pool = keyPool[bagKey(nb)];
+    if (pool && pool.length) { const m = pool.shift(); if (!m.sheetRow) m.sheetRow = rowNumber; return; }
+    // register-only mirror: keep the row as a manual bag not linked to a local donor
+    local.push(nb); downloaded++;
+  });
+  let updated = 0, updFailed = 0;
+  const rowByNum = {}; rows.forEach((row, i) => { rowByNum[i + 2] = row; });
+  for (const b of local) {
+    if (!b.sheetRow || b.manual) continue;
+    const cur = rowByNum[b.sheetRow];
+    if (!cur) continue;
+    if (JSON.stringify(bagToRow(b)) === JSON.stringify(cur.map(c => String(c ?? '')))) continue;
+    try {
+      const up = await sheetsUpdateRange(RANGE.bagsRow(b.sheetRow), bagToRow(b));
+      if (up && up.status === 'ok') updated++; else updFailed++;
+    } catch (e) { updFailed++; }
+  }
+  const fresh = local.filter(b => !b.sheetRow && !b.manual);
+  let uploaded = 0;
+  if (fresh.length) {
+    try {
+      const up = await sheetsAppendRange(RANGE.bagsAppend, fresh.map(bagToRow));
+      if (up && up.status === 'ok') {
+        const base = rows.length + 2;
+        fresh.forEach((b, i) => { b.sheetRow = base + i; });
+        uploaded = fresh.length;
+      }
+    } catch (e) { /* stays local for the next sync */ }
+  }
+  saveBags(local);
+  return { ok: true, uploaded, downloaded, updated, updFailed };
+}
+// Journey register view: read-only table of every bag with its stage + dates.
+function bagStageChip(st) {
+  const colors = { 'بانتظار الفحص': '#b45309', 'بانتظار الفصل': '#1d4ed8', 'بالخزن': '#15803d', 'مصروف': '#475569', 'متلف': '#b91c1c' };
+  const c = colors[st] || '#475569';
+  return '<b style="color:' + c + '">' + esc(st || '—') + '</b>';
+}
+function bagJourneyCell(b) {
+  const step = (label, dt) => label + ' ' + (dt ? '<span dir="ltr">' + esc(dt) + '</span>' : '—');
+  return step('سحب', b.dateW) + ' ← ' + step('فحص', b.dateTest) + ' ← ' + step('فصل', b.dateSep) + ' ← ' + step('تجهيز', b.dateIssue);
+}
+function renderBagRegister() {
+  const box = $('#pipeBags'); if (!box) return;
+  const bags = rebuildBags().slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if (!bags.length) { box.innerHTML = '<p class="hint">لا توجد أكياس مسجلة بعد.</p>'; return; }
+  box.innerHTML = '<table class="preview"><tr><th>باركود الكيس</th><th>المتبرع</th><th>الفصيلة</th><th>نوع الكيس</th><th>نوع التبرع</th><th>الحالة</th><th>رحلة الكيس (سحب ← فحص ← فصل ← تجهيز)</th><th>المدخِل</th></tr>' +
+    bags.map(b => '<tr><td dir="ltr">' + esc(b.bagBarcode || '—') + '</td><td>' + esc(b.donorName || '—') + '</td><td>' + esc(b.blood || '—') + '</td><td>' + esc(b.bagType || '—') + '</td><td>' + esc(b.donationType || '—') + (b.campaign ? ' (حملة)' : '') + '</td><td>' + bagStageChip(b.stage) + '</td><td>' + bagJourneyCell(b) + '</td><td>' + esc(b.enteredBy || '—') + '</td></tr>').join('') + '</table>';
+}
 function componentToRow(u) {
   return [u.bagBarcode || '', u.donorName || '', u.blood || '', u.separationDate || '', u.type || '',
     String(u.quantity == null ? 1 : u.quantity), u.expiryDate || '', u.storage || '', u.status || 'متاح',
@@ -5880,6 +6018,7 @@ function pipeSaveTests(id, dt) {
   if (dt === lastDonationDate(d)) TESTS.forEach((t, ix) => { d.tests[t.key] = code[ix] === '+' ? 'إيجابي' : code[ix] === '-' ? 'سلبي' : 'لم يُفحص'; });
   if (code.indexOf('+') >= 0) { d.everInfected = true; d.discarded = true; if (!d.discardReason) d.discardReason = 'إصابة'; }
   save(list);
+  try { const bl = loadBags(); const bb = bl.find(x => x.donorId === id && x.date === dt); if (bb && code.indexOf('.') < 0) { bb.dateTest = todayStr(); bb.tests = code; saveBags(bl); } } catch (e) {}
   if (syncSignedIn()) markPendingSheetUpdate(d.id);
   auditLog('إدخال فحوصات', (d.name || d.phone) + ' — تبرع ' + dt + (code.indexOf('+') >= 0 ? ' — فحص موجب: أُتلف الكيس' : ''));
   toast(code.indexOf('+') >= 0 ? '⚠️ فحص موجب — أُتلف الكيس وسُجّل المتبرع مصاباً' : 'حُفظت الفحوصات');
@@ -5946,6 +6085,7 @@ function renderPipeline() {
       '<td>' + (needAppr ? '<button type="button" class="primary" data-pipe-approve="' + r.d.id + '|' + r.date + '|s">✅ موافقة فصل</button>' : '✅ فحوصات سالبة — جاهز للفصل من تبويب «فصل مشتقات الدم»') + '</td></tr>';
   }).join('') + '</table>' : '<p class="hint">لا توجد أكياس بانتظار الفصل.</p>';
   renderPipeStock();
+  renderBagRegister();
 }
 function stockTableHtml() {
   const types = getList('component');
@@ -7106,7 +7246,7 @@ function idCardFmtD(ds) { const p = (ds || '').split('-'); return p.length === 3
 function idCardStamp(cd, pending) {
   if (pending) return { main: 'غير مفحوص', mid: '', sub: '', en: 'NOT TESTED', col: '#1d4ed8' };
   if (cd.state === 'دائمي') return { main: 'مرفوض', mid: cd.reason ? 'سبب الرفض' : '', sub: cd.reason || '', en: 'REJECTED', col: '#b91c1c' };
-  if (cd.state === 'مؤقت') return { main: 'مؤجل', mid: 'يحق له التبرع بتاريخ', sub: idCardFmtD(cd.until), en: 'TEMPORARILY DEFERRED', col: '#ca8a04' };
+  if (cd.state === 'مؤقت') return { main: 'مؤجل', mid: 'يحق له التبرع بعد تاريخ', sub: idCardFmtD(cd.until), en: 'TEMPORARILY DEFERRED', col: '#ca8a04' };
   return { main: 'صالح للتبرع', mid: '', sub: '', en: 'ELIGIBLE TO DONATE', col: '#15803d' };
 }
 async function donorIdCardSides(d) {
@@ -7323,7 +7463,7 @@ async function donorIdCardSides(d) {
   B.textAlign = 'center'; B.fillStyle = '#7f1d1d'; B.font = FF(22);
   B.fillText('موعد التبرع القادم / Next Eligible Donation Date', W / 2, ny + 25);
   B.fillStyle = '#1f2937'; B.font = FF(19, 'normal');
-  B.fillText(cd.state === 'دائمي' || pending ? ne : 'يحق لك التبرع بتاريخ: ' + ne, W / 2, ny + 48);
+  B.fillText(cd.state === 'دائمي' || pending ? ne : 'يحق لك التبرع بعد تاريخ: ' + ne, W / 2, ny + 48);
   // verse + note
   const vy = ny + 86;
   B.fillStyle = '#374151'; B.font = FF(18);
