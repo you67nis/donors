@@ -82,6 +82,22 @@ button.danger-btn{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
 .help-body p,.help-body li{font-size:13.5px;line-height:1.8;color:#44403c}
 .help-body ul{margin:4px 0;padding-right:18px}
 .io-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.gen-labels{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.gen-label{border:1px solid var(--border);border-radius:10px;padding:8px;background:#fff;text-align:center}
+.gen-label svg{display:block;margin:0 auto}
+.gen-din{font-size:12px;font-weight:700;letter-spacing:.5px;margin-top:4px;color:#111}
+.dets-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:8px 0}
+.dets-grid label{font-size:13px}
+.dets-grid input,.dets-grid select{width:100%;margin-top:2px}
+.dets-sec{border-top:1px dashed var(--border);padding-top:10px;margin-top:10px}
+.dets-sec h4{margin:0 0 6px;font-size:14px}
+.unit-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;cursor:pointer;background:#fff}
+.unit-row:active{background:#f5f5f4}
+.unit-row .ur-bc{font-weight:700;min-width:110px;font-size:13px}
+.unit-row .ur-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unit-row .ur-blood{font-weight:700;color:#991b1b}
+.unit-row .ur-extra{font-size:12px;color:#b45309;font-weight:700}
+.unit-imp{margin:8px 0;padding:8px;border:1px dashed var(--border);border-radius:10px}
 .io-box h3{margin:0 0 8px;font-size:15px;font-weight:900}
 .io-box p{font-size:13.5px;color:#57534e;line-height:1.7}
 .io-box.danger{border-color:#fca5a5}
@@ -278,17 +294,19 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
 </header>
 
 <nav class="tabs">
-  <button class="tab active" data-tab="register">➕ تسجيل متبرع</button>
+  <button class="tab active" data-tab="register">📋 توثيق / استعلامات</button>
+  <button class="tab" data-tab="draw">🩸 سحب</button>
+  <button class="tab" data-tab="test">🔬 فحص</button>
+  <button class="tab" data-tab="components">⚗️ فصل</button>
+  <button class="tab" data-tab="prepared">🏪 خزن</button>
+  <button class="tab" data-tab="requests">📦 تجهيز</button>
+  <button class="tab" data-tab="balance">📈 شاشة الرصيد</button>
+  <button class="tab" data-tab="search">🔍 بحث</button>
   <button class="tab" data-tab="dashboard">🏠 لوحة التحكم</button>
   <button class="tab" data-tab="list">👥 المتبرعون</button>
-  <button class="tab" data-tab="search">🔍 بحث</button>
   <button class="tab" data-tab="infected">⚠️ المصابون</button>
-  <button class="tab" data-tab="stats">📊 استعلام مخصص</button>
-  <button class="tab" data-tab="components">🧪 فصل مشتقات الدم</button>
-  <button class="tab" data-tab="prepared">📦 المشتقات المجهزة</button>
-  <button class="tab" data-tab="pipeline">🧭 مسار الأكياس</button>
+  <button class="tab" data-tab="stats">📈 استعلام مخصص</button>
   <button class="tab" data-tab="campaigns">🎪 حملات التبرع</button>
-  <button class="tab" data-tab="requests">📋 طلبات الدم</button>
   <button class="tab" data-tab="sync">☁️ قاعدة البيانات المشتركة</button>
   <button class="tab" data-tab="io">📥 استيراد / 📤 تصدير</button>
   <button class="tab" data-tab="lists">📋 القوائم</button>
@@ -297,8 +315,9 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
 <main>
   <!-- ===== Registration ===== -->
   <section id="tab-register" class="panel active">
-    <h2 id="formTitle">تسجيل متبرع جديد</h2>
+    <h2 id="formTitle">توثيق متبرع جديد</h2>
     <div id="formInstitution" class="form-institution"></div>
+    <p class="hint">أدخل باركود الكيس أو اسم المتبرع أو رقم هاتفه: إن كان مسجلاً تظهر بياناته وبيانات كيسه للاستعلام أو التعديل أو الحذف (من قائمة المتبرعين)، وإن كان جديداً فأكمل توثيقه. بعد الحفظ ينتقل الكيس تلقائياً إلى وحدة السحب، ومنها إلى الفحص فالفصل فالخزن.</p>
     <div id="returningBanner" class="returning-banner" style="display:none"></div>
     <form id="donorForm">
       <fieldset class="hl">
@@ -330,35 +349,9 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         </label>
       </fieldset>
 
-      <fieldset class="hl">
-        <legend><span class="sec-num solid">3</span> نوع التبرع والقبول</legend>
-        <label>نوع التبرع
-          <span class="combo" data-selectonly="1" data-list="donationType" data-all-value="" data-all-label="اختر نوع التبرع">
-            <input type="hidden" id="donationType" name="donationType">
-            <input type="text" readonly class="combo-input" id="donationTypeInput" placeholder="اضغط للاختيار" autocomplete="off">
-            <div class="combo-panel"></div>
-          </span>
-        </label>
-        <div id="failReasonRow" style="display:none"><input name="failReason" type="hidden"></div>
-        <div class="chk-row">
-          <label class="chk"><input type="checkbox" name="extra" id="chkExtra"> زيادة</label>
-          <label class="chk" id="docNoteRow"><input type="checkbox" name="docNote" id="chkDocNote"> تم جلب ورقة طبيب</label>
-          <label class="chk"><input type="checkbox" name="discarded" id="chkDiscarded"> أتلف</label>
-        </div>
-        <label>قياس الهيموغلوبين Hb (اختياري) <input name="hb" id="hbInput" type="number" step="0.1" min="1" max="30" inputmode="decimal" dir="ltr" style="text-align:right" placeholder="مثال: 14.5"></label>
-        <div id="discardRow" style="display:none"><label>سبب الإتلاف <input name="discardReason" list="dl-discardReason" autocomplete="off" placeholder="اختر أو اكتب سبب الإتلاف"></label></div>
+      <fieldset>
+        <legend><span class="sec-num">3</span> حالة القبول</legend>
         <div id="donorWarn" class="donor-warn" style="display:none"></div>
-        <label>نوع الكيس
-          <span class="combo" data-selectonly="1" data-list="bagType" data-all-value="" data-all-label="اختر نوع الكيس">
-            <input type="hidden" id="bagType" name="bagType">
-            <input type="text" readonly class="combo-input" id="bagTypeInput" placeholder="اضغط للاختيار" autocomplete="off">
-            <div class="combo-panel"></div>
-          </span>
-        </label>
-        <div id="compBox">
-          <label>مضاعفات؟ <select id="compYN" name="compYN"><option value="لا" selected>لا</option><option value="نعم">نعم</option></select></label>
-          <div id="compList" style="display:none;max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:8px"></div>
-        </div>
         <div id="rejectionFields">
           <label>حالة القبول
             <span class="combo" data-selectonly="1">
@@ -376,13 +369,6 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
           </div>
           <p class="hint">مقبول بلا سبب. اختر مرفوض مؤقت أو مرفوض دائمي فيظهر حقل السبب، وللمؤقت يظهر تاريخ الانتهاء. المصاب (أي فحص إيجابي) مرفوض دائمي تلقائياً.</p>
         </div>
-        <label>الحملة (اختياري)
-          <span class="combo" data-all-value="" data-all-label="لا توجد حملة">
-            <input type="hidden" id="campaign" name="campaign">
-            <input type="text" readonly class="combo-input" id="campaignInput" placeholder="لا توجد حملة" autocomplete="off">
-            <div class="combo-panel"></div>
-          </span>
-        </label>
       </fieldset>
 
       <fieldset>
@@ -400,12 +386,6 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         </div>
       </fieldset>
 
-      <fieldset class="hl">
-        <legend><span class="sec-num solid">5</span> نتائج الفحوصات الخمسة</legend>
-        <p class="hint">أي نتيجة إيجابية تعني: مصاب.</p>
-        <div id="testFields"></div>
-      </fieldset>
-
       <fieldset>
         <legend>الحالة</legend>
         <div id="autoStatus" class="auto-status"></div>
@@ -417,6 +397,103 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         <button type="button" id="clearForm">مسح النموذج</button>
       </div>
     </form>
+
+    <div class="io-box" id="dinsBox">
+      <h3>🖨️ مولد باركود الأكياس (ISBT 128)</h3>
+      <p class="hint">وضعان للباركود: الأكياس ذات الباركود الجاهز تُمسح كما هي في حقل «باركود الكيس» بالأعلى. وللأكياس بلا باركود يولّد هذا المولّد أرقام تبرع ISBT 128: رمز المنشأة (5 محارف) + السنة + رقم تسلسلي، ويظهر محرف التحقق بين قوسين للإدخال اليدوي فقط (لا يدخل في الباركود نفسه). رمز المنشأة والتسلسل يُضبطان من لوحة التحكم — المحددات.</p>
+      <div class="filters">
+        <label>العدد <input type="number" id="genCount" min="1" max="200" value="10" style="width:80px"></label>
+        <button type="button" id="btnGenDins" class="primary">توليد</button>
+        <button type="button" id="btnPrintDins">🖨️ طباعة اللصقات</button>
+      </div>
+      <div id="genOut"><p class="hint">لا توجد باركودات مولّدة بعد — اختر العدد واضغط «توليد».</p></div>
+    </div>
+  </section>
+
+  <!-- ===== Draw unit ===== -->
+  <section id="tab-draw" class="panel">
+    <h2>🩸 وحدة السحب</h2>
+    <div class="io-box">
+      <h3>🩸 أكياس السحب</h3>
+      <p class="hint">أضف الكيس بطريقتين: امسح باركوده فيظهر سطراً بالأسفل، أو اضغط «استيراد قائمة» فتظهر الأكياس المؤهلة غير المضافة وقدام كل سطر مربع اختيار — علّم عليها وأضفها دفعة واحدة. اضغط على أي سطر تفتح بيانات سحبه.</p>
+      <div class="filters">
+        <label style="flex:1 1 100%"><span class="barcode-row"><input id="scanUnit_draw" dir="ltr" style="text-align:right" autocomplete="off" placeholder="امسح باركود الكيس أو اكتبه"><button type="button" class="scan-btn" data-unit-scan-btn="draw">📷 مسح</button></span></label>
+        <button type="button" id="btnUnitAdd_draw" class="primary">إضافة الكيس</button>
+        <button type="button" id="btnUnitImport_draw">📥 استيراد قائمة</button>
+      </div>
+      <div id="unitImport_draw" class="unit-imp" style="display:none"></div>
+      <div id="unitRows_draw"></div>
+    </div>
+    <div class="io-box" id="drawFormBox" style="display:none">
+      <h3>🩸 بيانات السحب — <span id="drawDonorName"></span></h3>
+      <form id="drawForm">
+        <input type="hidden" id="drawDonorId">
+        <input type="hidden" id="drawDate">
+        <fieldset class="hl">
+          <legend>نوع التبرع</legend>
+          <label>نوع التبرع
+            <span class="combo" data-selectonly="1" data-list="donationType" data-all-value="" data-all-label="اختر نوع التبرع">
+              <input type="hidden" id="donationType" name="donationType">
+              <input type="text" readonly class="combo-input" id="donationTypeInput" placeholder="اضغط للاختيار" autocomplete="off">
+              <div class="combo-panel"></div>
+            </span>
+          </label>
+          <div id="drawFailRow" style="display:none"><label>سبب الفشل <input name="failReasonDraw" id="drawFailReason" list="dl-discardReason" autocomplete="off" placeholder="اكتب سبب الفشل"></label></div>
+          <label>الحملة (اختياري)
+            <span class="combo" data-all-value="" data-all-label="لا توجد حملة">
+              <input type="hidden" id="campaign" name="campaign">
+              <input type="text" readonly class="combo-input" id="campaignInput" placeholder="لا توجد حملة" autocomplete="off">
+              <div class="combo-panel"></div>
+            </span>
+          </label>
+          <div class="chk-row">
+            <label class="chk"><input type="checkbox" name="extra" id="chkExtra"> زيادة</label>
+            <label class="chk" id="docNoteRow"><input type="checkbox" name="docNote" id="chkDocNote"> تم جلب ورقة طبيب</label>
+            <label class="chk"><input type="checkbox" name="discarded" id="chkDiscarded"> أتلف</label>
+          </div>
+          <div id="discardRow" style="display:none"><label>سبب الإتلاف <input name="discardReason" list="dl-discardReason" autocomplete="off" placeholder="اختر أو اكتب سبب الإتلاف"></label></div>
+        </fieldset>
+        <fieldset>
+          <legend>الكيس والقياس</legend>
+          <label>نوع الكيس
+            <span class="combo" data-selectonly="1" data-list="bagType" data-all-value="" data-all-label="اختر نوع الكيس">
+              <input type="hidden" id="bagType" name="bagType">
+              <input type="text" readonly class="combo-input" id="bagTypeInput" placeholder="اضغط للاختيار" autocomplete="off">
+              <div class="combo-panel"></div>
+            </span>
+          </label>
+          <label>قياس الهيموغلوبين Hb (اختياري) <input name="hb" id="hbInput" type="number" step="0.1" min="1" max="30" inputmode="decimal" dir="ltr" style="text-align:right" placeholder="مثال: 14.5"></label>
+          <div id="compBox">
+            <label>مضاعفات؟ <select id="compYN" name="compYN"><option value="لا" selected>لا</option><option value="نعم">نعم</option></select></label>
+            <div id="compList" style="display:none;max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:8px"></div>
+          </div>
+        </fieldset>
+        <div class="actions">
+          <button type="submit" class="primary">💾 حفظ السحب</button>
+          <button type="button" id="drawCancel">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== Test unit ===== -->
+  <section id="tab-test" class="panel">
+    <h2>🔬 وحدة الفحص</h2>
+    <div class="io-box">
+      <h3>🔬 أكياس الفحص</h3>
+      <p class="hint">أضف الكيس بالمسح أو باستيراد قائمة الأكياس المؤهلة غير المضافة. اضغط على السطر تفتح فحوصاته: اختر سلبي أو إيجابي لكل فحص واحفظ — الموجب يتلف الكيس، وكلها سالبة ينتقل للفصل.</p>
+      <div class="filters">
+        <label style="flex:1 1 100%"><span class="barcode-row"><input id="scanUnit_test" dir="ltr" style="text-align:right" autocomplete="off" placeholder="امسح باركود الكيس أو اكتبه"><button type="button" class="scan-btn" data-unit-scan-btn="test">📷 مسح</button></span></label>
+        <button type="button" id="btnUnitAdd_test" class="primary">إضافة الكيس</button>
+        <button type="button" id="btnUnitImport_test">📥 استيراد قائمة</button>
+      </div>
+      <div id="unitImport_test" class="unit-imp" style="display:none"></div>
+      <div id="unitRows_test"></div>
+    </div>
+    <div class="io-box" id="testOpenBox" style="display:none">
+      <h3>🔬 فحوصات الكيس — <span id="testOpenTitle"></span></h3>
+      <div id="testOpenBody"></div>
+    </div>
   </section>
 
   <!-- ===== Dashboard ===== -->
@@ -443,6 +520,30 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         <button type="button" data-exp-for="btnSaveMonthly" data-exp-fmt="xlsx">📊 تصدير Excel</button>
       </div>
       <p id="monthlySaveResult" class="hint"></p>
+    </div>
+
+    <div class="io-box" id="detsBox">
+      <h3>🎛️ المحددات</h3>
+      <p class="hint">إعدادات تشغيلية يضبطها المدير وتُطبق على كل الأجهزة بعد المزامنة.</p>
+      <div id="detsContent"></div>
+      <div class="dets-sec">
+        <h4>القوائم المنسدلة</h4>
+        <p class="hint">قيم القوائم المنسدلة في كل النماذج تُدار من تبويب القوائم (للمدير).</p>
+        <button type="button" id="btnOpenLists">فتح تبويب القوائم</button>
+      </div>
+      <div class="dets-sec">
+        <h4>الموافقات الخاصة</h4>
+        <p class="hint">موافقات المدير (مثل الزيادة عن العدد أو عن المدة) تُمنح من وحدة الفحص ووحدة الفصل، وتُسجَّل باسم المدير وتاريخه.</p>
+      </div>
+    </div>
+
+    <div class="io-box">
+      <h3>⚙️ إعداد المسار</h3>
+      <label>عتبة Hb التي يُعتبر فوقها التبرع «زيادة» <input type="number" id="hbThr" step="0.1" min="1" max="30" dir="ltr" style="width:80px"></label>
+      <label>الفاصل بين التبرعين للرجال (أشهر) <input type="number" id="intM" step="1" min="1" max="24" dir="ltr" style="width:80px"></label>
+      <label>الفاصل بين التبرعين للنساء (أشهر) <input type="number" id="intF" step="1" min="1" max="24" dir="ltr" style="width:80px"></label>
+      <p class="hint">يُحسب الفاصل من آخر تبرع مقبول ويؤثر في شارة القبول وتاريخ الاستحقاق وبوابة تسجيل التبرع. الافتراضي: رجال 3 أشهر، نساء 4 أشهر.</p>
+      <p class="hint">عند إدخال قيمة Hb فوق هذه العتبة بوحدة السحب يُعلَّم التبرع «زيادة» تلقائياً (ويمكن إزالة العلامة يدوياً). أكياس «زيادة» تحتاج موافقة على الفحص ثم على الفصل.</p>
     </div>
   </section>
 
@@ -533,7 +634,18 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
 
   <!-- ===== Blood component separation ===== -->
   <section id="tab-components" class="panel">
-    <h2>🧪 فصل مشتقات الدم</h2>
+    <h2>⚗️ وحدة الفصل</h2>
+    <div class="io-box">
+      <h3>⚗️ أكياس الفصل</h3>
+      <p class="hint">أضف الكيس بالمسح أو باستيراد قائمة الأكياس المؤهلة غير المضافة (فحوصاتها سالبة ولم تُفصل). اضغط على السطر يُملأ باركوده في «فصل كيس جديد» أدناه لتحويله إلى منتجات تذهب إلى الخزن.</p>
+      <div class="filters">
+        <label style="flex:1 1 100%"><span class="barcode-row"><input id="scanUnit_sep" dir="ltr" style="text-align:right" autocomplete="off" placeholder="امسح باركود الكيس أو اكتبه"><button type="button" class="scan-btn" data-unit-scan-btn="sep">📷 مسح</button></span></label>
+        <button type="button" id="btnUnitAdd_sep" class="primary">إضافة الكيس</button>
+        <button type="button" id="btnUnitImport_sep">📥 استيراد قائمة</button>
+      </div>
+      <div id="unitImport_sep" class="unit-imp" style="display:none"></div>
+      <div id="unitRows_sep"></div>
+    </div>
     <div class="io-box">
       <h3>فصل كيس جديد</h3>
       <p>اختر الكيس بالباركود (مسحاً بالكاميرا أو كتابة) فيظهر المتبرع، ثم اضغط على أنواع المنتجات المراد إنتاجها من الكيس — كل نوع تضغطه يُضاف فوراً كوحدة مشتق: الكمية 1، وتاريخ الانتهاء يُحسب تلقائياً من تاريخ الفصل، والحالة متاح.</p>
@@ -606,7 +718,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
 
   <!-- ===== Prepared components ===== -->
   <section id="tab-prepared" class="panel">
-    <h2>📦 المشتقات المجهزة</h2>
+    <h2>🏪 وحدة الخزن</h2>
     <div class="io-box">
       <p>مخزون المشتقات المحضّرة مقسماً حسب النوع، مع فلاتر بالنوع وفصيلة الدم والحالة والتاريخ. اختر الفترة (من–إلى) لعرض المخزون.</p>
       <div class="filters">
@@ -658,35 +770,17 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
   </section>
 
   <!-- ===== Patients ===== -->
-  <section id="tab-pipeline" class="panel">
-    <h2>🧭 مسار الأكياس</h2>
-    <div class="io-box">
-      <h3>⏳ بانتظار الفحص</h3>
-      <p class="hint">أكياس سُجّل تبرعها ولم تُدخل فحوصاتها بعد. أكمل الفحوصات الخمسة هنا فتنتقل تلقائياً إلى «بانتظار الفصل». أي نتيجة موجبة تُتلف الكيس ويُسجَّل المتبرع مصاباً. التبرع الفاشل والكيس المتلف لا يظهران هنا — الفاشل يذهب للإتلاف مباشرة.</p>
-      <div id="pipeTests"></div>
-    </div>
-    <div class="io-box">
-      <h3>🧪 بانتظار الفصل</h3>
-      <p class="hint">أكياس أكملت فحوصاتها وكلها سالبة ولم تُفصل بعد. الفصل من تبويب «فصل مشتقات الدم»؛ بعد فصل الكيس يظهر رصيده في جدول الرصيد أدناه.</p>
-      <div id="pipeSep"></div>
-    </div>
+  <section id="tab-balance" class="panel">
+    <h2>📈 شاشة الرصيد</h2>
     <div class="io-box">
       <h3>📦 الرصيد الحالي (الخزن)</h3>
-      <p class="hint">الوحدات المتاحة الآن حسب فصيلة الدم ونوع المنتج — يتحدث تلقائياً عند دخول وحدات من الفصل وعند صرفها أو إتلافها.</p>
+      <p class="hint">الرصيد الحي: وحدات الخزن المتاحة ناقص المجهَّز والمصروف — حسب فصيلة الدم ونوع المنتج. يتحدث تلقائياً عند دخول وحدات من الفصل وعند صرفها أو إتلافها، وهو مترابط مع وحدتي الخزن والتجهيز.</p>
       <div id="pipeStock"></div>
     </div>
     <div class="io-box">
       <h3>🧾 سجل الأكياس — رحلة كل كيس</h3>
       <p class="hint">سجل تلقائي لكل كيس: حالته في السلسلة وتواريخ مراحله (سحب، فحص، فصل، تجهيز) واسم من أدخله. يتحدث ذاتياً من بيانات التبرع والفحص والفصل والصرف — للعرض فقط، بلا إدخال يدوي.</p>
       <div id="pipeBags"></div>
-    </div>
-    <div class="io-box">
-      <h3>⚙️ إعداد المسار</h3>
-      <label>عتبة Hb التي يُعتبر فوقها التبرع «زيادة» <input type="number" id="hbThr" step="0.1" min="1" max="30" dir="ltr" style="width:80px"></label>
-      <label>الفاصل بين التبرعين للرجال (أشهر) <input type="number" id="intM" step="1" min="1" max="24" dir="ltr" style="width:80px"></label>
-      <label>الفاصل بين التبرعين للنساء (أشهر) <input type="number" id="intF" step="1" min="1" max="24" dir="ltr" style="width:80px"></label>
-      <p class="hint">يُحسب الفاصل من آخر تبرع مقبول ويؤثر في شارة القبول وتاريخ الاستحقاق وبوابة تسجيل التبرع. الافتراضي: رجال 3 أشهر، نساء 4 أشهر.</p>
-      <p class="hint">عند إدخال قيمة Hb فوق هذه العتبة في نموذج التسجيل يُعلَّم التبرع «زيادة» تلقائياً (ويمكن للموظف إزالة العلامة يدوياً). أكياس «زيادة» تحتاج موافقة موظف التسجيل على الفحص ثم على الفصل.</p>
     </div>
   </section>
   <!-- ===== Campaigns ===== -->
@@ -726,7 +820,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
 
   <!-- ===== Blood requests ===== -->
   <section id="tab-requests" class="panel">
-    <h2>📋 طلبات الدم من المستشفيات</h2>
+    <h2>📦 وحدة التجهيز — طلبات الدم من المستشفيات</h2>
     <div class="io-box">
       <h3>تسجيل طلب جديد</h3>
       <div class="filters">
@@ -1695,8 +1789,8 @@ const OWNER_EMAIL = '-no-owner-';
 // plasma fits all, O plasma fits O only) — see compatibleDonorTypes().
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
-const APP_VERSION = '1.12';
-const BUILD_ID = '2026-12-10.2112';
+const APP_VERSION = '1.13';
+const BUILD_ID = '2026-12-10.2113';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -2529,14 +2623,13 @@ function renderListsUI() {
 // expiry date.
 function syncRejectionVisibility() {
   const f = $('#donorForm');
-  if (f) {
-    const failRow = $('#failReasonRow');
-    const isFail = (f.elements['donationType'] ? f.elements['donationType'].value : '') === 'فاشل';
-    if (failRow) failRow.style.display = isFail ? '' : 'none';
-    if (!isFail && f.elements['failReason']) f.elements['failReason'].value = '';
-    const dsc = f.elements['discarded'] && f.elements['discarded'].checked;
+  {
+    const isFail = (($('#donationType') || {}).value || '') === 'فاشل';
+    const failRow = $('#drawFailRow'); if (failRow) failRow.style.display = isFail ? '' : 'none';
+    if (!isFail) { const fr = $('#drawFailReason'); if (fr) fr.value = ''; }
+    const dsc = !!($('#chkDiscarded') && $('#chkDiscarded').checked);
     const dr = $('#discardRow'); if (dr) dr.style.display = dsc ? '' : 'none';
-    if (!dsc && f.elements['discardReason']) f.elements['discardReason'].value = '';
+    if (!dsc) { const dri = document.querySelector('[name="discardReason"]'); if (dri) dri.value = ''; }
   }
   if (!$('#rejectionFields') || !f) return;
   // «حالة القبول» تقود الحقول: مقبول = بلا سبب؛ مرفوض مؤقت/دائمي = يظهر سبب الرفض؛ للمؤقت فقط يظهر تاريخ الانتهاء
@@ -2749,7 +2842,8 @@ function buildTestFields() {
   // Segmented buttons like the web page: سلبي green, إيجابي red,
   // لم يُفحص stone. The value lives in a hidden input with the same
   // name the old <select> had, so formData/fillForm/tests keep working.
-  $('#testFields').innerHTML = TESTS.map(t => `
+  const tfBox = $('#testFields'); if (!tfBox) return;
+  tfBox.innerHTML = TESTS.map(t => `
     <div class="test-row"><span>${t.label}</span>
       <div class="combo" data-fixed="testResult">
         <input type="text" readonly class="combo-input" id="test_${t.key}Input" placeholder="لم يُفحص" autocomplete="off">
@@ -2849,6 +2943,18 @@ document.addEventListener('click', e => {
 function formData() {
   const f = $('#donorForm');
   const fd = new FormData(f);
+  // Draw-unit fields (نوع التبرع/الكيس/المضاعفات/Hb/الحملة/زيادة/إتلاف) now live
+  // in وحدة السحب's form, outside donorForm. On EDIT they are filled there by
+  // fillForm, so read them document-wide to preserve them; on new/returning
+  // registrations they stay empty and the bag queues for وحدة السحب.
+  const gv = n => {
+    const v = fd.get(n);
+    if (v !== null) return v;
+    if (!editingId) return null;
+    const el = document.querySelector('[name="' + n + '"]');
+    if (!el) return null;
+    return el.type === 'checkbox' ? (el.checked ? 'on' : null) : el.value;
+  };
   const d = { id: editingId || returningId || uid() };
   if (returningId && returningDonor) {
     // personal fields are locked in returning mode — take them from the
@@ -2872,18 +2978,18 @@ function formData() {
   // saveReturningDonor). Rejection type + reason only count when the
   // decision is مرفوض — otherwise they are cleared (see
   // syncRejectionVisibility).
-  d.donationType = (fd.get('donationType') || '').toString().trim();
-  d.bagType = (fd.get('bagType') || '').toString().trim();
-  d.compKeys = ((fd.get('compYN') || '') === 'نعم') ? [...f.querySelectorAll('.compKey:checked')].map(c => c.value) : [];
-  d.failReason = d.donationType === 'فاشل' ? (fd.get('failReason') || '').toString().trim() : '';
-  d.extra = !!fd.get('extra'); d.docNote = d.extra ? !!fd.get('docNote') : !!fd.get('docNote');
-  d.discarded = !!fd.get('discarded');
-  d.discardReason = d.discarded ? (fd.get('discardReason') || '').toString().trim() : '';
+  d.donationType = (gv('donationType') || '').toString().trim();
+  d.bagType = (gv('bagType') || '').toString().trim();
+  d.compKeys = ((gv('compYN') || '') === 'نعم') ? [...document.querySelectorAll('#compList .compKey:checked')].map(c => c.value) : [];
+  d.failReason = d.donationType === 'فاشل' ? (gv('failReason') || '').toString().trim() : '';
+  d.extra = !!gv('extra'); d.docNote = !!gv('docNote');
+  d.discarded = !!gv('discarded');
+  d.discardReason = d.discarded ? (gv('discardReason') || '').toString().trim() : '';
   if (d.donationType === 'زيادة') { d.donationType = ''; d.extra = true; }
   if (d.donationType === 'فاشل') { d.donationType = ''; d.discarded = true; d.discardReason = d.discardReason || 'فشل'; }
   d.accepted = '';
   d.barcode = (fd.get('barcode') || '').toString().trim();
-  d.hbValue = (fd.get('hb') || '').toString().trim();
+  d.hbValue = (gv('hb') || '').toString().trim();
   if (!returningId && !editingId) d.newBagBarcode = d.barcode; // identity barcode = first donation's bag barcode
   d.rejectionReason = (fd.get('rejectionReason') || '').toString().trim();
   d.rejectionType = d.rejectionReason ? (fd.get('rejectionType') || '').toString().trim() : '';
@@ -2891,28 +2997,40 @@ function formData() {
   // Rejection expiry: only for a TEMPORARY rejection (دائمي has no end).
   d.rejectionExpiry = (d.rejectionReason && d.rejectionType === 'مؤقت') ? (fd.get('rejectionExpiry') || '').toString().trim() : '';
   // Campaign: the drive the donor registered in (optional, per visit).
-  d.campaign = (fd.get('campaign') || '').toString().trim();
+  d.campaign = (gv('campaign') || '').toString().trim();
   // institution: always auto-stamped from the saved settings (new, returning
   // and edit saves alike) — never typed per donor.
   const inst = loadInstitution();
   d.healthDirectorate = inst.healthDirectorate;
   d.bloodBank = inst.bloodBank;
-  d.tests = {};
-  TESTS.forEach(t => d.tests[t.key] = fd.get('test_' + t.key) || 'لم يُفحص');
-  if (TESTS.some(t => d.tests[t.key] === 'إيجابي')) { d.discarded = true; if (!d.discardReason) d.discardReason = 'إصابة'; } // فحص موجب = إتلاف الكيس
+  // Tests are entered only in وحدة الفحص now. New/returning donations start
+  // «لم يُفحص» (pending); an edit preserves the stored results.
+  if (f.querySelector('[name^="test_"]')) {
+    d.tests = {};
+    TESTS.forEach(t => d.tests[t.key] = fd.get('test_' + t.key) || 'لم يُفحص');
+    if (TESTS.some(t => d.tests[t.key] === 'إيجابي')) { d.discarded = true; if (!d.discardReason) d.discardReason = 'إصابة'; } // فحص موجب = إتلاف الكيس
+  } else if (!editingId) {
+    d.tests = {};
+    TESTS.forEach(t => d.tests[t.key] = 'لم يُفحص');
+  } else {
+    d.tests = undefined;
+  }
+  // A documented-but-not-drawn donation queues in وحدة السحب.
+  if (!editingId && !returningId && d.donationDate) d.pendingDraws = [d.donationDate];
   d.createdAt = d.createdAt || new Date().toISOString();
   return d;
 }
 function fillForm(d) {
   const f = $('#donorForm');
+  const fe = k => f.elements[k] || document.querySelector('[name="' + k + '"]');
   ['name','birthdate','blood','phone','address']
     .forEach(k => { if (f.elements[k]) f.elements[k].value = d[k] || ''; });
   // show the earliest donation date in the single-date field
   if (f.elements['donationDate']) f.elements['donationDate'].value = (normalizeDonations(d.donations || d.lastDonation)[0]) || '';
   TESTS.forEach(t => { if (f.elements['test_' + t.key]) f.elements['test_' + t.key].value = (d.tests && d.tests[t.key]) || 'لم يُفحص'; });
-  if (f.elements['donationType']) f.elements['donationType'].value = d.donationType || '';
-  if (f.elements['bagType']) f.elements['bagType'].value = d.bagType || '';
-  if (f.elements['failReason']) f.elements['failReason'].value = d.failReason || '';
+  { const el = fe('donationType'); if (el) el.value = d.donationType || ''; }
+  { const el = fe('bagType'); if (el) el.value = d.bagType || ''; }
+  { const el = fe('failReason'); if (el) el.value = d.failReason || ''; }
   setDonationFlags(d);
   if (f.elements['accepted']) f.elements['accepted'].value = d.accepted || '';
   if (f.elements['barcode']) f.elements['barcode'].value = d.barcode || '';
@@ -2921,7 +3039,7 @@ function fillForm(d) {
   if (f.elements['rejectionReason']) f.elements['rejectionReason'].value = d.rejectionReason || '';
   if (f.elements['rejectionExpiry']) f.elements['rejectionExpiry'].value = d.rejectionExpiry || '';
   if (f.elements['acceptState']) f.elements['acceptState'].value = donorAcceptState(d);
-  if (f.elements['campaign']) f.elements['campaign'].value = d.campaign || '';
+  { const el = fe('campaign'); if (el) el.value = d.campaign || ''; }
   { const ch = d.compHist || {}, ds0 = normalizeDonations(d.donations || d.lastDonation), ck = (ds0[0] && ch[ds0[0]]) || [];
     if ($('#compYN')) $('#compYN').value = ck.length ? 'نعم' : 'لا';
     syncCompVisibility();
@@ -2933,11 +3051,12 @@ function fillForm(d) {
   updateAutoStatus();
 }
 function setDonationFlags(d) {
-  const f = $('#donorForm'); if (!f) return;
-  f.elements['extra'].checked = isExtra(d);
-  f.elements['docNote'].checked = false;
-  f.elements['discarded'].checked = !!d.discarded || d.donationType === 'فاشل';
-  f.elements['discardReason'].value = d.discardReason || (d.donationType === 'فاشل' ? 'فشل' : '');
+  const ex = $('#chkExtra'), dn = $('#chkDocNote'), dc = $('#chkDiscarded');
+  const dr = document.querySelector('[name="discardReason"]');
+  if (ex) ex.checked = isExtra(d);
+  if (dn) dn.checked = false;
+  if (dc) dc.checked = !!d.discarded || d.donationType === 'فاشل';
+  if (dr) dr.value = d.discardReason || (d.donationType === 'فاشل' ? 'فشل' : '');
   syncRejectionVisibility();
 }
 function clearForm() {
@@ -2950,7 +3069,11 @@ function clearForm() {
   // explicitly so the next registration starts clean and cannot inherit
   // the previous donor's blood type, tests, donation type or decision.
   TESTS.forEach(t => { if (f.elements['test_' + t.key]) f.elements['test_' + t.key].value = 'لم يُفحص'; });
-  ['blood','donationType','bagType','accepted','gender','rejectionType','campaign'].forEach(k => { if (f.elements[k]) f.elements[k].value = ''; });
+  ['blood','accepted','gender','rejectionType'].forEach(k => { if (f.elements[k]) f.elements[k].value = ''; });
+  ['donationType','bagType','campaign','discardReason','failReason'].forEach(k => { const el = f.elements[k] || document.querySelector('[name="' + k + '"]'); if (el) el.value = ''; });
+  { const df = $('#drawForm'); if (df) df.reset(); }
+  { const dfb = $('#drawFormBox'); if (dfb) dfb.style.display = 'none'; }
+  { const dfr = $('#drawFailRow'); if (dfr) dfr.style.display = 'none'; }
   if (f.elements['acceptState']) f.elements['acceptState'].value = 'مقبول';
   if (f.elements['rejectionReason']) f.elements['rejectionReason'].value = '';
   if (f.elements['rejectionExpiry']) f.elements['rejectionExpiry'].value = '';
@@ -2964,7 +3087,7 @@ function clearForm() {
   ['name','barcode'].forEach(k => { const el = f.elements[k]; if (el) el.readOnly = false; });
   if ($('#rejDur')) $('#rejDur').value = '';
   failApproved = false; showDonorWarn(null);
-  $('#formTitle').textContent = 'تسجيل متبرع جديد';
+  $('#formTitle').textContent = 'توثيق متبرع جديد';
   syncAllSegs();
   syncRejectionVisibility();
   updateAutoStatus();
@@ -3292,6 +3415,8 @@ $('#donorForm').addEventListener('submit', e => {
       applyBagHist(d, list[i]);
       applyCompHist(d, list[i]);
       applyDonHist(d, list[i]);
+      if (!d.tests) d.tests = list[i].tests || {};
+      d.pendingDraws = list[i].pendingDraws || [];
       d.everInfected = list[i].everInfected || anyPositiveTest(d);
       if (!can('editIdentity')) { d.name = list[i].name; d.barcode = list[i].barcode; } // تعديل الاسم/باركود الهوية بصلاحية يمنحها المدير
       d.archived = list[i].archived; d.restoreUntil = list[i].restoreUntil;
@@ -3373,8 +3498,8 @@ function saveNewDonor(d) {
   save(list);
   auditLog('تسجيل متبرع', d.name + ' — ' + d.blood + ' — هاتف ' + d.phone + (d.campaign ? ' — حملة ' + d.campaign : ''));
   if (RARE_BLOOD.includes(d.blood)) toast('💎 فصيلة نادرة (' + d.blood + ') — يُرجى إعلام هذا المتبرع بأهمية تبرعه');
-  clearForm(); renderAll(); switchTab('list');
-  toast('تم حفظ المتبرع بنجاح');
+  clearForm(); renderAll(); switchTab('draw');
+  toast('تم التوثيق بنجاح — الكيس الآن بانتظار السحب');
   scheduleAutoSync();
 }
 // a new donor reaches the shared database a few seconds after saving
@@ -3400,15 +3525,18 @@ function saveReturningDonor(d) {
   d.sheetPhone = list[i].sheetPhone || list[i].phone;
   d.donations = returningDonations.slice();
   delete d.donationDate;
+  { const oldD = normalizeDonations(list[i].donations || list[i].lastDonation);
+    d.pendingDraws = (list[i].pendingDraws || []).concat(d.donations.filter(x => !oldD.includes(x))); }
   applyBagHist(d, list[i]);
   applyCompHist(d, list[i]);
   applyDonHist(d, list[i]);
+  if (!d.tests) { d.tests = {}; TESTS.forEach(t => d.tests[t.key] = 'لم يُفحص'); }
   d.everInfected = list[i].everInfected || anyPositiveTest(d);
   delete d.archived; delete d.restoreUntil; // a donor who returns to donate is active again
   list[i] = d;
   save(list);
   auditLog('تسجيل تبرع جديد', d.name + ' — ' + d.blood + ' — ' + (d.donations[d.donations.length - 1] || '') + (d.campaign ? ' — حملة ' + d.campaign : ''));
-  clearForm(); renderAll(); switchTab('list');
+  clearForm(); renderAll(); switchTab('draw');
   pushEditUpdate(d, 'تم حفظ تحديث المتبرع وتحديث الجدول', 'تم حفظ تحديث المتبرع');
 }
 // Push an edit / returning-donor update to the Sheet (row update, not a new
@@ -3670,7 +3798,7 @@ function applyPerms() {
   try { renderAppName(); } catch (e) {}
   try {
     PERM_KEYS.forEach(p => document.body.classList.toggle('np-' + p, !can(p)));
-    const tabs = { register: can('addDonor') || can('addDonation'), components: can('units'), prepared: can('units'), patients: can('units'), requests: can('units'),
+    const tabs = { register: can('addDonor') || can('addDonation'), draw: can('addDonor') || can('addDonation'), test: can('units'), balance: can('units'), components: can('units'), prepared: can('units'), patients: can('units'), requests: can('units'),
       campaigns: can('campaigns'), lists: can('lists'), stats: can('query'), infected: can('infected'), io: can('import') || can('export') };
     Object.keys(tabs).forEach(t => { const b = document.querySelector('.tab[data-tab="' + t + '"]'); if (b) b.style.display = tabs[t] ? '' : 'none'; });
     const hide = (el, on) => { if (el) el.style.display = on ? 'none' : ''; };
@@ -3718,7 +3846,7 @@ function renderList() {
 const SEARCH_FIELDS = [
   ['all', 'كل الحقول'], ['name', 'الاسم'], ['phone', 'الهاتف'], ['barcode', 'الباركود'], ['blood', 'فصيلة الدم'],
   ['campaign', 'الحملة'], ['bag', 'نوع الكيس'], ['donationType', 'نوع التبرع'], ['address', 'العنوان'],
-  ['enteredBy', 'الموظف المدخِل'], ['date', 'تاريخ التبرع'], ['fail', 'سبب الفشل / الرفض'], ['inf', 'نوع الإصابة'], ['bank', 'المصرف / المركز'],
+  ['enteredBy', 'الموظف المدخِل'], ['date', 'تاريخ التبرع'], ['age', 'العمر'], ['fail', 'سبب الفشل / الرفض'], ['inf', 'نوع الإصابة'], ['bank', 'المصرف / المركز'],
 ];
 function latinDigits(s) { return String(s ?? '').replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776)); }
 function searchTexts(d, field) {
@@ -3727,6 +3855,7 @@ function searchTexts(d, field) {
     name: [d.name], phone: [d.phone], barcode: [d.barcode].concat(Object.values(d.bagBarHist || {})), blood: [d.blood], campaign: [d.campaign], bag: bags,
     donationType: [d.donationType, decisionLabel(d)], address: [d.address], enteredBy: [d.enteredBy],
     date: normalizeDonations(d.donations || d.lastDonation).concat([d.birthdate]), fail: [d.failReason, d.rejectionReason, d.rejectionType],
+    age: (function () { const a = ageOn(d.birthdate, todayStr()); return a === null ? [] : [String(a)]; })(),
     inf: isInfected(d) ? [infectionNames(d), 'مصاب'] : [], bank: [d.bloodBank, d.healthDirectorate],
   };
   if (field && field !== 'all') return m[field] || [];
@@ -3804,7 +3933,7 @@ document.addEventListener('click', e => {
   const sel = document.getElementById(map[tgt]), btn = document.getElementById(tgt);
   if (sel && btn) { sel.value = fmt; btn.click(); }
 });
-function renderAll() { fillBankSelects(); autoArchivePass(); renderStats(); renderList(); renderSearch(); renderInfected(); }
+function renderAll() { rebuildBags(); fillBankSelects(); autoArchivePass(); renderStats(); renderList(); renderSearch(); renderInfected(); }
 
 // ---------- tabs ----------
 function switchTab(name) {
@@ -3819,7 +3948,8 @@ function switchTab(name) {
   if (name === 'dashboard') renderDashboard();
   if (name === 'components') { renderSepProductButtons(); renderSepUnits(); }
   if (name === 'prepared') { renderPrepared(); renderMinStockTable(); }
-  if (name === 'pipeline') renderPipeline();
+  if (name === 'test' || name === 'components' || name === 'balance') refreshUnitViews();
+  if (name === 'draw') renderUnitRows('draw');
   if (name === 'patients') renderPatients();
   if (name === 'campaigns') renderCampaigns();
   if (name === 'requests') renderRequests();
@@ -4734,6 +4864,7 @@ async function doSyncInner(quiet) {
     const extra = [];
     try { const c = await syncComponents(); if (c.ok) extra.push('المشتقات: رُفع ' + c.uploaded + '، نُزّل ' + c.downloaded); } catch (e) { extra.push('المشتقات: تعذّرت المزامنة'); }
     try { const bg = await syncBags(); if (bg.ok) extra.push('سجل الأكياس: رُفع ' + bg.uploaded + '، نُزّل ' + bg.downloaded + (bg.updated ? '، حُدّث ' + bg.updated : '')); } catch (e) { extra.push('سجل الأكياس: تعذّرت المزامنة'); }
+    try { const dt = await syncDets(); if (dt.ok && dt.adopted) extra.push('المحددات: حُدّثت من السحابة'); } catch (e) { /* determinants sync is best-effort */ }
     try { const p = await syncPatients(); if (p.ok) extra.push('المرضى: رُفع ' + p.uploaded + '، نُزّل ' + p.downloaded); } catch (e) { extra.push('المرضى: تعذّرت المزامنة'); }
     try { const c = await syncCampaigns(); if (c.ok) extra.push('الحملات: رُفع ' + c.uploaded + '، نُزّل ' + c.downloaded); } catch (e) { extra.push('الحملات: تعذّرت المزامنة'); }
     try { const r = await syncRequests(); if (r.ok) extra.push('طلبات الدم: رُفع ' + r.uploaded + '، نُزّل ' + r.downloaded); } catch (e) { extra.push('طلبات الدم: تعذّرت المزامنة'); }
@@ -5732,8 +5863,8 @@ function saveComponents(list) { localStorage.setItem(COMPONENTS_KEY, JSON.string
 const BAGS_KEY = 'bloodDonors.bags.v1';
 function loadBags() { try { return JSON.parse(localStorage.getItem(BAGS_KEY)) || []; } catch (e) { return []; } }
 function saveBags(list) { localStorage.setItem(BAGS_KEY, JSON.stringify(list)); }
-function bagShelfDays(t) { if (t === 'مفلتر' || t === 'Reveous') return 42; return 35; }
-function bagStageList() { return ['بانتظار الفحص', 'بانتظار الفصل', 'بالخزن', 'مصروف', 'متلف']; }
+function bagShelfDays(t) { const m = loadDets().bagTypeDays || {}; const v = parseInt(m[t], 10); if (isFinite(v) && v > 0) return v; return (t === 'مفلتر' || t === 'Reveous') ? 42 : 35; }
+function bagStageList() { return ['بانتظار السحب', 'بانتظار الفحص', 'بانتظار الفصل', 'بالخزن', 'مصروف', 'متلف']; }
 // Recompute every bag record from the live donor + component data. Keeps the
 // record identity (id, enteredBy, stamped dates) and refreshes derived fields.
 function rebuildBags() {
@@ -5757,8 +5888,8 @@ function rebuildBags() {
       }
       b.bagBarcode = bagBar || '';
       b.donorPhone = d.phone || ''; b.donorName = d.name || ''; b.blood = d.blood || '';
-      b.bagType = d.bagType || ''; b.donationType = d.donationType || ''; b.campaign = d.campaign || '';
-      if (!b.expiryDays) b.expiryDays = String(bagShelfDays(b.bagType));
+      b.bagType = (d.bagHist || {})[dt] || d.bagType || ''; b.donationType = d.donationType || ''; b.campaign = d.campaign || '';
+      if (b.bagType) b.expiryDays = String(bagShelfDays(b.bagType)); else if (!b.expiryDays) b.expiryDays = String(bagShelfDays(''));
       b.expiryDate = (b.expiryDays && dt) ? addDays(dt, parseInt(b.expiryDays, 10) || 35) : '';
       b.dateW = dt;
       const th = testsCodeFor(d, dt) || '';
@@ -5770,7 +5901,8 @@ function rebuildBags() {
       if (sepDates.length) b.dateSep = sepDates[0];
       const issueDates = units.filter(u => u.status === 'مصروف' && u.issueDate).map(u => u.issueDate).sort();
       if (issueDates.length) b.dateIssue = issueDates[issueDates.length - 1];
-      if (failed || disc) b.stage = 'متلف';
+      if ((d.pendingDraws || []).includes(dt)) b.stage = 'بانتظار السحب';
+      else if (failed || disc) b.stage = 'متلف';
       else if (th && th.indexOf('+') >= 0) b.stage = 'متلف';
       else if (!th || th.indexOf('.') >= 0) b.stage = 'بانتظار الفحص';
       else if (!units.length) b.stage = 'بانتظار الفصل';
@@ -5786,13 +5918,15 @@ function rebuildBags() {
 function bagToRow(b) {
   return [b.id || '', b.bagBarcode || '', b.donorPhone || '', b.donorName || '', b.blood || '', b.date || '',
     b.bagType || '', b.donationType || '', b.campaign || '', String(b.expiryDays || ''), b.expiryDate || '',
-    b.stage || '', b.dateTest || '', b.dateSep || '', b.dateIssue || '', b.enteredBy || '', b.tests || '', b.confirm || ''];
+    b.stage || '', b.dateTest || '', b.dateSep || '', b.dateIssue || '', b.enteredBy || '', b.tests || '', b.confirm || '',
+    JSON.stringify(b.roster || {})];
 }
 function rowToBag(row, rowNumber) {
   const g = i => ((row[i] ?? '').toString().trim());
   return { id: g(0) || uid(), bagBarcode: g(1), donorPhone: g(2), donorName: g(3), blood: g(4), date: g(5),
     bagType: g(6), donationType: g(7), campaign: g(8), expiryDays: g(9), expiryDate: g(10), stage: g(11),
     dateTest: g(12), dateSep: g(13), dateIssue: g(14), enteredBy: g(15), tests: g(16), confirm: g(17),
+    roster: (() => { try { return JSON.parse(g(18)) || {}; } catch (e) { return {}; } })(),
     donorId: '', dateW: g(5), sheetRow: rowNumber || null, manual: true };
 }
 function bagKey(b) { return [normalizeBarcode(b.bagBarcode || ''), b.donorPhone || '', b.date || ''].join('|'); }
@@ -5850,7 +5984,7 @@ async function syncBags() {
 }
 // Journey register view: read-only table of every bag with its stage + dates.
 function bagStageChip(st) {
-  const colors = { 'بانتظار الفحص': '#b45309', 'بانتظار الفصل': '#1d4ed8', 'بالخزن': '#15803d', 'مصروف': '#475569', 'متلف': '#b91c1c' };
+  const colors = { 'بانتظار السحب': '#6d28d9', 'بانتظار الفحص': '#b45309', 'بانتظار الفصل': '#1d4ed8', 'بالخزن': '#15803d', 'مصروف': '#475569', 'متلف': '#b91c1c' };
   const c = colors[st] || '#475569';
   return '<b style="color:' + c + '">' + esc(st || '—') + '</b>';
 }
@@ -5921,6 +6055,384 @@ function availableUnits(units, type, blood) {
     .sort((a, b) => (a.expiryDate || '9999') < (b.expiryDate || '9999') ? -1 : 1);
 }
 
+
+// ---------- المحددات (determinants) + مولد باركود ISBT 128 — phase 2 ----------
+const DETS_KEY = 'bloodDonors.dets.v1';
+const DETS_DEFAULT = { bagShelfOptions: ['42', '35', '21', '365'], bagTypeDays: { 'احادي': '35', 'ثنائي': '35', 'ثلاثي': '35', 'رباعي': '35', 'مفلتر': '42', 'Reveous': '42' }, facilityCode: 'IQ001', labelW: '60', labelH: '40', printer: '', printersAdded: [], dinSeq: '0', dinYear: '', updatedAt: '' };
+const PRINTER_MODELS = ['Xprinter XP-235B', 'Xprinter XP-365B', 'Xprinter XP-424B', 'Xprinter XP-480B', 'Zebra ZD888', 'Zebra ZD230', 'TSC TE244'];
+function loadDets() { let d = {}; try { d = JSON.parse(localStorage.getItem(DETS_KEY)) || {}; } catch (e) { d = {}; } const o = Object.assign({}, DETS_DEFAULT, d); o.bagTypeDays = Object.assign({}, DETS_DEFAULT.bagTypeDays, d.bagTypeDays || {}); if (!Array.isArray(o.printersAdded)) o.printersAdded = []; return o; }
+function saveDets(d) { d.updatedAt = new Date().toISOString(); localStorage.setItem(DETS_KEY, JSON.stringify(d)); }
+function bagShelfOptions() { const o = loadDets().bagShelfOptions; return (Array.isArray(o) && o.length ? o : DETS_DEFAULT.bagShelfOptions).map(String); }
+function printerOptions() { const d = loadDets(); return PRINTER_MODELS.concat(d.printersAdded || []); }
+
+// ISBT 128 DIN: رمز المنشأة (5) + السنة (2) + تسلسل (6) = 13 محرفاً.
+// محرف التحقق ISO 7064 MOD 37-2: يُعرض للإدخال اليدوي ولا يدخل في الباركود.
+const ISO37 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ*';
+function isbtCheckChar(din) {
+  let sum = 0;
+  for (const ch of String(din).toUpperCase()) {
+    let v;
+    if (ch >= '0' && ch <= '9') v = ch.charCodeAt(0) - 48;
+    else if (ch >= 'A' && ch <= 'Z') v = ch.charCodeAt(0) - 55;
+    else continue;
+    sum = ((sum + v) * 2) % 37;
+  }
+  return ISO37[(38 - sum) % 37];
+}
+function normFacility(c) { c = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return (c + 'IQ001').slice(0, 5); }
+// التسلسل مستمر عبر الأجهزة لأن المحددات تُزامَن عبر تبويب الإعدادات، ويعود
+// للصفر عند تغير السنة (محرفا السنة جزء من الرقم فلا يحدث تصادم).
+function nextDINs(n) {
+  const d = loadDets();
+  let seq = parseInt(d.dinSeq, 10) || 0;
+  const yr = String(new Date().getFullYear() % 100).padStart(2, '0');
+  if (d.dinYear && d.dinYear !== yr) seq = 0;
+  const fac = normFacility(d.facilityCode);
+  const out = [];
+  for (let i = 0; i < n; i++) { seq++; const din = fac + yr + String(seq).padStart(6, '0'); out.push({ din, k: isbtCheckChar(din) }); }
+  d.dinSeq = String(seq); d.dinYear = yr; saveDets(d);
+  return out;
+}
+
+// Code 128 (set B) مرسوم SVG — جدول الأشرطة القياسي (107 أنماط).
+const C128_BARS = [11011001100, 11001101100, 11001100110, 10010011000, 10010001100, 10001001100, 10011001000, 10011000100, 10001100100, 11001001000, 11001000100, 11000100100, 10110011100, 10011011100, 10011001110, 10111001100, 10011101100, 10011100110, 11001110010, 11001011100, 11001001110, 11011100100, 11001110100, 11101101110, 11101001100, 11100101100, 11100100110, 11101100100, 11100110100, 11100110010, 11011011000, 11011000110, 11000110110, 10100011000, 10001011000, 10001000110, 10110001000, 10001101000, 10001100010, 11010001000, 11000101000, 11000100010, 10110111000, 10110001110, 10001101110, 10111011000, 10111000110, 10001110110, 11101110110, 11010001110, 11000101110, 11011101000, 11011100010, 11011101110, 11101011000, 11101000110, 11100010110, 11101101000, 11101100010, 11100011010, 11101111010, 11001000010, 11110001010, 10100110000, 10100001100, 10010110000, 10010000110, 10000101100, 10000100110, 10110010000, 10110000100, 10011010000, 10011000010, 10000110100, 10000110010, 11000010010, 11001010000, 11110111010, 11000010100, 10001111010, 10100111100, 10010111100, 10010011110, 10111100100, 10011110100, 10011110010, 11110100100, 11110010100, 11110010010, 11011011110, 11011110110, 11110110110, 10101111000, 10100011110, 10001011110, 10111101000, 10111100010, 11110101000, 11110100010, 10111011110, 10111101110, 11101011110, 11110101110, 11010000100, 11010010000, 11010011100, 1100011101011];
+function code128Svg(text, h, mw) {
+  h = h || 46; mw = mw || 1.3;
+  const vals = [104]; // Start B
+  for (const ch of String(text)) { let c = ch.charCodeAt(0); if (c < 32 || c > 126) c = 32; vals.push(c - 32); }
+  let sum = vals[0]; for (let i = 1; i < vals.length; i++) sum += vals[i] * i;
+  vals.push(sum % 103); vals.push(106); // checksum + stop
+  let x = 0, rects = '';
+  vals.forEach(v => {
+    const pat = String(C128_BARS[v]); // bitmap: 1 = bar module, 0 = space module
+    for (let i = 0; i < pat.length; i++) { if (pat[i] === '1') rects += '<rect x="' + x.toFixed(2) + '" y="0" width="' + mw.toFixed(2) + '" height="' + h + '" fill="#000"/>'; x += mw; }
+  });
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="' + x.toFixed(2) + '" height="' + h + '">' + rects + '</svg>';
+}
+
+// ---- generator UI (register tab) ----
+let lastDins = [];
+function renderGenLabels() {
+  const box = $('#genOut'); if (!box) return;
+  if (!lastDins.length) { box.innerHTML = '<p class="hint">لا توجد باركودات مولّدة بعد — اختر العدد واضغط «توليد».</p>'; return; }
+  box.innerHTML = '<p class="hint">التسلسل الحالي بعد التوليد: <b dir="ltr">' + esc(loadDets().dinSeq) + '</b> — المحرف بين قوسين هو محرف التحقق للإدخال اليدوي فقط.</p><div class="gen-labels">' +
+    lastDins.map(o => '<div class="gen-label"><div class="gen-bars">' + code128Svg(o.din, 46, 1.3) + '</div><div class="gen-din" dir="ltr">' + esc(o.din) + ' [' + esc(o.k) + ']</div></div>').join('') + '</div>';
+}
+function genDins() {
+  const n = Math.max(1, Math.min(200, parseInt((($('#genCount') || {}).value || '10'), 10) || 10));
+  lastDins = nextDINs(n);
+  renderGenLabels();
+  auditLog('توليد باركودات أكياس', n + ' رقم تبرع ISBT 128 — آخر تسلسل ' + loadDets().dinSeq);
+  toast('وُلّدت ' + n + ' باركود');
+}
+function dinsPrintHtml() {
+  const d = loadDets(); const w = d.labelW || '60', h = d.labelH || '40';
+  const labels = lastDins.map(o => '<div class="lb">' + code128Svg(o.din, 34, 1.1) + '<div class="t" dir="ltr">' + esc(o.din) + ' [' + esc(o.k) + ']</div></div>').join('');
+  return '<html dir="rtl"><head><meta charset="utf-8"><title>لصقات باركود ISBT 128</title><style>' +
+    '@page{size:' + w + 'mm ' + h + 'mm;margin:1mm}body{font-family:sans-serif;margin:0;text-align:center}' +
+    '.lb{width:' + w + 'mm;height:' + h + 'mm;display:flex;flex-direction:column;align-items:center;justify-content:center;page-break-after:always;box-sizing:border-box}' +
+    '.t{font-size:8pt;letter-spacing:.5px;margin-top:1mm}</style></head><body>' + labels +
+    '<script>window.onload=function(){window.print();}<\/script></body></html>';
+}
+
+// ---- determinants panel (dashboard) ----
+function renderDets() {
+  const box = $('#detsContent'); if (!box) return;
+  if (!(isManager() || !syncSignedIn())) { box.innerHTML = '<p class="hint">المحددات يضبطها المدير فقط.</p>'; return; }
+  const d = loadDets();
+  const types = ['احادي', 'ثنائي', 'ثلاثي', 'رباعي', 'مفلتر', 'Reveous'];
+  const lblKey = String(d.labelW) + 'x' + String(d.labelH);
+  const prs = printerOptions();
+  box.innerHTML =
+    '<div class="dets-sec"><h4>صلاحية الأكياس</h4>' +
+    '<div class="dets-grid"><label>خيارات الصلاحية في القائمة (أيام، افصل بفاصلة)<input id="detShelfOpts" dir="ltr" value="' + esc((d.bagShelfOptions || []).join(',')) + '"></label></div>' +
+    '<div class="dets-grid">' + types.map(t => '<label>صلاحية كيس ' + esc(t) + ' (يوم)<input type="number" min="1" max="365" class="det-day" data-type="' + esc(t) + '" value="' + esc(d.bagTypeDays[t] || '35') + '"></label>').join('') + '</div>' +
+    '<p class="hint">القيمة المختارة لكل كيس تُحفظ معه في سجل الأكياس، وتغييرها هنا يؤثر في الأكياس الجديدة، وقيمة 365 تعني سنة كاملة.</p></div>' +
+    '<div class="dets-sec"><h4>باركود ISBT 128</h4><div class="dets-grid">' +
+    '<label>رمز المنشأة (5 محارف لاتينية)<input id="detFac" dir="ltr" maxlength="5" value="' + esc(d.facilityCode || 'IQ001') + '"></label>' +
+    '<label>آخر رقم تسلسلي<input dir="ltr" value="' + esc(d.dinSeq || '0') + ' (سنة ' + esc(d.dinYear || '—') + ')" disabled></label>' +
+    '</div><p class="hint">رمز المنشأة الحالي محلي مؤقت حتى تسجيل المنشأة رسمياً لدى ICCBBA — عند حصولك على الرمز الرسمي بدّله هنا.</p></div>' +
+    '<div class="dets-sec"><h4>لصقات الباركود والطابعة</h4><div class="dets-grid">' +
+    '<label>مقاس اللصقة<select id="detLabel"><option value="60x40"' + (lblKey === '60x40' ? ' selected' : '') + '>60×40 ملم</option><option value="50x30"' + (lblKey === '50x30' ? ' selected' : '') + '>50×30 ملم</option><option value="custom"' + (lblKey !== '60x40' && lblKey !== '50x30' ? ' selected' : '') + '>مقاس مخصص</option></select></label>' +
+    '<label>العرض (ملم)<input type="number" id="detLW" min="20" max="120" value="' + esc(d.labelW || '60') + '"></label>' +
+    '<label>الارتفاع (ملم)<input type="number" id="detLH" min="15" max="80" value="' + esc(d.labelH || '40') + '"></label>' +
+    '<label>الطابعة<select id="detPrinter"><option value="">— اختر —</option>' + prs.map(p => '<option' + (d.printer === p ? ' selected' : '') + '>' + esc(p) + '</option>').join('') + '<option value="__add__">موديل آخر…</option></select></label>' +
+    '<label id="detPrinterNewWrap" style="display:none">موديل الطابعة الجديد<span class="barcode-row"><input id="detPrinterNew" dir="ltr" placeholder="مثال: Xprinter XP-420B"><button type="button" id="btnAddPrinter">إضافة</button></span></label>' +
+    '</div><p class="hint">الطباعة تتم من نافذة طباعة المتصفح: اختر فيها طابعتك وحجم الورق الفعلي — مقاس اللصقة هنا يضبط حجم الصفحة المقترح.</p></div>' +
+    '<div class="actions"><button type="button" id="btnSaveDets" class="primary">💾 حفظ المحددات</button></div>';
+}
+function saveDetsFromForm() {
+  const d = loadDets();
+  const opts = String(($('#detShelfOpts') || {}).value || '').split(',').map(x => x.trim()).filter(x => /^[0-9]+$/.test(x));
+  if (!opts.length) { toast('أدخل خيار صلاحية واحداً على الأقل (رقم)'); return; }
+  d.bagShelfOptions = opts;
+  document.querySelectorAll('.det-day').forEach(inp => { const v = parseInt(inp.value, 10); if (isFinite(v) && v > 0 && v <= 365) d.bagTypeDays[inp.getAttribute('data-type')] = String(v); });
+  d.facilityCode = normFacility(($('#detFac') || {}).value);
+  const lk = ($('#detLabel') || {}).value || '60x40';
+  if (lk === 'custom') { d.labelW = String(Math.max(20, parseInt(($('#detLW') || {}).value, 10) || 60)); d.labelH = String(Math.max(15, parseInt(($('#detLH') || {}).value, 10) || 40)); }
+  else { const parts = lk.split('x'); d.labelW = parts[0]; d.labelH = parts[1]; }
+  const pr = ($('#detPrinter') || {}).value || '';
+  if (pr !== '__add__') d.printer = pr;
+  saveDets(d);
+  auditLog('تحديث المحددات', 'صلاحيات: ' + d.bagShelfOptions.join('/') + ' — منشأة ' + d.facilityCode + ' — لصقة ' + d.labelW + 'x' + d.labelH + (d.printer ? ' — ' + d.printer : ''));
+  toast('حُفظت المحددات — تنتقل للأجهزة الأخرى مع المزامنة');
+  renderDets();
+}
+
+// مزامنة المحددات عبر تبويب الإعدادات: صف DETS واحد لكل حفظ، والأحدث يفوز.
+async function syncDets() {
+  if (!syncSignedIn()) return { ok: false };
+  try {
+    const r = await sheetsGetRange(SETTINGS_RANGE);
+    if (!r || r.status !== 'ok') return { ok: false };
+    const rows = (r.rows || []).filter(x => x[0] === 'DETS').sort((a, b) => String(a[2]).localeCompare(String(b[2])));
+    const cloud = rows.length ? rows[rows.length - 1] : null;
+    const local = loadDets();
+    if (cloud && String(cloud[2]) > String(local.updatedAt || '')) {
+      try { const d = JSON.parse(cloud[1]); d.updatedAt = String(cloud[2]); localStorage.setItem(DETS_KEY, JSON.stringify(d)); } catch (e) { return { ok: false }; }
+      return { ok: true, adopted: true };
+    }
+    if (local.updatedAt && (!cloud || String(local.updatedAt) > String(cloud[2]))) {
+      await sheetsAppendRange('الإعدادات!A:E', [['DETS', JSON.stringify(local), local.updatedAt, currentEnteredBy() || '', '']]);
+      return { ok: true, pushed: true };
+    }
+    return { ok: true };
+  } catch (e) { return { ok: false }; }
+}
+
+
+// ---------- وحدة السحب: complete a documented bag's draw data ----------
+function bagBarcodeForDate(d, dt) {
+  const h = d.bagBarHist || {};
+  if (h[dt]) return h[dt];
+  const ds = normalizeDonations(d.donations || d.lastDonation);
+  return ds[0] === dt ? (d.barcode || '') : '';
+}
+function renderDrawQueue() {
+  renderUnitRows('draw');
+  const q = $('#drawQueue'); if (!q) return;
+  const rows = [];
+  load().forEach(d => (d.pendingDraws || []).forEach(date => rows.push({ d, date })));
+  rows.sort((a, b) => a.date.localeCompare(b.date));
+  q.innerHTML = rows.length
+    ? '<table class="preview"><tr><th>المتبرع</th><th>الفصيلة</th><th>تاريخ التبرع</th><th>باركود الكيس</th><th></th></tr>' +
+      rows.map(r => '<tr><td>' + esc(r.d.name || r.d.phone) + '</td><td>' + esc(r.d.blood || '') + '</td><td dir="ltr">' + esc(r.date) + '</td><td dir="ltr">' + esc(bagBarcodeForDate(r.d, r.date) || '—') + '</td>' +
+        '<td><button type="button" class="primary" data-draw-open="' + r.d.id + '|' + r.date + '">🩸 فتح السحب</button></td></tr>').join('') + '</table>'
+    : '<p class="hint">لا توجد أكياس بانتظار السحب — كل كيس يُوثَّق أولاً من تبويب «توثيق / استعلامات».</p>';
+}
+function openDraw(id, date) {
+  const d = load().find(x => x.id === id);
+  if (!d) { toast('تعذّر العثور على المتبرع'); return; }
+  $('#drawDonorId').value = id; $('#drawDate').value = date;
+  $('#drawDonorName').textContent = (d.name || d.phone) + ' — ' + (d.blood || '') + ' — ' + date + ' — كيس: ' + (bagBarcodeForDate(d, date) || '—');
+  ['donationType', 'bagType', 'campaign', 'discardReason', 'failReasonDraw'].forEach(n => { const el = document.querySelector('#drawForm [name="' + n + '"]'); if (el) el.value = ''; });
+  { const h = d.bagHist || {}; if (h[date]) { const el = document.querySelector('#drawForm [name="bagType"]'); if (el) el.value = h[date]; } }
+  { const hb = $('#hbInput'); if (hb) hb.value = hbFor(d, date) || ''; }
+  { const yn = $('#compYN'); if (yn) yn.value = 'لا'; }
+  $$('#compList .compKey').forEach(c => { c.checked = false; });
+  { const ch = (d.compHist || {})[date] || []; ch.forEach(k => { const c = document.querySelector('#compList .compKey[value="' + k + '"]'); if (c) c.checked = true; });
+    if (ch.length && $('#compYN')) $('#compYN').value = 'نعم'; }
+  setDonationFlags({});
+  syncCompVisibility();
+  syncRejectionVisibility();
+  syncAllSegs();
+  $('#drawFormBox').style.display = '';
+  try { $('#drawFormBox').scrollIntoView({ behavior: 'smooth' }); } catch (e) { $('#drawFormBox').scrollIntoView(); }
+}
+function closeDrawForm() { const b = $('#drawFormBox'); if (b) b.style.display = 'none'; }
+$('#drawForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = $('#drawDonorId').value, date = $('#drawDate').value;
+  const list = load();
+  const i = list.findIndex(x => x.id === id);
+  if (i < 0) { toast('تعذّر العثور على المتبرع — أعد فتح السحب'); return; }
+  const d = list[i];
+  const ff = n => { const el = document.querySelector('#drawForm [name="' + n + '"]'); return el ? String(el.value || '').trim() : ''; };
+  let donationType = ff('donationType');
+  const bagType = ff('bagType');
+  if (!donationType) { toast('اختر نوع التبرع'); return; }
+  if (!bagType) { toast('اختر نوع الكيس'); return; }
+  let extra = !!($('#chkExtra') && $('#chkExtra').checked);
+  const docNote = !!($('#chkDocNote') && $('#chkDocNote').checked);
+  let discarded = !!($('#chkDiscarded') && $('#chkDiscarded').checked);
+  let discardReason = discarded ? ff('discardReason') : '';
+  let failReason = '';
+  if (donationType === 'زيادة') { donationType = ''; extra = true; }
+  if (donationType === 'فاشل') { failReason = ff('failReasonDraw') || 'فشل'; donationType = ''; discarded = true; discardReason = discardReason || failReason; }
+  const hb = ff('hb');
+  if (hb && isNaN(parseFloat(hb))) { toast('قيمة Hb غير صحيحة — أدخل رقماً مثل 14.5 أو اترك الحقل فارغاً'); return; }
+  const compKeys = (ff('compYN') === 'نعم') ? [...$$('#compList .compKey:checked')].map(c => c.value) : [];
+  d.donationType = donationType; d.campaign = ff('campaign');
+  d.extra = extra; d.docNote = docNote;
+  d.discarded = discarded; d.discardReason = discardReason; d.failReason = failReason;
+  d.bagType = bagType; d.hbValue = hb;
+  { const h = Object.assign({}, d.bagHist || {}); if (bagType) h[date] = bagType; d.bagHist = h; }
+  { const h = Object.assign({}, d.hbHist || {}); if (hb) h[date] = hb; d.hbHist = h; }
+  { const h = Object.assign({}, d.extraHist || {}); if (extra) h[date] = 'نعم'; d.extraHist = h; }
+  { const h = Object.assign({}, d.compHist || {}); if (compKeys.length) h[date] = compKeys.slice(); else delete h[date]; d.compHist = h; }
+  d.pendingDraws = (d.pendingDraws || []).filter(x => x !== date);
+  list[i] = d;
+  save(list);
+  auditLog('تسجيل سحب', (d.name || d.phone) + ' — ' + date + ' — ' + (donationType || '—') + ' — كيس ' + bagType + (hb ? ' — Hb ' + hb : ''));
+  rebuildBags();
+  if (syncSignedIn()) markPendingSheetUpdate(d.id);
+  closeDrawForm();
+  renderAll();
+  renderUnitRows('draw');
+  toast(discarded ? 'سُجّل السحب — الكيس متلف' : 'سُجّل السحب — الكيس انتقل إلى «بانتظار الفحص»');
+  scheduleAutoSync();
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'donationType' || t.id === 'chkDiscarded') syncRejectionVisibility();
+});
+document.addEventListener('click', e => {
+  const t = e.target && e.target.closest ? e.target.closest('[data-draw-open]') : null;
+  if (t) { const p = t.getAttribute('data-draw-open').split('|'); openDraw(p[0], p[1]); return; }
+  if (e.target && e.target.id === 'drawCancel') closeDrawForm();
+});
+
+
+// ---------- صفوف الوحدات: كل كيس سطر واحد، ويُضاف بالمسح أو بالاستيراد ----------
+const UNIT_DEFS = {
+  draw: {
+    name: 'السحب',
+    eligible(d, dt) { return (d.pendingDraws || []).includes(dt); },
+  },
+  test: {
+    name: 'الفحص',
+    eligible(d, dt) {
+      if ((d.pendingDraws || []).includes(dt)) return false;
+      if (dt === lastDonationDate(d) && (d.failReason || d.discarded)) return false;
+      const th = testsCodeFor(d, dt) || '';
+      return !th || th.indexOf('.') >= 0;
+    },
+  },
+  sep: {
+    name: 'الفصل',
+    eligible(d, dt) {
+      if ((d.pendingDraws || []).includes(dt)) return false;
+      if (dt === lastDonationDate(d) && (d.failReason || d.discarded)) return false;
+      const th = testsCodeFor(d, dt) || '';
+      if (!th || th.indexOf('.') >= 0 || th.indexOf('+') >= 0) return false;
+      const bag = bagBarcodeForDate(d, dt);
+      return !loadComponents().some(u => normalizeBarcode(u.bagBarcode || '') === normalizeBarcode(bag));
+    },
+  },
+};
+function addBagsToUnit(ids, unit) {
+  const bags = loadBags(); let n = 0;
+  ids.forEach(k => {
+    const p = k.split('|');
+    const b = bags.find(x => x.donorId === p[0] && x.date === p[1]);
+    if (!b) return;
+    b.roster = b.roster || {};
+    if (!b.roster[unit]) { b.roster[unit] = new Date().toISOString(); n++; }
+  });
+  if (n) { saveBags(bags); auditLog('إضافة أكياس إلى وحدة ' + UNIT_DEFS[unit].name, n + ' كيس'); }
+  return n;
+}
+function renderUnitRows(unit) {
+  const box = $('#unitRows_' + unit); if (!box) return;
+  const bags = loadBags();
+  const rows = [];
+  load().forEach(d => normalizeDonations(d.donations || d.lastDonation).forEach(dt => {
+    const b = bags.find(x => x.donorId === d.id && x.date === dt);
+    if (!b || !(b.roster || {})[unit]) return;
+    if (!UNIT_DEFS[unit].eligible(d, dt)) return; // أُنجز في هذه الوحدة — يترك قائمتها
+    rows.push({ d, dt, b });
+  }));
+  rows.sort((a, c) => a.dt.localeCompare(c.dt) || String(a.b.bagBarcode).localeCompare(String(c.b.bagBarcode)));
+  if (!rows.length) { box.innerHTML = '<p class="hint">لا توجد أسطر بعد — أضف الأكياس بالمسح أو بالاستيراد.</p>'; return; }
+  box.innerHTML = rows.map(r => {
+    const apprW = unit === 'test' ? 't' : unit === 'sep' ? 's' : '';
+    const needAppr = apprW && r.extra !== false && isExtraDon(r.d, r.dt) && !apprHas(r.d, r.dt, apprW);
+    return '<div class="unit-row" data-unit-open="' + unit + '|' + r.d.id + '|' + r.dt + '">' +
+      '<span class="ur-bc" dir="ltr">' + esc(r.b.bagBarcode || '—') + '</span>' +
+      '<span class="ur-name">' + esc(r.d.name || r.d.phone) + '</span>' +
+      '<span class="ur-blood">' + esc(r.d.blood || '') + '</span>' +
+      (isExtraDon(r.d, r.dt) ? '<span class="ur-extra">🩸 زيادة</span>' : '') +
+      (needAppr ? '<button type="button" class="primary" data-pipe-approve="' + r.d.id + '|' + r.dt + '|' + apprW + '">✅ موافقة</button>' : '') +
+      '</div>';
+  }).join('');
+}
+function toggleUnitImport(unit) {
+  const box = $('#unitImport_' + unit); if (!box) return;
+  if (box.style.display !== 'none') { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const bags = loadBags();
+  const items = [];
+  load().forEach(d => normalizeDonations(d.donations || d.lastDonation).forEach(dt => {
+    if (!UNIT_DEFS[unit].eligible(d, dt)) return;
+    const b = bags.find(x => x.donorId === d.id && x.date === dt);
+    if (b && (b.roster || {})[unit]) return;
+    items.push({ d, dt });
+  }));
+  items.sort((a, c) => a.dt.localeCompare(c.dt));
+  box.innerHTML = items.length
+    ? '<p class="hint">أكياس مؤهلة لم تُضاف إلى وحدة ' + UNIT_DEFS[unit].name + ' — علّم عليها وأضفها دفعة واحدة:</p>' +
+      items.map(r => '<label class="chk" style="display:block"><input type="checkbox" class="unitImp" value="' + r.d.id + '|' + r.dt + '"> <span dir="ltr">' + esc(bagBarcodeForDate(r.d, r.dt) || '—') + '</span> — ' + esc(r.d.name || r.d.phone) + ' — ' + esc(r.d.blood || '') + ' — <span dir="ltr">' + r.dt + '</span></label>').join('') +
+      '<div class="actions"><button type="button" class="primary" data-unit-import-add="' + unit + '">إضافة المحددين</button></div>'
+    : '<p class="hint">لا توجد أكياس مؤهلة غير مضافة لهذه الوحدة.</p>';
+  box.style.display = '';
+}
+function unitImportAdd(unit) {
+  const ids = [...$$('#unitImport_' + unit + ' .unitImp:checked')].map(c => c.value);
+  if (!ids.length) { toast('علّم على كيس واحد على الأقل'); return; }
+  const n = addBagsToUnit(ids, unit);
+  const box = $('#unitImport_' + unit); if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+  renderUnitRows(unit);
+  toast('أُضيف ' + n + ' كيس إلى وحدة ' + UNIT_DEFS[unit].name);
+  scheduleAutoSync();
+}
+function unitScanAdd(unit) {
+  const inp = $('#scanUnit_' + unit);
+  const code = inp ? inp.value.trim() : '';
+  if (!code) { toast('امسح أو اكتب باركود الكيس'); return; }
+  const nb = normalizeBarcode(code);
+  let found = null;
+  load().forEach(d => normalizeDonations(d.donations || d.lastDonation).forEach(dt => {
+    if (found) return;
+    const bag = bagBarcodeForDate(d, dt);
+    if (bag && normalizeBarcode(bag) === nb) found = { d, dt };
+  }));
+  if (!found) { toast('⚠️ هذا الباركود غير مسجل — وثّق الكيس أولاً من «توثيق / استعلامات»'); return; }
+  if (!UNIT_DEFS[unit].eligible(found.d, found.dt)) { toast('هذا الكيس غير مؤهل لوحدة ' + UNIT_DEFS[unit].name + ' حالياً — ربما أُنجز فيها أو لم يصل دوره بعد'); return; }
+  const bags = loadBags();
+  const b = bags.find(x => x.donorId === found.d.id && x.date === found.dt);
+  if (b && (b.roster || {})[unit]) { openUnitRow(unit, found.d.id, found.dt); toast('الكيس مضاف مسبقاً — فُتح سطره'); return; }
+  addBagsToUnit([found.d.id + '|' + found.dt], unit);
+  inp.value = '';
+  renderUnitRows(unit);
+  toast('أُضيف الكيس إلى وحدة ' + UNIT_DEFS[unit].name);
+  scheduleAutoSync();
+}
+function openUnitRow(unit, id, dt) {
+  if (unit === 'draw') { openDraw(id, dt); return; }
+  if (unit === 'test') { openTestRow(id, dt); return; }
+  if (unit === 'sep') {
+    const d = load().find(x => x.id === id); if (!d) return;
+    const needAppr = isExtraDon(d, dt) && !apprHas(d, dt, 's');
+    if (needAppr) { toast('كيس «زيادة» — يحتاج موافقة قبل الفصل'); return; }
+    const inp = $('#sepBarcode');
+    if (inp) { inp.value = bagBarcodeForDate(d, dt) || ''; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }
+    const fb = $('#sepDonorBox');
+    if (fb) { try { fb.scrollIntoView({ behavior: 'smooth' }); } catch (e) { fb.scrollIntoView(); } }
+  }
+}
+function openTestRow(id, dt) {
+  const d = load().find(x => x.id === id); if (!d) { toast('تعذّر العثور على المتبرع'); return; }
+  const r = { d, date: dt, th: testsCodeFor(d, dt), extra: isExtraDon(d, dt) };
+  const needAppr = r.extra && !apprHas(d, dt, 't');
+  $('#testOpenTitle').textContent = (d.name || d.phone) + ' — ' + (d.blood || '') + ' — ' + dt + ' — كيس: ' + (bagBarcodeForDate(d, dt) || '—');
+  $('#testOpenBody').innerHTML = '<div style="margin-bottom:8px">' + pipeTestSelects(r) + '</div><div class="actions">' +
+    (needAppr ? '<button type="button" class="primary" data-pipe-approve="' + d.id + '|' + dt + '|t">✅ موافقة فحص</button> ' : '') +
+    '<button type="button" class="primary" data-pipe-tests="' + d.id + '|' + dt + '"' + (needAppr ? ' disabled' : '') + '>💾 حفظ الفحوصات</button></div>' +
+    '<p class="hint">أي نتيجة موجبة تُتلف الكيس وتُسجّل المتبرع مصاباً؛ وكلها سالبة ينتقل الكيس إلى وحدة الفصل.</p>';
+  $('#testOpenBox').style.display = '';
+  try { $('#testOpenBox').scrollIntoView({ behavior: 'smooth' }); } catch (e) { $('#testOpenBox').scrollIntoView(); }
+}
+function refreshUnitViews() { renderUnitRows('draw'); renderUnitRows('test'); renderUnitRows('sep'); renderPipeStock(); renderBagRegister(); }
+
 // ---------- per-donation bag data + pipeline (مسار الأكياس) ----------
 // Per-donation maps keyed by donation date, parallel to bagHist/compHist:
 // bagBarHist = this donation's bag barcode, hbHist = optional Hb reading,
@@ -5979,6 +6491,7 @@ function pipeEntries() {
   load().forEach(d => {
     const ds = normalizeDonations(d.donations || d.lastDonation);
     ds.forEach((dt, i) => {
+      if ((d.pendingDraws || []).includes(dt)) return; // لم يُسحب بعد — يظهر بوحدة السحب فقط
       const bag = (d.bagBarHist || {})[dt] || (i === 0 ? (d.barcode || '') : '');
       const failed = !!(d.failReason && dt === lastDonationDate(d));
       const disc = !!(d.discarded && dt === lastDonationDate(d));
@@ -5993,7 +6506,8 @@ function pipeTestSelects(r) {
   return TESTS.map((t, ix) => {
     const c = cur[ix] || '.';
     return '<label style="display:inline-block;margin:2px;font-size:12px">' + esc(t.label.replace('نتيجة ', '')) + '<br><select id="pt_' + r.d.id + '_' + r.date + '_' + t.key + '"' + dis + '>' +
-      ['.', '-', '+'].map(v => '<option value="' + v + '"' + (v === c ? ' selected' : '') + '>' + (v === '.' ? 'لم يُفحص' : v === '-' ? 'سلبي' : 'موجب') + '</option>').join('') + '</select></label>';
+      (c === '.' ? '<option value="." disabled hidden selected></option>' : '') +
+      ['-', '+'].map(v => '<option value="' + v + '"' + (v === c ? ' selected' : '') + '>' + (v === '-' ? 'سلبي' : 'موجب') + '</option>').join('') + '</select></label>';
   }).join('');
 }
 function pipeApprove(id, dt, w) {
@@ -6054,7 +6568,7 @@ function pipePeriodStats(donors, from, to) {
   return st;
 }
 function renderPipeline() {
-  const tbox = $('#pipeTests'); if (!tbox) return;
+  const tbox = $('#pipeTests'); if (!tbox) { refreshUnitViews(); return; }
   const thr = $('#hbThr'); if (thr && document.activeElement !== thr) thr.value = hbThreshold();
   const iM = $('#intM'); if (iM && document.activeElement !== iM) iM.value = intMonthsM();
   const iF = $('#intF'); if (iF && document.activeElement !== iF) iF.value = intMonthsF();
@@ -7014,6 +7528,7 @@ function barChart(rows) {
     '<div class="chart-row"><span class="chart-label">' + esc(r[0]) + '</span><div class="chart-track"><div class="chart-bar" style="width:' + Math.round(r[1] / max * 100) + '%"></div></div><span class="chart-val">' + r[1] + '</span></div>').join('') + '</div>';
 }
 function renderDashboard() {
+  renderDets();
   const out = $('#dashContent'); if (!out) return;
   const from = ($('#dashFrom') ? $('#dashFrom').value : '').trim();
   const to = ($('#dashTo') ? $('#dashTo').value : '').trim();
@@ -7700,6 +8215,33 @@ document.addEventListener('click', function (e) {
     if (r) { r.status = 'ملغى'; saveRequests(list); auditLog('إلغاء طلب دم', r.hospital + ' — ' + r.blood + ' — ' + r.component); renderRequests(); }
     return;
   }
+  const uo = t.closest && t.closest('[data-unit-open]');
+  if (uo) { const p = uo.getAttribute('data-unit-open').split('|'); openUnitRow(p[0], p[1], p[2]); return; }
+  const uia = t.closest && t.closest('[data-unit-import-add]');
+  if (uia) { unitImportAdd(uia.getAttribute('data-unit-import-add')); return; }
+  const usb = t.closest && t.closest('[data-unit-scan-btn]');
+  if (usb) { const u2 = usb.getAttribute('data-unit-scan-btn'); startBarcodeScanFor($('#scanUnit_' + u2), () => unitScanAdd(u2)); return; }
+  if (t.id && t.id.indexOf('btnUnitAdd_') === 0) { unitScanAdd(t.id.slice(11)); return; }
+  if (t.id && t.id.indexOf('btnUnitImport_') === 0) { toggleUnitImport(t.id.slice(14)); return; }
+  if (t.id === 'btnGenDins') { genDins(); return; }
+  if (t.id === 'btnPrintDins') {
+    if (!lastDins.length) { toast('ولّد الباركودات أولاً'); return; }
+    printHtml(dinsPrintHtml());
+    return;
+  }
+  if (t.id === 'btnSaveDets') { saveDetsFromForm(); return; }
+  if (t.id === 'btnOpenLists') { switchTab('lists'); return; }
+  if (t.id === 'btnAddPrinter') {
+    const v = String(($('#detPrinterNew') || {}).value || '').trim();
+    if (!v) { toast('اكتب موديل الطابعة'); return; }
+    const d = loadDets();
+    if (!printerOptions().includes(v)) { d.printersAdded = (d.printersAdded || []).concat([v]); }
+    d.printer = v; saveDets(d);
+    auditLog('إضافة موديل طابعة', v);
+    toast('أُضيف الموديل واختير: ' + v);
+    renderDets();
+    return;
+  }
   const roleDel = t.closest && t.closest('[data-role-del]');
   if (roleDel) { removeRole(roleDel.getAttribute('data-role-del')); renderRolesList(); return; }
   const printCard = t.closest && t.closest('[data-print-card]');
@@ -7714,6 +8256,10 @@ document.addEventListener('click', function (e) {
     if (d) printHtml(donorBarcodeLabelHtml(d));
     return;
   }
+});
+document.addEventListener('change', function (e) {
+  const t = e.target;
+  if (t.id === 'detPrinter') { const w = $('#detPrinterNewWrap'); if (w) w.style.display = t.value === '__add__' ? '' : 'none'; return; }
 });
 document.addEventListener('input', function (e) {
   const t = e.target;
