@@ -29,6 +29,8 @@ header .sub{margin:3px 0 0;font-size:12px;color:#fecaca}
 .stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:5px 12px;font-size:12.5px;color:#fff}
 .stat b{display:block;font-size:17px}
+.stats button{font-family:inherit;cursor:pointer}
+.stats button:active{transform:scale(.97)}
 .stat-card{background:#fff;border-radius:12px;padding:5px 14px;box-shadow:0 1px 2px rgba(0,0,0,.08);text-align:center;min-width:74px}
 .stat-card b{display:block;font-size:17px}
 .stat-card.ok b{color:var(--success)}
@@ -342,9 +344,8 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         <legend><span class="sec-num">2</span> بيانات المتبرع</legend>
         <label>الاسم * <input name="name" required enterkeyhint="next" autocomplete="off"></label>
         <div id="nameSuggestions" class="suggestions" style="display:none"></div>
-        <label id="donationDateRow">تاريخ المراجعة <input type="date" name="donationDate"></label>
-        <label>المواليد <input type="date" name="birthdate"></label>
         <label>رقم الهاتف * <input name="phone" required enterkeyhint="next" inputmode="tel" dir="ltr" style="text-align:right"></label>
+        <label>المواليد <input type="text" name="birthdate" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="مثال: 1999" dir="ltr" style="text-align:right"></label>
         <label>العنوان <input name="address" list="dl-address" enterkeyhint="next" autocomplete="off"></label>
         <label>فصيلة الدم *
           <span class="combo" data-selectonly="1" data-list="blood" data-all-value="" data-all-label="اختر فصيلة الدم">
@@ -360,6 +361,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
             <div class="combo-panel"></div>
           </span>
         </label>
+        <label id="donationDateRow">تاريخ المراجعة <input type="date" name="donationDate"></label>
       </fieldset>
 
       <fieldset>
@@ -395,7 +397,18 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         </div>
       </fieldset>
 
+      <div class="actions">
+        <button type="submit" class="primary" id="saveDonorBtn">💾 حفظ المتبرع</button>
+        <button type="button" id="clearForm">مسح النموذج</button>
+      </div>
+
       <fieldset>
+        <legend>الحالة</legend>
+        <div id="autoStatus" class="auto-status"></div>
+        <p id="enteredByLine" class="hint" style="margin-top:8px"></p>
+      </fieldset>
+
+      <fieldset id="donationLogFieldset" style="display:none">
         <legend><span class="sec-num">4</span> سجل التبرعات</legend>
         <div id="returningDonationBox" style="display:none">
           <label>تواريخ التبرع السابقة</label>
@@ -408,17 +421,6 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
           <p class="hint">كل تبرع له باركود كيس جديد خاص به (باركود المتبرع الأصلي يبقى ثابتاً). التاريخ الجديد يُضاف إلى سجل التبرع عند الحفظ، دون مسح التواريخ القديمة.</p>
         </div>
       </fieldset>
-
-      <fieldset>
-        <legend>الحالة</legend>
-        <div id="autoStatus" class="auto-status"></div>
-        <p id="enteredByLine" class="hint" style="margin-top:8px"></p>
-      </fieldset>
-
-      <div class="actions">
-        <button type="submit" class="primary" id="saveDonorBtn">💾 حفظ المتبرع</button>
-        <button type="button" id="clearForm">مسح النموذج</button>
-      </div>
     </form>
 
     <div class="io-box" id="dinsBox">
@@ -1160,6 +1162,20 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
     </div>
   </dialog>
 
+  <!-- ===== Donation log dialog (tappable header counters) ===== -->
+  <dialog id="donorLogDialog">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+      <h3 style="margin:0">📋 سجل التبرعات</h3>
+      <button id="donorLogClose" type="button">إغلاق</button>
+    </div>
+    <div id="donorLogBody"></div>
+    <div class="actions" style="justify-content:center">
+      <button type="button" id="logPrev">‹ السابق</button>
+      <span id="logPageInfo" class="hint" style="align-self:center"></span>
+      <button type="button" id="logNext">التالي ›</button>
+    </div>
+  </dialog>
+
   <!-- ===== Donor details dialog ===== -->
   <dialog id="detailsDialog">
     <div id="detailsBody"></div>
@@ -1812,8 +1828,8 @@ const OWNER_EMAIL = '-no-owner-';
 // plasma fits all, O plasma fits O only) — see compatibleDonorTypes().
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
-const APP_VERSION = '1.15';
-const BUILD_ID = '2026-12-10.2115';
+const APP_VERSION = '1.16';
+const BUILD_ID = '2026-12-10.2117';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -2570,8 +2586,8 @@ function jumpNextField(el) {
   const els = [...scope.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea')].filter(x => !x.disabled && x.offsetParent !== null);
   const i = els.indexOf(el); if (i < 0) return;
   const nx = els[i + 1]; if (!nx) return;
-  setTimeout(() => { nx.focus(); if (!nx.readOnly) { try { nx.select(); } catch (e) {} } }, 120);
-  setTimeout(() => { if (document.activeElement !== nx) { try { nx.focus(); } catch (e) {} } }, 400);
+  setTimeout(() => { nx.focus(); try { nx.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} if (!nx.readOnly) { try { nx.select(); } catch (e) {} } }, 120);
+  setTimeout(() => { if (document.activeElement !== nx) { try { nx.focus(); } catch (e) {} } try { nx.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }, 400);
 }
 document.querySelectorAll('.combo-input').forEach(inp => { inp.readOnly = true; try { inp.inputMode = 'none'; } catch (e) {} });
 document.addEventListener('input', e => {
@@ -2837,6 +2853,41 @@ function loadMigrationReport() {
 }
 
 // ---------- stats ----------
+
+// ---- donation log dialog: tap a header counter → paginated donor log (8 per page) ----
+let logFilter = 'all', logPage = 0;
+const LOG_PAGE_SIZE = 8;
+function donorLogList() {
+  let list = load();
+  if (logFilter === 'untested') list = list.filter(d => !isInfected(d) && !testsComplete(d));
+  else if (logFilter === 'healthy') list = list.filter(d => !isInfected(d) && testsComplete(d));
+  else if (logFilter === 'infected') list = list.filter(isInfected);
+  return list.slice().sort((a, b) => (lastDonationDate(b) || '').localeCompare(lastDonationDate(a) || ''));
+}
+function renderDonorLog() {
+  const list = donorLogList();
+  const pages = Math.max(1, Math.ceil(list.length / LOG_PAGE_SIZE));
+  if (logPage >= pages) logPage = pages - 1;
+  if (logPage < 0) logPage = 0;
+  const rows = list.slice(logPage * LOG_PAGE_SIZE, logPage * LOG_PAGE_SIZE + LOG_PAGE_SIZE);
+  $('#donorLogBody').innerHTML = rows.length ? rows.map(d => {
+    const nd = normalizeDonations(d.donations || d.lastDonation).length;
+    return '<div class="donor-row"><span class="blood">' + esc(d.blood || '') + '</span><span class="dr-name">' + esc(d.name || d.phone || '(بدون اسم)') + '</span><span class="dr-phone" dir="ltr">' + esc(d.phone || '') + '</span><span class="hint" style="flex:none">آخر تبرع <span dir="ltr">' + esc(lastDonationDate(d) || '—') + '</span> (' + nd + ')</span></div>';
+  }).join('') : '<p class="hint">لا يوجد متبرعون في هذه الفئة.</p>';
+  $('#logPageInfo').textContent = 'صفحة ' + (logPage + 1) + ' من ' + pages + ' — ' + list.length + ' متبرع';
+  $('#logPrev').disabled = logPage <= 0;
+  $('#logNext').disabled = logPage >= pages - 1;
+}
+$('#stats').addEventListener('click', e => {
+  const b = e.target && e.target.closest ? e.target.closest('[data-logf]') : null;
+  if (!b) return;
+  logFilter = b.dataset.logf; logPage = 0; renderDonorLog();
+  const dlg = $('#donorLogDialog'); if (dlg && !dlg.open) dlg.showModal();
+});
+$('#logPrev').addEventListener('click', () => { logPage--; renderDonorLog(); });
+$('#logNext').addEventListener('click', () => { logPage++; renderDonorLog(); });
+$('#donorLogClose').addEventListener('click', () => $('#donorLogDialog').close());
+
 function renderStats() {
   const list = load();
   // .2109: اربعة عدادات — المصاب يُحسب أولاً، ثم غير المفحوص (فحوصاته الناقصة)، وغير المصاب = مفحوص بالكامل وسليم فقط
@@ -2844,10 +2895,10 @@ function renderStats() {
   const untested = list.filter(d => !isInfected(d) && !testsComplete(d)).length;
   const healthy = list.length - inf - untested;
   $('#stats').innerHTML = `
-    <div class="stat"><b>${list.length}</b>متبرع</div>
-    <div class="stat-card blue"><b>${untested}</b><span>غير مفحوص</span></div>
-    <div class="stat-card ok"><b>${healthy}</b><span>غير مصاب</span></div>
-    <div class="stat-card bad"><b>${inf}</b><span>مصاب</span></div>`;
+    <button type="button" class="stat" data-logf="all" title="اضغط لعرض سجل التبرعات"><b>${list.length}</b>متبرع</button>
+    <button type="button" class="stat-card blue" data-logf="untested" title="اضغط لعرض سجل التبرعات"><b>${untested}</b><span>غير مفحوص</span></button>
+    <button type="button" class="stat-card ok" data-logf="healthy" title="اضغط لعرض سجل التبرعات"><b>${healthy}</b><span>غير مصاب</span></button>
+    <button type="button" class="stat-card bad" data-logf="infected" title="اضغط لعرض سجل التبرعات"><b>${inf}</b><span>مصاب</span></button>`;
   updateBloodGridCounts();
   const rep = loadMigrationReport();
   const notice = $('#migrationNotice');
@@ -2936,6 +2987,51 @@ $('#donorForm').addEventListener('change', e => {
   lastEnterJump = now;
   jumpNextField(t);
 });
+// .2117 Honor fix: some Android pickers fire neither change nor input on حسناً —
+// poll the focused date field while the picker is open and advance the moment a
+// value lands; blur fallback covers pickers that close silently. Plus: any manual
+// tap into a field scrolls it to the centre so the active field stays visible.
+(function () {
+  const form = $('#donorForm'); if (!form) return;
+  let watchTimer = null, watchEl = null, watchVal = '';
+  function advance(el) {
+    const now = Date.now(); if (now - lastEnterJump < 500) return;
+    lastEnterJump = now; jumpNextField(el);
+  }
+  function stopWatch() { if (watchTimer) { clearInterval(watchTimer); watchTimer = null; } watchEl = null; }
+  form.addEventListener('focusin', e => {
+    const t = e.target;
+    if (t && t.scrollIntoView && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) {
+      setTimeout(() => { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e2) {} }, 250);
+    }
+    if (!t || !t.matches || !t.matches('input[type="date"]')) return;
+    stopWatch(); watchEl = t; watchVal = t.value || '';
+    watchTimer = setInterval(() => {
+      if (!watchEl || !document.contains(watchEl)) { stopWatch(); return; }
+      if (watchEl.value && watchEl.value !== watchVal) { const el = watchEl; stopWatch(); advance(el); }
+    }, 250);
+  });
+  form.addEventListener('focusout', e => {
+    const t = e.target;
+    if (!t || !t.matches || !t.matches('input[type="date"]')) return;
+    const changed = !!(t.value && t.value !== watchVal);
+    stopWatch();
+    if (changed) setTimeout(() => {
+      const ae = document.activeElement;
+      if (ae === t || ae === document.body || !ae) advance(t); // user did not tap another field
+    }, 250);
+  });
+  form.addEventListener('input', e => {
+    const t = e.target;
+    if (!t || !t.matches || !t.matches('input[type="date"]') || !t.value) return;
+    stopWatch(); advance(t);
+  });
+  // the classic change listener above advances too — stop the poll so it can't double-jump
+  form.addEventListener('change', e => {
+    const t = e.target;
+    if (t && t.matches && t.matches('input[type="date"]')) stopWatch();
+  });
+})();
 $('#donorForm').addEventListener('input', e => {
   const n = e.target && e.target.name;
   if (n === 'accepted' || n === 'acceptState' || n === 'rejectionType' || n === 'donationType' || n === 'rejectionReason') syncRejectionVisibility();
@@ -3169,6 +3265,7 @@ function exitReturningMode() {
   setPersonalFieldsLocked(false);
   const b = $('#returningBanner'); if (b) b.style.display = 'none';
   const box = $('#returningDonationBox'); if (box) box.style.display = 'none';
+  const lf1 = $('#donationLogFieldset'); if (lf1) lf1.style.display = 'none';
   const dd = $('#donationDateRow'); if (dd) dd.style.display = '';
   const btn = $('#saveDonorBtn'); if (btn) btn.textContent = '💾 حفظ المتبرع';
   hideNameSuggestions();
@@ -3331,6 +3428,7 @@ function selectReturningDonor(d) {
   refreshDonorWarn();
   const dd = $('#donationDateRow'); if (dd) dd.style.display = 'none';
   const box = $('#returningDonationBox'); if (box) box.style.display = '';
+  const lf2 = $('#donationLogFieldset'); if (lf2) lf2.style.display = '';
   const btn = $('#saveDonorBtn'); if (btn) btn.textContent = '💾 حفظ تحديث المتبرع';
   renderReturningDonations();
   updateAutoStatus();
@@ -5667,6 +5765,8 @@ function sheetsPutRange(range, rows) { return callBridgeAsync('sheetsPutRange', 
 function todayStr(d) { return (d || new Date()).toISOString().slice(0, 10); }
 function ageOn(birthdate, onDate) {
   if (!birthdate || !onDate) return null;
+  if (/^\d{4}$/.test(birthdate)) birthdate = birthdate + '-01-01'; // year-only text (المواليد نص حر)
+  if (/^\d{4}-\d{2}$/.test(birthdate)) birthdate = birthdate + '-01';
   const b = new Date(birthdate + 'T00:00:00'), o = new Date(onDate + 'T00:00:00');
   if (isNaN(b) || isNaN(o)) return null;
   let age = o.getFullYear() - b.getFullYear();
@@ -7849,7 +7949,7 @@ function drawPhotoBox(ctx, x, y, w, h, photoImg, name) {
   ctx.stroke();
 }
 // ختم الهوية حسب الحالة (.2107): أزرق غير مفحوص / أخضر صالح / أصفر مؤجل مع التاريخ / أحمر مرفوض مع السبب
-function idCardFmtD(ds) { const p = (ds || '').split('-'); return p.length === 3 ? p[2] + ' / ' + p[1] + ' / ' + p[0] : '—'; }
+function idCardFmtD(ds) { const p = (ds || '').split('-'); return p.length === 3 ? p[2] + ' / ' + p[1] + ' / ' + p[0] : (ds || '—'); }
 function idCardStamp(cd, pending) {
   if (pending) return { main: 'غير مفحوص', mid: '', sub: '', en: 'NOT TESTED', col: '#1d4ed8' };
   if (cd.state === 'دائمي') return { main: 'مرفوض', mid: cd.reason ? 'سبب الرفض' : '', sub: cd.reason || '', en: 'REJECTED', col: '#b91c1c' };
