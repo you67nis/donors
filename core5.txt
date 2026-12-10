@@ -1702,7 +1702,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-10.2105';
+const BUILD_ID = '2026-12-10.2106';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -2568,7 +2568,7 @@ function infectionStatus(d) { return isInfected(d) ? 'مصاب' : 'غير مصا
 function statusBadge(d) {
   return isInfected(d)
     ? '<span class="badge infected">مصاب</span>'
-    : '<span class="badge eligible">غير مصاب</span>';
+    : (testsComplete(d) ? '<span class="badge eligible">غير مصاب</span>' : '<span class="badge col-blue">🔵 غير مفحوص</span>');
 }
 function infectionNames(d) {
   return positiveTests(d).map(t => t.label).join('، ');
@@ -3560,7 +3560,14 @@ function computedDecision(d, asOf) {
   const prev = da.filter(x => x < asOf).pop() || '';
   if (goodDon && prev) {
     const until = addMonthsStr(prev, intervalMonths(d));
-    if (until && until > asOf) return { state: 'مؤقت', reason: 'الفترة بين التبرعين (' + intervalMonths(d) + ' أشهر)', until: until, interval: true };
+    if (until && until > asOf) {
+      // مرفوض مؤقت only when the donor came back EARLY: the previous gap was shorter than the interval.
+      // A single recorded donation (or a legitimate gap) is informational: «يحق له التبرع بتاريخ».
+      const before = da.filter(x => x < prev).pop() || '';
+      const early = !!before && prev < addMonthsStr(before, intervalMonths(d));
+      if (early) return { state: 'مؤقت', reason: 'تبرع مبكر قبل انتهاء الفاصل (' + intervalMonths(d) + ' أشهر)', until: until, interval: true };
+      return { state: 'مقبول', reason: '', until: '', nextEligible: until, waiting: true };
+    }
   }
   return { state: 'مقبول', reason: '', until: '' };
 }
@@ -3573,7 +3580,8 @@ function testsComplete(d) { return TESTS.every(t => d.tests && (d.tests[t.key] =
 function decisionBadgeText(d, asOf) {
   const cd = computedDecision(d, asOf);
   if (cd.expired) return '✅ انتهت مدة الرفض';
-  if (cd.state === 'مقبول' && !testsComplete(d)) return '🔵 بانتظار نتائج الفحص';
+  if (cd.state === 'مقبول' && !testsComplete(d)) return '🔵 غير مفحوص' + (cd.waiting ? ' — يحق له التبرع بتاريخ ' + cd.nextEligible : '');
+  if (cd.waiting) return '🕒 يحق له التبرع بتاريخ ' + cd.nextEligible;
   if (cd.donatedToday) return '✅ مقبول — تبرع اليوم' + (cd.nextEligible ? ' (يحق له التبرع بعد ' + cd.nextEligible + ')' : '');
   if (cd.state === 'مقبول') return '✅ مقبول';
   if (cd.state === 'دائمي') return cd.infected ? ('⛔ مرفوض دائمي لأنه ' + cd.reason) : ('⛔ مرفوض دائمي بسبب ' + cd.reason);
@@ -3583,6 +3591,7 @@ function decisionBadgeText(d, asOf) {
 function donorColor(d, asOf) {
   const cd = computedDecision(d, asOf);
   if (!cd.expired && cd.state === 'مقبول' && !testsComplete(d)) return { c: 'blue', t: decisionBadgeText(d, asOf) };
+  if (cd.waiting) return { c: 'green', t: decisionBadgeText(d, asOf) };
   return { c: cd.state === 'دائمي' ? 'red' : cd.state === 'مؤقت' ? 'yellow' : 'green', t: decisionBadgeText(d, asOf) };
 }
 function calcRejectionExpiry() {
@@ -7199,7 +7208,7 @@ async function donorIdCardSides(d) {
     let main, sub, en, col;
     if (pending) { main = 'بانتظار نتائج الفحص'; sub = ''; en = 'RESULTS PENDING'; col = '#1d4ed8'; }
     else if (cd.state === 'دائمي') { main = 'مرفوض دائمي'; sub = ''; en = 'PERMANENTLY DEFERRED'; col = '#b91c1c'; }
-    else if (cd.state === 'مؤقت') { main = 'مؤجل مؤقتاً'; sub = cd.until ? fmtD(cd.until) : ''; en = 'TEMPORARILY DEFERRED'; col = '#b91c1c'; }
+    else if (cd.state === 'مؤقت' || cd.waiting || cd.donatedToday) { main = 'مؤجل مؤقتاً'; sub = (cd.until || cd.nextEligible) ? fmtD(cd.until || cd.nextEligible) : ''; en = 'TEMPORARILY DEFERRED'; col = '#b91c1c'; }
     else { main = 'صالح للتبرع'; sub = ''; en = 'ELIGIBLE TO DONATE'; col = '#15803d'; }
     const sc = document.createElement('canvas'); sc.width = sw * k; sc.height = sh * k;
     const s = sc.getContext('2d'); s.setTransform(k, 0, 0, k, 0, 0); s.direction = 'rtl';
