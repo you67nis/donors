@@ -331,20 +331,21 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
     <p class="hint">أدخل باركود الكيس أو اسم المتبرع أو رقم هاتفه: إن كان مسجلاً تظهر بياناته وبيانات كيسه للاستعلام أو التعديل أو الحذف (من قائمة المتبرعين)، وإن كان جديداً فأكمل توثيقه. بعد الحفظ ينتقل الكيس تلقائياً إلى وحدة السحب، ومنها إلى الفحص فالفصل فالخزن.</p>
     <div id="returningBanner" class="returning-banner" style="display:none"></div>
     <form id="donorForm">
+      <button type="submit" disabled style="display:none" aria-hidden="true" tabindex="-1"></button>
       <fieldset class="hl">
         <legend><span class="sec-num solid">1</span> باركود الكيس</legend>
-        <label>باركود الكيس <span class="barcode-row"><input name="barcode" inputmode="text" dir="ltr" style="text-align:right" autocomplete="off" placeholder="امسح أو اكتب الباركود — فارغ = توليد تلقائي"><button type="button" id="scanBarcodeBtn" class="scan-btn">📷 مسح</button></span></label>
+        <label>باركود الكيس <span class="barcode-row"><input name="barcode" enterkeyhint="next" inputmode="text" dir="ltr" style="text-align:right" autocomplete="off" placeholder="امسح أو اكتب الباركود — فارغ = توليد تلقائي"><button type="button" id="scanBarcodeBtn" class="scan-btn">📷 مسح</button></span></label>
         <p class="hint">أدخل الباركود أولاً (مسحاً بالكاميرا أو كتابة) ثم أكمل باقي البيانات — إذا كان الباركود مسجلاً من قبل ستُحمّل بيانات المتبرع تلقائياً كمتبرع سابق.</p>
       </fieldset>
 
       <fieldset>
         <legend><span class="sec-num">2</span> بيانات المتبرع</legend>
-        <label>الاسم * <input name="name" required autocomplete="off"></label>
+        <label>الاسم * <input name="name" required enterkeyhint="next" autocomplete="off"></label>
         <div id="nameSuggestions" class="suggestions" style="display:none"></div>
         <label id="donationDateRow">تاريخ المراجعة <input type="date" name="donationDate"></label>
         <label>المواليد <input type="date" name="birthdate"></label>
-        <label>رقم الهاتف * <input name="phone" required inputmode="tel" dir="ltr" style="text-align:right"></label>
-        <label>العنوان <input name="address" list="dl-address" autocomplete="off"></label>
+        <label>رقم الهاتف * <input name="phone" required enterkeyhint="next" inputmode="tel" dir="ltr" style="text-align:right"></label>
+        <label>العنوان <input name="address" list="dl-address" enterkeyhint="next" autocomplete="off"></label>
         <label>فصيلة الدم *
           <span class="combo" data-selectonly="1" data-list="blood" data-all-value="" data-all-label="اختر فصيلة الدم">
             <input type="hidden" id="blood" name="blood">
@@ -1811,8 +1812,8 @@ const OWNER_EMAIL = '-no-owner-';
 // plasma fits all, O plasma fits O only) — see compatibleDonorTypes().
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
-const APP_VERSION = '1.14';
-const BUILD_ID = '2026-12-10.2114';
+const APP_VERSION = '1.15';
+const BUILD_ID = '2026-12-10.2115';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -2570,6 +2571,7 @@ function jumpNextField(el) {
   const i = els.indexOf(el); if (i < 0) return;
   const nx = els[i + 1]; if (!nx) return;
   setTimeout(() => { nx.focus(); if (!nx.readOnly) { try { nx.select(); } catch (e) {} } }, 120);
+  setTimeout(() => { if (document.activeElement !== nx) { try { nx.focus(); } catch (e) {} } }, 400);
 }
 document.querySelectorAll('.combo-input').forEach(inp => { inp.readOnly = true; try { inp.inputMode = 'none'; } catch (e) {} });
 document.addEventListener('input', e => {
@@ -2585,6 +2587,7 @@ document.addEventListener('click', e => {
   if (add) { addComboValue(comboBox(add), add.dataset.value); return; }
   if (!e.target.closest || !e.target.closest('.combo')) closeAllCombos();
 });
+var lastEnterJump = 0;
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeAllCombos(); return; }
   if (e.key !== 'Enter') return;
@@ -2592,7 +2595,10 @@ document.addEventListener('keydown', e => {
   if (!inp) return;
   e.preventDefault(); // Enter in a combo picks an option, never submits the form
   const box = comboBox(inp);
-  if (box && box.dataset.selectonly) { jumpNextField(inp); return; }
+  if (box && box.dataset.selectonly) {
+    const nowC = Date.now(); if (nowC - lastEnterJump < 500) return;
+    lastEnterJump = nowC; jumpNextField(inp); return;
+  }
   const panel = comboPanel(box);
   if (!panel) return;
   const visible = [...panel.querySelectorAll('button:not(.combo-add)')].filter(b => b.style.display !== 'none');
@@ -2916,6 +2922,18 @@ $('#donorForm').addEventListener('keydown', e => {
   if (!t || !t.tagName || t.tagName === 'BUTTON' || t.tagName === 'TEXTAREA') return;
   if (t.classList && t.classList.contains('combo-input')) return; // combo Enter handled globally
   e.preventDefault();
+  const now = Date.now();
+  if (now - lastEnterJump < 500) return; // IME key repeats / double fire → one jump only
+  lastEnterJump = now;
+  jumpNextField(t);
+});
+// picking a date and tapping حسناً (change) advances to the next field
+$('#donorForm').addEventListener('change', e => {
+  const t = e.target;
+  if (!t || !t.matches || !t.matches('input[type="date"]')) return;
+  const now = Date.now();
+  if (now - lastEnterJump < 500) return;
+  lastEnterJump = now;
   jumpNextField(t);
 });
 $('#donorForm').addEventListener('input', e => {
@@ -3906,7 +3924,7 @@ function donorRowHtml(d) {
 function renderList() {
   const list = load();
   renderSelBar();
-  $('#donorList').innerHTML = list.length ? list.map(donorRowHtml).join('') : '<div class="empty">لا يوجد متبرعون بعد — سجّل أول متبرع من تبويب التسجيل.</div>';
+  $('#donorList').innerHTML = list.length ? list.map(d => { try { return donorRowHtml(d); } catch (e2) { try { return donorCard(d); } catch (e3) { return ''; } } }).join('') : '<div class="empty">لا يوجد متبرعون بعد — سجّل أول متبرع من تبويب التسجيل.</div>';
 }
 // tapping a donor row opens its full details (buttons inside keep their actions)
 document.addEventListener('click', e => {
