@@ -32,6 +32,7 @@ header .sub{margin:3px 0 0;font-size:12px;color:#fecaca}
 .stat-card{background:#fff;border-radius:12px;padding:5px 14px;box-shadow:0 1px 2px rgba(0,0,0,.08);text-align:center;min-width:74px}
 .stat-card b{display:block;font-size:17px}
 .stat-card.ok b{color:var(--success)}
+.stat-card.blue b{color:#1d4ed8}
 .stat-card.bad b{color:var(--accent)}
 .stat-card span{font-size:10px;color:var(--dim)}
 .tabs{display:flex;gap:6px;padding:10px;overflow-x:auto;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 1px 4px rgba(0,0,0,.08)}
@@ -86,7 +87,7 @@ button.danger-btn{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
 .io-box.danger{border-color:#fca5a5}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c1917;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center;z-index:80}
 #toast.show{opacity:1}
-dialog{border:none;border-radius:16px;max-width:92vw;width:560px;padding:18px}
+dialog{border:none;border-radius:16px;max-width:92vw;width:560px;padding:18px;max-height:94vh;overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .empty{text-align:center;color:var(--dim);padding:28px 10px;background:#fff;border-radius:16px}
 table.preview{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
@@ -360,20 +361,21 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
           <div id="compList" style="display:none;max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:8px"></div>
         </div>
         <div id="rejectionFields">
-          <label>سبب الرفض <input name="rejectionReason" list="dl-rejectionReason" autocomplete="off" placeholder="اكتب سبب الرفض (فارغ = مقبول)"></label>
-          <label id="rejectionTypeRow" style="display:none">نوع الرفض
-            <span class="combo" data-selectonly="1" data-list="rejectionType" data-all-value="" data-all-label="اختر نوع الرفض">
-              <input type="hidden" id="rejectionType" name="rejectionType">
-              <input type="text" readonly class="combo-input" id="rejectionTypeInput" placeholder="اضغط للاختيار" autocomplete="off">
+          <label>حالة القبول
+            <span class="combo" data-selectonly="1">
+              <input type="hidden" id="acceptState" name="acceptState" value="مقبول">
+              <input type="text" readonly class="combo-input" id="acceptStateInput" placeholder="مقبول" autocomplete="off">
               <div class="combo-panel"></div>
             </span>
           </label>
+          <input type="hidden" id="rejectionType" name="rejectionType">
+          <label id="rejReasonRow" style="display:none">سبب الرفض <input name="rejectionReason" list="dl-rejectionReason" autocomplete="off" placeholder="اكتب سبب الرفض"></label>
           <div id="rejectionExpiryRow" style="display:none">
             <div class="chk-row"><label>مدة الرفض <input type="number" min="1" inputmode="numeric" id="rejDur" placeholder="العدد"></label>
             <label>الوحدة <select id="rejUnit"><option value="d">يوم</option><option value="w">أسبوع</option><option value="m" selected>شهر</option></select></label></div>
             <label>تاريخ انتهاء الرفض (يُحسب تلقائياً من المدة) <input type="date" name="rejectionExpiry"></label>
           </div>
-          <p class="hint">تسجيل سبب رفض يعني أن التبرع مرفوض — اترك السبب فارغاً فيكون مقبولاً. المصاب (أي فحص إيجابي) مرفوض دائمي تلقائياً. تاريخ الانتهاء يظهر للرفض المؤقت فقط.</p>
+          <p class="hint">مقبول بلا سبب. اختر مرفوض مؤقت أو مرفوض دائمي فيظهر حقل السبب، وللمؤقت يظهر تاريخ الانتهاء. المصاب (أي فحص إيجابي) مرفوض دائمي تلقائياً.</p>
         </div>
         <label>الحملة (اختياري)
           <span class="combo" data-all-value="" data-all-label="لا توجد حملة">
@@ -942,7 +944,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
             <h3>1) تسجيل متبرع جديد</h3>
       <p>من تبويب «تسجيل متبرع» ابدأ بباركود الكيس في أعلى النموذج (مسحاً بالكاميرا أو كتابة)، ثم املأ الاسم ورقم الهاتف (إلزاميان) وبقية الحقول، واختر فصيلة الدم من الشبكة، ثم اضغط «حفظ المتبرع». إذا كان رقم الهاتف مسجلاً من قبل سيحذّرك التطبيق.</p>
       <h3>2) المتبرع العائد — تسجيل تبرع جديد</h3>
-      <p>اكتب جزءاً من اسم المتبرع في حقل الاسم واختره من الاقتراحات؛ تُقفل بياناته الشخصية (ومنها الجنس)، ثم أدخل تاريخ التبرع الجديد ونتائج الفحوصات الجديدة ونوع التبرع والقبول — وإذا كان مرفوضاً اختر نوع الرفض واكتب سببه — واضغط «حفظ المتبرع» — يُضاف التاريخ الجديد إلى سجل التبرعات دون مسح القديم، وتُعاد حساب حالة الإصابة تلقائياً. وتظهر في نتائج البحث وتفاصيل المتبرع كل تواريخ تبرعاته بالترتيب الزمني، الأقدم أولاً، لا آخر تاريخ فقط.</p>
+      <p>اكتب جزءاً من اسم المتبرع في حقل الاسم واختره من الاقتراحات؛ تُقفل بياناته الشخصية (ومنها الجنس)، ثم أدخل تاريخ التبرع الجديد ونتائج الفحوصات الجديدة ونوع التبرع والقبول — وإذا كان مرفوضاً اختر «مرفوض مؤقت» أو «مرفوض دائمي» من حالة القبول واكتب السبب — واضغط «حفظ المتبرع» — يُضاف التاريخ الجديد إلى سجل التبرعات دون مسح القديم، وتُعاد حساب حالة الإصابة تلقائياً. وتظهر في نتائج البحث وتفاصيل المتبرع كل تواريخ تبرعاته بالترتيب الزمني، الأقدم أولاً، لا آخر تاريخ فقط.</p>
       <h3>3) مسح باركود الكيس</h3>
       <p>باركود الكيس هو أول حقل في النموذج. اضغط زر «📷 مسح» فيفتح كاميرا الموبايل؛ وجّهها نحو الباركود المطبوع على الكيس فيُقرأ رقمه تلقائياً في الحقل. إذا لم تدعم الكاميرا المسح اكتب الرقم يدوياً. الباركود رقم فريد لكل كيس ولا يقبل التكرار لمتبرع آخر، وإذا كان مسجلاً من قبل ستُحمّل بيانات المتبرع تلقائياً كمتبرع سابق.</p>
       <h3>4) البحث</h3>
@@ -1068,7 +1070,10 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
 
   <!-- ===== Donor ID card dialog ===== -->
   <dialog id="idCardDialog">
-    <h3 style="margin-top:0">🪪 هوية المتبرع</h3>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+      <h3 style="margin:0">🪪 هوية المتبرع</h3>
+      <button id="idCardBack" class="primary" style="padding:8px 16px">↩️ رجوع للسجل</button>
+    </div>
     <p class="hint" style="margin:4px 0">الوجه</p>
     <img id="idCardImgFront" alt="وجه هوية المتبرع" style="width:100%;border-radius:12px;border:1px solid var(--border)">
     <p class="hint" style="margin:4px 0">الظهر</p>
@@ -1680,6 +1685,7 @@ const BLOOD_TYPES = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
 const DONATION_TYPES = ['عوض','طوعي'];
 const DISCARD_REASON_DEFAULTS = ['زيادة','فشل','إصابة','سيطرة نوعية','أخرى'];
 const ACCEPTED_VALUES = ['مقبول','مرفوض'];
+const ACCEPT_STATE_VALUES = ['مقبول','مرفوض مؤقت','مرفوض دائمي'];
 const BAG_TYPE_DEFAULTS = ['احادي','ثنائي','ثلاثي','رباعي','مفلتر','Reveous'];
 const GENDER_DEFAULTS = ['ذكر','أنثى'];
 const REJECTION_TYPE_DEFAULTS = ['دائمي','مؤقت'];
@@ -1702,7 +1708,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-10.2106';
+const BUILD_ID = '2026-12-10.2109';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -2235,6 +2241,7 @@ function renderChoiceControls() {
   renderFilterPanel('bagType', getList('bagType'), '', 'اختر نوع الكيس', 'bagType');
   renderFilterPanel('gender', getList('gender'), '', 'اختر الجنس', 'gender');
   renderFilterPanel('accepted', FIXED_LISTS.decision, '', 'اختر…', null);
+  renderFilterPanel('acceptState', ACCEPT_STATE_VALUES, '', 'مقبول', null);
   renderFilterPanel('rejectionType', getList('rejectionType'), '', 'اختر نوع الرفض', 'rejectionType');
   renderFilterPanel('qBlood', getList('blood'), '', 'كل الفصائل', 'blood');
   renderFilterPanel('infBlood', getList('blood'), '', 'كل الفصائل', 'blood');
@@ -2537,18 +2544,20 @@ function syncRejectionVisibility() {
     if (!dsc && f.elements['discardReason']) f.elements['discardReason'].value = '';
   }
   if (!$('#rejectionFields') || !f) return;
-  const reason = String(f.elements['rejectionReason'] ? f.elements['rejectionReason'].value : '').trim();
-  const tRow = $('#rejectionTypeRow');
-  if (tRow) tRow.style.display = reason ? '' : 'none';
-  if (!reason && f.elements['rejectionType'] && f.elements['rejectionType'].value) {
-    f.elements['rejectionType'].value = '';
-    const ti = $('#rejectionTypeInput'); if (ti) ti.value = '';
-  }
-  const temp = reason && (f.elements['rejectionType'] ? f.elements['rejectionType'].value : '') === 'مؤقت';
+  // «حالة القبول» تقود الحقول: مقبول = بلا سبب؛ مرفوض مؤقت/دائمي = يظهر سبب الرفض؛ للمؤقت فقط يظهر تاريخ الانتهاء
+  const st = (f.elements['acceptState'] && f.elements['acceptState'].value) || 'مقبول';
+  const showReason = st !== 'مقبول';
+  const rRow = $('#rejReasonRow');
+  if (rRow) rRow.style.display = showReason ? '' : 'none';
+  if (f.elements['rejectionType']) f.elements['rejectionType'].value = st === 'مرفوض مؤقت' ? 'مؤقت' : st === 'مرفوض دائمي' ? 'دائمي' : '';
+  if (!showReason && f.elements['rejectionReason']) f.elements['rejectionReason'].value = '';
+  const temp = st === 'مرفوض مؤقت';
   const expRow = $('#rejectionExpiryRow');
   if (expRow) expRow.style.display = temp ? '' : 'none';
   if (!temp && f.elements['rejectionExpiry']) f.elements['rejectionExpiry'].value = '';
+  if (!temp) { const rd = $('#rejDur'); if (rd) rd.value = ''; }
 }
+function donorAcceptState(d) { return (d && d.rejectionReason) ? (d.rejectionType === 'دائمي' ? 'مرفوض دائمي' : 'مرفوض مؤقت') : 'مقبول'; }
 
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
@@ -2705,10 +2714,14 @@ function loadMigrationReport() {
 // ---------- stats ----------
 function renderStats() {
   const list = load();
+  // .2109: اربعة عدادات — المصاب يُحسب أولاً، ثم غير المفحوص (فحوصاته الناقصة)، وغير المصاب = مفحوص بالكامل وسليم فقط
   const inf = list.filter(isInfected).length;
+  const untested = list.filter(d => !isInfected(d) && !testsComplete(d)).length;
+  const healthy = list.length - inf - untested;
   $('#stats').innerHTML = `
     <div class="stat"><b>${list.length}</b>متبرع</div>
-    <div class="stat-card ok"><b>${list.length - inf}</b><span>غير مصاب</span></div>
+    <div class="stat-card blue"><b>${untested}</b><span>غير مفحوص</span></div>
+    <div class="stat-card ok"><b>${healthy}</b><span>غير مصاب</span></div>
     <div class="stat-card bad"><b>${inf}</b><span>مصاب</span></div>`;
   updateBloodGridCounts();
   const rep = loadMigrationReport();
@@ -2772,14 +2785,14 @@ function syncSeg(name) {
   if (inp) inp.value = value;
 }
 function syncAllSegs() {
-  ['blood', 'donationType', 'bagType', 'accepted', 'gender', 'rejectionType', 'campaign'].forEach(syncSeg);
+  ['blood', 'donationType', 'bagType', 'accepted', 'acceptState', 'gender', 'rejectionType', 'campaign'].forEach(syncSeg);
   TESTS.forEach(t => syncSeg('test_' + t.key));
 }
 // A combo pick changes the hidden input without a click on a data-seg
 // button — so the rejection fields must also follow hidden-input changes.
 $('#donorForm').addEventListener('input', e => {
   const n = e.target && e.target.name;
-  if (n === 'accepted' || n === 'rejectionType' || n === 'donationType' || n === 'rejectionReason') syncRejectionVisibility();
+  if (n === 'accepted' || n === 'acceptState' || n === 'rejectionType' || n === 'donationType' || n === 'rejectionReason') syncRejectionVisibility();
 });
 $('#donorForm').addEventListener('click', e => {
   const btn = e.target && e.target.closest ? e.target.closest('button[data-seg]') : null;
@@ -2912,6 +2925,7 @@ function fillForm(d) {
   if (f.elements['rejectionType']) f.elements['rejectionType'].value = d.rejectionType || '';
   if (f.elements['rejectionReason']) f.elements['rejectionReason'].value = d.rejectionReason || '';
   if (f.elements['rejectionExpiry']) f.elements['rejectionExpiry'].value = d.rejectionExpiry || '';
+  if (f.elements['acceptState']) f.elements['acceptState'].value = donorAcceptState(d);
   if (f.elements['campaign']) f.elements['campaign'].value = d.campaign || '';
   { const ch = d.compHist || {}, ds0 = normalizeDonations(d.donations || d.lastDonation), ck = (ds0[0] && ch[ds0[0]]) || [];
     if ($('#compYN')) $('#compYN').value = ck.length ? 'نعم' : 'لا';
@@ -2942,6 +2956,7 @@ function clearForm() {
   // the previous donor's blood type, tests, donation type or decision.
   TESTS.forEach(t => { if (f.elements['test_' + t.key]) f.elements['test_' + t.key].value = 'لم يُفحص'; });
   ['blood','donationType','bagType','accepted','gender','rejectionType','campaign'].forEach(k => { if (f.elements[k]) f.elements[k].value = ''; });
+  if (f.elements['acceptState']) f.elements['acceptState'].value = 'مقبول';
   if (f.elements['rejectionReason']) f.elements['rejectionReason'].value = '';
   if (f.elements['rejectionExpiry']) f.elements['rejectionExpiry'].value = '';
   if ($('#compYN')) $('#compYN').value = 'لا';
@@ -3126,6 +3141,7 @@ function selectReturningDonor(d) {
   if (f.elements['gender']) f.elements['gender'].value = d.gender || '';
   if (f.elements['rejectionType']) f.elements['rejectionType'].value = d.rejectionType || '';
   if (f.elements['rejectionReason']) f.elements['rejectionReason'].value = d.rejectionReason || '';
+  if (f.elements['acceptState']) f.elements['acceptState'].value = donorAcceptState(d);
   syncAllSegs();
   syncRejectionVisibility();
   setPersonalFieldsLocked(true);
@@ -3256,6 +3272,8 @@ $('#donorForm').addEventListener('submit', e => {
   e.preventDefault();
   const d = formData();
   if (!d.name || !d.phone || !d.blood) { toast('املأ الاسم ورقم الهاتف وفصيلة الدم'); return; }
+  const ast = ($('#acceptState') || {}).value || 'مقبول';
+  if (ast !== 'مقبول' && !d.rejectionReason) { toast('اخترت «' + ast + '» — اكتب سبب الرفض'); return; }
   if (!failGate(d)) return;
   if (d.hbValue && isNaN(parseFloat(d.hbValue))) { toast('قيمة Hb غير صحيحة — أدخل رقماً مثل 14.5 أو اترك الحقل فارغاً'); return; }
   if (returningId) {
@@ -3574,7 +3592,8 @@ function computedDecision(d, asOf) {
 // «مقبول/مرفوض» كقيمة واحدة للتقارير والفلاتر والتصدير.
 function decisionLabel(d, asOf) { return computedDecision(d, asOf).state === 'مقبول' ? 'مقبول' : 'مرفوض'; }
 // هل اكتملت فحوصات المتبرع كلها؟ (كل فحص سلبي أو إيجابي — لا يوجد «لم يُفحص»)
-function idCardAllowed(d) { return testsComplete(d) && TESTS.every(t => d.tests[t.key] === 'سلبي') && computedDecision(d).state !== 'دائمي'; }
+// .2107: الهوية تصدر لكل متبرع، والختم على البطاقة يعكس حالته
+function idCardAllowed(d) { return true; }
 function testsComplete(d) { return TESTS.every(t => d.tests && (d.tests[t.key] === 'سلبي' || d.tests[t.key] === 'إيجابي')); }
 // نص الشارة: النوع وبجانبه السبب دائماً.
 function decisionBadgeText(d, asOf) {
@@ -7082,6 +7101,14 @@ function drawPhotoBox(ctx, x, y, w, h, photoImg, name) {
   ctx.arcTo(x, y + h, x, y, 12); ctx.arcTo(x, y, x + w, y, 12); ctx.closePath();
   ctx.stroke();
 }
+// ختم الهوية حسب الحالة (.2107): أزرق غير مفحوص / أخضر صالح / أصفر مؤجل مع التاريخ / أحمر مرفوض مع السبب
+function idCardFmtD(ds) { const p = (ds || '').split('-'); return p.length === 3 ? p[2] + ' / ' + p[1] + ' / ' + p[0] : '—'; }
+function idCardStamp(cd, pending) {
+  if (pending) return { main: 'غير مفحوص', mid: '', sub: '', en: 'NOT TESTED', col: '#1d4ed8' };
+  if (cd.state === 'دائمي') return { main: 'مرفوض', mid: cd.reason ? 'سبب الرفض' : '', sub: cd.reason || '', en: 'REJECTED', col: '#b91c1c' };
+  if (cd.state === 'مؤقت') return { main: 'مؤجل', mid: 'يحق له التبرع بتاريخ', sub: idCardFmtD(cd.until), en: 'TEMPORARILY DEFERRED', col: '#ca8a04' };
+  return { main: 'صالح للتبرع', mid: '', sub: '', en: 'ELIGIBLE TO DONATE', col: '#15803d' };
+}
 async function donorIdCardSides(d) {
   const inst0 = loadInstitution();
   const inst = { healthDirectorate: d.healthDirectorate || inst0.healthDirectorate, bloodBank: d.bloodBank || inst0.bloodBank, hospital: inst0.hospital || '' };
@@ -7101,7 +7128,7 @@ async function donorIdCardSides(d) {
   const posNames = infectionNames(d);
   // barcode + qr images
   const bcC = document.createElement('canvas'); drawCode39(bcC, barc || 'NONE');
-  const fmtD = ds => { const p = (ds || '').split('-'); return p.length === 3 ? p[2] + ' / ' + p[1] + ' / ' + p[0] : '—'; };
+  const fmtD = idCardFmtD;
   function mk() { const c = document.createElement('canvas'); c.width = W * SC; c.height = H * SC; const x = c.getContext('2d'); x.setTransform(SC, 0, 0, SC, 0, 0); x.direction = 'rtl'; return x; }
   function frame(ctx) {
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
@@ -7205,11 +7232,8 @@ async function donorIdCardSides(d) {
   // rubber-stamp style eligibility seal, reflects the actual current status
   (function () {
     const sw = 250, sh = 150, k = SC;
-    let main, sub, en, col;
-    if (pending) { main = 'بانتظار نتائج الفحص'; sub = ''; en = 'RESULTS PENDING'; col = '#1d4ed8'; }
-    else if (cd.state === 'دائمي') { main = 'مرفوض دائمي'; sub = ''; en = 'PERMANENTLY DEFERRED'; col = '#b91c1c'; }
-    else if (cd.state === 'مؤقت' || cd.waiting || cd.donatedToday) { main = 'مؤجل مؤقتاً'; sub = (cd.until || cd.nextEligible) ? fmtD(cd.until || cd.nextEligible) : ''; en = 'TEMPORARILY DEFERRED'; col = '#b91c1c'; }
-    else { main = 'صالح للتبرع'; sub = ''; en = 'ELIGIBLE TO DONATE'; col = '#15803d'; }
+    const st = idCardStamp(cd, pending);
+    const main = st.main, mid = st.mid, sub = st.sub, en = st.en, col = st.col;
     const sc = document.createElement('canvas'); sc.width = sw * k; sc.height = sh * k;
     const s = sc.getContext('2d'); s.setTransform(k, 0, 0, k, 0, 0); s.direction = 'rtl';
     s.strokeStyle = col; s.fillStyle = col; s.textAlign = 'center';
@@ -7219,8 +7243,10 @@ async function donorIdCardSides(d) {
     while (s.measureText(main).width > sw - 44 && px > 18) { px -= 2; s.font = FF(px); }
     if (sub) {
       s.fillText(main, sw / 2, 54);
-      s.font = FF(19, 'normal'); s.fillText('يحق لك التبرع بتاريخ', sw / 2, 82);
-      s.font = FF(26); s.fillText(sub, sw / 2, 111);
+      if (mid) { s.font = FF(19, 'normal'); s.fillText(mid, sw / 2, 82); }
+      let pxs = 26; s.font = FF(pxs);
+      while (s.measureText(sub).width > sw - 40 && pxs > 13) { pxs -= 2; s.font = FF(pxs); }
+      s.fillText(sub, sw / 2, 111);
       s.font = FF(12, 'normal'); s.fillText(en, sw / 2, 130);
     } else {
       s.fillText(main, sw / 2, 82);
@@ -7322,7 +7348,6 @@ async function donorIdCardSides(d) {
 let idCardDonorId = null;
 async function openIdCard(d) {
   const dlg = $('#idCardDialog'); if (!dlg) return;
-  if (!idCardAllowed(d)) { toast('لا تصدر الهوية إلا بعد اكتمال الفحوصات وسلامتها وعدم الرفض الدائم'); return; }
   idCardDonorId = d.id;
   try {
     const s = await donorIdCardSides(d);
@@ -7365,6 +7390,7 @@ $('#idCardDlBoth').addEventListener('click', () => {
   }).catch(() => toast('تعذّر تنزيل الصورة'));
 });
 $('#idCardClose').addEventListener('click', () => $('#idCardDialog').close());
+$('#idCardBack').addEventListener('click', () => $('#idCardDialog').close());
 
 // ---------- printing barcode labels + donor card (طباعة) ----------
 // Minimal Code 39 encoder (bag barcodes are alphanumeric). The bar pattern
