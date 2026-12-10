@@ -32,6 +32,7 @@ header .sub{margin:3px 0 0;font-size:12px;color:#fecaca}
 .stat-card{background:#fff;border-radius:12px;padding:5px 14px;box-shadow:0 1px 2px rgba(0,0,0,.08);text-align:center;min-width:74px}
 .stat-card b{display:block;font-size:17px}
 .stat-card.ok b{color:var(--success)}
+.stat-card.blue b{color:#1d4ed8}
 .stat-card.bad b{color:var(--accent)}
 .stat-card span{font-size:10px;color:var(--dim)}
 .tabs{display:flex;gap:6px;padding:10px;overflow-x:auto;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 1px 4px rgba(0,0,0,.08)}
@@ -1707,7 +1708,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-10.2108';
+const BUILD_ID = '2026-12-10.2109';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -2713,10 +2714,14 @@ function loadMigrationReport() {
 // ---------- stats ----------
 function renderStats() {
   const list = load();
+  // .2109: اربعة عدادات — المصاب يُحسب أولاً، ثم غير المفحوص (فحوصاته الناقصة)، وغير المصاب = مفحوص بالكامل وسليم فقط
   const inf = list.filter(isInfected).length;
+  const untested = list.filter(d => !isInfected(d) && !testsComplete(d)).length;
+  const healthy = list.length - inf - untested;
   $('#stats').innerHTML = `
     <div class="stat"><b>${list.length}</b>متبرع</div>
-    <div class="stat-card ok"><b>${list.length - inf}</b><span>غير مصاب</span></div>
+    <div class="stat-card blue"><b>${untested}</b><span>غير مفحوص</span></div>
+    <div class="stat-card ok"><b>${healthy}</b><span>غير مصاب</span></div>
     <div class="stat-card bad"><b>${inf}</b><span>مصاب</span></div>`;
   updateBloodGridCounts();
   const rep = loadMigrationReport();
