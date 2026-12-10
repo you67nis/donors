@@ -42,7 +42,7 @@ main{max-width:768px;margin:0 auto;padding:14px 16px 24px}
 .panel.active{display:block}
 h2{font-size:17px;font-weight:900;margin:6px 0 12px}
 fieldset{border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:12px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
-fieldset.hl{border:2px solid var(--red-200);background:#fffafa}
+fieldset.hl{min-width:0;border:2px solid var(--red-200);background:#fffafa}
 legend{font-weight:900;color:var(--text);padding:0 6px;font-size:14px}
 .sec-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:var(--red-100);color:var(--accent);font-size:13px;font-weight:900;margin-inline-end:6px;vertical-align:middle}
 .sec-num.solid{background:var(--red-600);color:#fff}
@@ -235,9 +235,11 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
 .card.dc-green{border-inline-start:8px solid #16a34a;background:#f0fdf4}
 .card.dc-yellow{border-inline-start:8px solid #eab308;background:#fefce8}
 .card.dc-red{border-inline-start:8px solid #dc2626;background:#fef2f2}
+.card.dc-blue{border-inline-start:8px solid #2563eb;background:#eff6ff}
 .badge.col-green{background:#dcfce7;color:#166534;border-color:#86efac}
 .badge.col-yellow{background:#fef08a;color:#854d0e;border-color:#eab308}
 .badge.col-red{background:#dc2626;color:#fff;border-color:#991b1b}
+.badge.col-blue{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd}
 .join-banner{position:sticky;top:0;z-index:50;background:#dc2626;color:#fff;text-align:center;font-weight:900;font-size:15px;padding:10px 12px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 
 </style>
@@ -301,7 +303,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
     <form id="donorForm">
       <fieldset class="hl">
         <legend><span class="sec-num solid">1</span> باركود الكيس</legend>
-        <label>باركود الكيس <span class="barcode-row"><input name="barcode" inputmode="text" dir="ltr" style="text-align:right" autocomplete="off" placeholder="امسح الباركود أو اكتبه"><button type="button" id="scanBarcodeBtn" class="scan-btn">📷 مسح</button></span></label>
+        <label>باركود الكيس <span class="barcode-row"><input name="barcode" inputmode="text" dir="ltr" style="text-align:right" autocomplete="off" placeholder="امسح أو اكتب الباركود — فارغ = توليد تلقائي"><button type="button" id="scanBarcodeBtn" class="scan-btn">📷 مسح</button></span></label>
         <p class="hint">أدخل الباركود أولاً (مسحاً بالكاميرا أو كتابة) ثم أكمل باقي البيانات — إذا كان الباركود مسجلاً من قبل ستُحمّل بيانات المتبرع تلقائياً كمتبرع سابق.</p>
       </fieldset>
 
@@ -675,6 +677,9 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
     <div class="io-box">
       <h3>⚙️ إعداد المسار</h3>
       <label>عتبة Hb التي يُعتبر فوقها التبرع «زيادة» <input type="number" id="hbThr" step="0.1" min="1" max="30" dir="ltr" style="width:80px"></label>
+      <label>الفاصل بين التبرعين للرجال (أشهر) <input type="number" id="intM" step="1" min="1" max="24" dir="ltr" style="width:80px"></label>
+      <label>الفاصل بين التبرعين للنساء (أشهر) <input type="number" id="intF" step="1" min="1" max="24" dir="ltr" style="width:80px"></label>
+      <p class="hint">يُحسب الفاصل من آخر تبرع مقبول ويؤثر في شارة القبول وتاريخ الاستحقاق وبوابة تسجيل التبرع. الافتراضي: رجال 3 أشهر، نساء 4 أشهر.</p>
       <p class="hint">عند إدخال قيمة Hb فوق هذه العتبة في نموذج التسجيل يُعلَّم التبرع «زيادة» تلقائياً (ويمكن للموظف إزالة العلامة يدوياً). أكياس «زيادة» تحتاج موافقة موظف التسجيل على الفحص ثم على الفصل.</p>
     </div>
   </section>
@@ -966,7 +971,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <h3>13) فصل مشتقات الدم والمشتقات المجهزة</h3>
       <p>من تبويب «فصل مشتقات الدم» اكتب باركود الكيس أو امسحه بالكاميرا فيظهر المتبرع، ثم اضغط على أنواع المنتجات المراد إنتاجها (دم كامل، كريات حمراء مركزة، صفائح دموية، بلازما، راسب بارد) — كل نوع تضغطه يُضاف فوراً كوحدة: الكمية 1، وتاريخ الانتهاء يُحسب تلقائياً من تاريخ الفصل (كريات حمراء ودم كامل نحو 35 يوماً، صفائح نحو 5 أيام، بلازما وراسب بارد نحو سنة)، والحالة متاح. ومن التبويب نفسه اعرض استعلام المشتقات بالتاريخ واستعلام الرصيد (المنتج − المصروف − المنتهي = المتاح) واحفظ كل تقرير إلى وورد أو إكسل. وفي تبويب «المشتقات المجهزة» يظهر مخزون المشتقات حسب النوع مع فلاتر بالنوع والفصيلة والحالة والتاريخ، وتستطيع تغيير حالة أي وحدة أو صرفها لمريض، وتعيين حد أدنى للتنبيه بانخفاض الرصيد لكل فصيلة ومشتق.</p>
       <h3>14) لوحة التحكم والأهلية والتذكير</h3>
-      <p>من تبويب «لوحة التحكم» اختر الفترة (من–إلى) فتظهر متبرعو اليوم وتبرعات الفترة والرصيد والوحدات القريبة من الانتهاء وتنبيهات انخفاض الرصيد والفصائل النادرة، مع مخططات للتبرعات الشهرية والرصيد حسب الفصيلة. وفي نتائج البحث تظهر بجانب كل متبرع شارة خضراء (مؤهل للتبرع) أو حمراء مع السبب: لم تمر 3 أشهر على آخر تبرع، أو العمر خارج 18–65، أو مصاب سابقاً، أو مرفوض، أو مؤرشف. ولا يسمح التطبيق بتسجيل تبرع جديد قبل مرور 3 أشهر من آخر تبرع، أو لمن عمره خارج 18–65، أو لمصاب سابقاً. ومن لوحة التحكم تجد قائمة «تذكير المتبرعين المؤهلين» (مرت 3 أشهر على آخر تبرع) مع زر واتساب لكل منهم، وقائمة «أصبحوا مؤهلين» (انتهت مدة رفضهم المؤقت). وزر الواتساب في بطاقة المتبرع يرسل رسالة شكر أو تذكير مباشرة من سجله.</p>
+      <p>من تبويب «لوحة التحكم» اختر الفترة (من–إلى) فتظهر متبرعو اليوم وتبرعات الفترة والرصيد والوحدات القريبة من الانتهاء وتنبيهات انخفاض الرصيد والفصائل النادرة، مع مخططات للتبرعات الشهرية والرصيد حسب الفصيلة. وفي نتائج البحث تظهر بجانب كل متبرع شارة خضراء (مؤهل للتبرع) أو حمراء مع السبب: لم تمر 3 أشهر على آخر تبرع، أو العمر خارج 18–65، أو مصاب سابقاً، أو مرفوض، أو مؤرشف. ولا يسمح التطبيق بتسجيل تبرع جديد قبل مرور 3 أشهر من آخر تبرع، أو لمن عمره خارج 18–65، أو لمصاب سابقاً. ومن لوحة التحكم تجد قائمة «تذكير المتبرعين المؤهلين» (مرت 3 أشهر على آخر تبرع) مع زر واتساب لكل منهم، وقائمة «أصبحوا مؤهلين» (انتهت مدة رفضهم المؤقت). وزر الواتساب في بطاقة المتبرع يرسل رسالة شكر أو تذكير مباشرة من سجله، ونص الرسالتين يُعدَّل من تبويب «القوائم».</p>
       <h3>15) المرضى والحملات وطلبات الدم والصلاحيات</h3>
       <p>عند صرف مشتق لمريض يُسجَّل اسم المريض والمستشفى والتاريخ ونتيجة فحص التوافق — ولا يتم الصرف إلا بنتيجة «متوافق» وفصيلة متوافقة مع فصيلة المريض (تُعرض الفصائل المتوافقة تلقائياً). وسجل كل مريض في تبويب «المرضى». ومن تبويب «حملات التبرع» سجّل كل حملة (التاريخ والمكان) واختر اسمها في نموذج التسجيل عند التسجيل أثناء الحملة فيُحسب عددها تلقائياً. ومن تبويب «طلبات الدم» سجّل طلبات المستشفيات واصرفها من المخزون بزر «صرف من المخزون» (الفصيلة نفسها أولاً ثم المتوافقة، والأقدم انتهاءً أولاً)، مع إحصائية الطلب مقابل العرض. وفي تبويب «قاعدة البيانات المشتركة» تجد صلاحيات المخولين: المدير يضيف ويحذف، والموظف يسجل ويبحث فقط.</p>
       <h3>16) الأرشفة والنسخ الاحتياطي والطباعة والتقارير</h3>
@@ -992,6 +997,9 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         <input type="text" readonly class="combo-input" id="instBloodBank" list="dl-bloodBankName" autocomplete="off" placeholder="مثال: مصرف الدم الرئيسي">
         <div class="combo-panel"></div>
       </span>
+    </label>
+    <label>اسم المستشفى (اختياري — يظهر في راسية الهوية)
+      <input type="text" id="instHospital" autocomplete="off" placeholder="مثال: مستشفى الفلوجة التعليمي">
     </label>
     <p id="instError" class="hint" style="color:#dc2626;min-height:16px"></p>
     <div class="actions">
@@ -1055,6 +1063,22 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <button id="editDonor">✏️ تعديل</button>
       <button id="deleteDonor" class="danger-btn">🗑️ حذف</button>
       <button id="closeDetails">إغلاق</button>
+    </div>
+  </dialog>
+
+  <!-- ===== Donor ID card dialog ===== -->
+  <dialog id="idCardDialog">
+    <h3 style="margin-top:0">🪪 هوية المتبرع</h3>
+    <p class="hint" style="margin:4px 0">الوجه</p>
+    <img id="idCardImgFront" alt="وجه هوية المتبرع" style="width:100%;border-radius:12px;border:1px solid var(--border)">
+    <p class="hint" style="margin:4px 0">الظهر</p>
+    <img id="idCardImgBack" alt="ظهر هوية المتبرع" style="width:100%;border-radius:12px;border:1px solid var(--border)">
+    <p class="hint">الصورتان تُحفظان على الجهاز ثم تُرسلان من واتساب أو تُطبعان (وجه وظهر).</p>
+    <div class="actions">
+      <button id="idCardDlFront" class="primary">⬇️ تنزيل الوجه</button>
+      <button id="idCardDlBack" class="primary">⬇️ تنزيل الظهر</button>
+      <button id="idCardDlBoth">⬇️ الوجهان معاً</button>
+      <button id="idCardClose">إغلاق</button>
     </div>
   </dialog>
 
@@ -1678,7 +1702,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.11';
-const BUILD_ID = '2026-12-10.2101';
+const BUILD_ID = '2026-12-10.2105';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -1698,8 +1722,8 @@ const INSTITUTION_KEY = 'bloodDonors.institution.v1';
 const INST_OWNER_KEY = 'bloodDonors.institution.owner.v1';
 function instUid() { try { return (window.FB && window.FB.state().uid) || ''; } catch (e) { return ''; } }
 function instParse(raw) {
-  try { const v = JSON.parse(raw) || {}; return { healthDirectorate: String(v.healthDirectorate || '').trim(), bloodBank: String(v.bloodBank || '').trim() }; }
-  catch (e) { return { healthDirectorate: '', bloodBank: '' }; }
+  try { const v = JSON.parse(raw) || {}; return { healthDirectorate: String(v.healthDirectorate || '').trim(), bloodBank: String(v.bloodBank || '').trim(), hospital: String(v.hospital || '').trim() }; }
+  catch (e) { return { healthDirectorate: '', bloodBank: '', hospital: '' }; }
 }
 function loadInstitution() {
   const uid = instUid();
@@ -1711,14 +1735,16 @@ function loadInstitution() {
       const dev = instParse(localStorage.getItem(INSTITUTION_KEY));
       if (dev.healthDirectorate && dev.bloodBank) { localStorage.setItem(INSTITUTION_KEY + '.' + uid, JSON.stringify(dev)); localStorage.setItem(INST_OWNER_KEY, uid); return dev; }
     }
-    return { healthDirectorate: '', bloodBank: '' };
+    return { healthDirectorate: '', bloodBank: '', hospital: '' };
   }
   return instParse(localStorage.getItem(INSTITUTION_KEY));
 }
 function saveInstitution(inst) {
+  const hosp = inst.hospital !== undefined ? inst.hospital : (loadInstitution().hospital || '');
   const val = JSON.stringify({
     healthDirectorate: String(inst.healthDirectorate || '').trim(),
     bloodBank: String(inst.bloodBank || '').trim(),
+    hospital: String(hosp || '').trim(),
   });
   const uid = instUid();
   if (uid) { localStorage.setItem(INSTITUTION_KEY + '.' + uid, val); if (!localStorage.getItem(INST_OWNER_KEY)) localStorage.setItem(INST_OWNER_KEY, uid); }
@@ -1749,6 +1775,7 @@ function openInstitutionDialog(required) {
   const d = $('#instDirectorate'), b = $('#instBloodBank');
   if (d) d.value = inst.healthDirectorate;
   if (b) b.value = inst.bloodBank;
+  { const h = $('#instHospital'); if (h) h.value = inst.hospital || ''; }
   renderInstitutionCombos();
   const err = $('#instError'); if (err) err.textContent = '';
   const cancel = $('#btnCancelInstitution');
@@ -1767,7 +1794,7 @@ function saveInstitutionFromDialog() {
     if (err) err.textContent = 'املأ الحقلين معاً: دائرة الصحة واسم المصرف أو المركز.';
     return false;
   }
-  saveInstitution({ healthDirectorate: d, bloodBank: b });
+  saveInstitution({ healthDirectorate: d, bloodBank: b, hospital: ($('#instHospital') ? $('#instHospital').value : '').trim() });
   learnValue('directorate', d); learnValue('bloodBankName', b);
   // remember used institutions so the dialog offers them as history options
   try {
@@ -2480,6 +2507,14 @@ function renderListsUI() {
   box.insertAdjacentHTML('beforeend', '<div class="io-box"><h3>🧪 أسماء الفحوصات الخمسة</h3><div class="list-chips">' +
     TESTS.map(t => '<span class="list-chip">' + esc(t.label) + (admin ? ' <button type="button" class="list-remove" data-tname="' + t.key + '" title="إعادة تسمية">✏️</button>' : ' <span class="list-default" title="إعادة التسمية للمدير">•</span>') + '</span>').join('') +
     '</div><p class="hint">عدد الفحوصات ثابت (خمسة) — المدير يعيد تسمية أي فحص فقط؛ الاسم الجديد يظهر في نموذج التسجيل والإحصائيات وملفات التصدير على هذا الجهاز.</p></div>');
+  const _waT = waTemplates();
+  box.insertAdjacentHTML('beforeend', '<div class="io-box"><h3>💬 رسائل الواتساب</h3>' +
+    '<p class="hint">نص الرسالة التي تُفتح في واتساب من بطاقة المتبرع. ضع {الاسم} مكان اسم المتبرع و{المصرف} مكان اسم مصرف الدم — تُستبدل تلقائياً عند الإرسال.</p>' +
+    '<label style="display:block;margin:8px 0 2px">رسالة الشكر (بعد التبرع)</label><textarea id="waTplThank" rows="3"' + (admin ? '' : ' readonly') + '>' + esc(_waT.thankYou) + '</textarea>' +
+    '<label style="display:block;margin:8px 0 2px">رسالة التذكير (بعد 3 أشهر من آخر تبرع)</label><textarea id="waTplReminder" rows="3"' + (admin ? '' : ' readonly') + '>' + esc(_waT.reminder) + '</textarea>' +
+    '<p id="waTplPreview" class="hint">' + waTplPreviewHtml() + '</p>' +
+    (admin ? '<div class="actions"><button type="button" id="waTplSave" class="primary">💾 حفظ الرسائل</button><button type="button" id="waTplReset">↩️ استعادة الافتراضي</button></div>' : '<p class="hint">تعديل الرسائل للمدير فقط.</p>') +
+    '</div>');
   box.insertAdjacentHTML('beforeend', '<div class="io-box"><button type="button" id="btnHarvestReasons">📥 اجلب العناوين وأسباب الرفض والفشل وأماكن الخزن المستعملة سابقاً إلى القوائم</button><p class="hint">القوائم هنا اقتراحات. تبقى تكدر تكتب سبباً جديداً بالاستمارة، والإحصائيات تحسبه مثل قبل.</p></div>');
   if (note) note.textContent = syncSignedIn() ? '' : 'القوائم المحفوظة هنا على هذا الجهاز فقط إلى أن تسجّل الدخول وتزامن — عندها تُرفع القيم التي أضفتها إلى الجدول وتُنزَّل القيم المضافة من الصفحة.';
 }
@@ -2772,6 +2807,37 @@ function updateBloodGridCounts() {
     if (small) small.textContent = n ? n + ' متبرع' : '';
   });
 }
+// صورة المتبرع: اختيارية، تُضغط إلى 320px JPEG وتُحفظ مع السجل (تتزامن مع باقي الأجهزة)
+let photoDataUrl = '';
+function compressPhoto(file, cb) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 320 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    cb(c.toDataURL('image/jpeg', 0.72));
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); cb(''); };
+  img.src = url;
+}
+function syncPhotoPreview() {
+  const box = $('#photoPreview'); if (!box) return;
+  box.style.display = photoDataUrl ? '' : 'none';
+  if (photoDataUrl) $('#photoPreviewImg').src = photoDataUrl;
+}
+document.addEventListener('change', e => {
+  if (e.target && e.target.id === 'donorPhoto') {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    compressPhoto(f, url => { if (url) { photoDataUrl = url; syncPhotoPreview(); } });
+  }
+});
+document.addEventListener('click', e => {
+  if (e.target && e.target.id === 'photoRemove') { photoDataUrl = ''; const fi = $('#donorPhoto'); if (fi) fi.value = ''; syncPhotoPreview(); }
+});
 function formData() {
   const f = $('#donorForm');
   const fd = new FormData(f);
@@ -2851,6 +2917,7 @@ function fillForm(d) {
     if ($('#compYN')) $('#compYN').value = ck.length ? 'نعم' : 'لا';
     syncCompVisibility();
     $$('#compList .compKey').forEach(c => { c.checked = ck.includes(c.value); }); }
+  photoDataUrl = d.photo || ''; { const fi = $('#donorPhoto'); if (fi) fi.value = ''; } syncPhotoPreview();
   lockIdentityFields();
   syncAllSegs();
   syncRejectionVisibility();
@@ -2883,6 +2950,7 @@ function clearForm() {
   setDonationFlags({});
   if ($('#hbInput')) $('#hbInput').value = '';
   if ($('#returnBagBarcode')) $('#returnBagBarcode').value = '';
+  photoDataUrl = ''; { const fi = $('#donorPhoto'); if (fi) fi.value = ''; } syncPhotoPreview();
   ['name','barcode'].forEach(k => { const el = f.elements[k]; if (el) el.readOnly = false; });
   if ($('#rejDur')) $('#rejDur').value = '';
   failApproved = false; showDonorWarn(null);
@@ -3135,8 +3203,8 @@ function donationBlockFor(prior, newDate, newExtra, newDocNote) {
     return null;
   }
   if (newExtra && newDocNote) return null;
-  const until = addMonthsStr(last, 4);
-  if (until && until > (newDate || todayStr())) return { hard: false, perm: 'overrideInterval', msg: '⛔ لم تمضِ 4 أشهر على آخر تبرع (' + last + ') — يحق له التبرع بعد ' + until };
+  const until = addMonthsStr(last, intervalMonths(prior));
+  if (until && until > (newDate || todayStr())) return { hard: false, perm: 'overrideInterval', msg: '⛔ لم تمضِ ' + intervalMonths(prior) + ' أشهر على آخر تبرع (' + last + ') — يحق له التبرع بعد ' + until };
   return null;
 }
 function checkEligibility(prior, newDate, newExtra, newDocNote) {
@@ -3234,6 +3302,8 @@ $('#donorForm').addEventListener('submit', e => {
   // منع التكرار: الباركود مسجَّل أصلاً؟
   const dupBarcode = d.barcode ? findByBarcode(d.barcode) : null;
   if (dupBarcode) { warnDuplicateBarcode(dupBarcode); return; }
+  // لا مسح بالكاميرا ولا ملصق باركود → توليد باركود هوية تلقائي متسلسل
+  if (!d.barcode) { d.barcode = nextAutoBarcode(); toast('وُلّد باركود هوية تلقائياً: ' + d.barcode); }
   if (syncSignedIn()) { checkSheetDuplicateThenSave(d); return; } // تحقق مباشر من الجدول (غير متزامن)
   saveNewDonor(d);
 });
@@ -3486,20 +3556,24 @@ function computedDecision(d, asOf) {
   const da = normalizeDonations(d.donations || d.lastDonation).slice().sort();
   const last = da[da.length - 1] || '';
   const goodDon = !!(last && !isFailedDon(d) && !d.discarded);
-  if (goodDon && last >= asOf) return { state: 'مقبول', reason: '', until: '', nextEligible: addMonthsStr(last, 4), donatedToday: true };
+  if (goodDon && last >= asOf) return { state: 'مقبول', reason: '', until: '', nextEligible: addMonthsStr(last, intervalMonths(d)), donatedToday: true };
   const prev = da.filter(x => x < asOf).pop() || '';
   if (goodDon && prev) {
-    const until = addMonthsStr(prev, 4);
-    if (until && until > asOf) return { state: 'مؤقت', reason: 'الفترة بين التبرعين (4 أشهر)', until: until, interval: true };
+    const until = addMonthsStr(prev, intervalMonths(d));
+    if (until && until > asOf) return { state: 'مؤقت', reason: 'الفترة بين التبرعين (' + intervalMonths(d) + ' أشهر)', until: until, interval: true };
   }
   return { state: 'مقبول', reason: '', until: '' };
 }
 // «مقبول/مرفوض» كقيمة واحدة للتقارير والفلاتر والتصدير.
 function decisionLabel(d, asOf) { return computedDecision(d, asOf).state === 'مقبول' ? 'مقبول' : 'مرفوض'; }
+// هل اكتملت فحوصات المتبرع كلها؟ (كل فحص سلبي أو إيجابي — لا يوجد «لم يُفحص»)
+function idCardAllowed(d) { return testsComplete(d) && TESTS.every(t => d.tests[t.key] === 'سلبي') && computedDecision(d).state !== 'دائمي'; }
+function testsComplete(d) { return TESTS.every(t => d.tests && (d.tests[t.key] === 'سلبي' || d.tests[t.key] === 'إيجابي')); }
 // نص الشارة: النوع وبجانبه السبب دائماً.
 function decisionBadgeText(d, asOf) {
   const cd = computedDecision(d, asOf);
   if (cd.expired) return '✅ انتهت مدة الرفض';
+  if (cd.state === 'مقبول' && !testsComplete(d)) return '🔵 بانتظار نتائج الفحص';
   if (cd.donatedToday) return '✅ مقبول — تبرع اليوم' + (cd.nextEligible ? ' (يحق له التبرع بعد ' + cd.nextEligible + ')' : '');
   if (cd.state === 'مقبول') return '✅ مقبول';
   if (cd.state === 'دائمي') return cd.infected ? ('⛔ مرفوض دائمي لأنه ' + cd.reason) : ('⛔ مرفوض دائمي بسبب ' + cd.reason);
@@ -3508,6 +3582,7 @@ function decisionBadgeText(d, asOf) {
 // colour state of a donor: red permanent, yellow temporary, green otherwise
 function donorColor(d, asOf) {
   const cd = computedDecision(d, asOf);
+  if (!cd.expired && cd.state === 'مقبول' && !testsComplete(d)) return { c: 'blue', t: decisionBadgeText(d, asOf) };
   return { c: cd.state === 'دائمي' ? 'red' : cd.state === 'مؤقت' ? 'yellow' : 'green', t: decisionBadgeText(d, asOf) };
 }
 function calcRejectionExpiry() {
@@ -3538,6 +3613,7 @@ function donorCard(d) {
       <button data-act="view" data-id="${d.id}">عرض التفاصيل</button>
       <button data-act="call" data-id="${d.id}">📞 اتصال</button>
       <button data-act="wa" data-id="${d.id}">💬 واتساب</button>
+      ${idCardAllowed(d) ? `<button data-act="idcard" data-id="${d.id}">🪪 هوية</button>` : ''}
       <button data-act="edit" data-id="${d.id}">✏️ تعديل</button>
       <button data-act="del" data-id="${d.id}">🗑️ حذف</button>${d.archived ? `
       <button data-act="restore" data-id="${d.id}">↩️ استعادة من الأرشيف</button>` : ''}
@@ -3822,6 +3898,7 @@ document.addEventListener('click', e => {
     if (url) openDownloadLink(url); else toast('لا يوجد رقم هاتف لهذا المتبرع');
     return;
   }
+  if (btn.dataset.act === 'idcard') { openIdCard(d); return; }
   if (btn.dataset.act === 'restore') {
     if (!requireManager('استعادة متبرع من الأرشيف')) return;
     restoreDonor(d); save(list); auditLog('استعادة من الأرشيف', d.name + ' — ' + d.blood + ' — هاتف ' + d.phone);
@@ -3868,7 +3945,7 @@ function showDetails(d) {
     ${isInfected(d) ? '<p class="auto-status bad">🦠 الإصابة: ' + esc(infectionNames(d)) + '</p>' : ''}
     <div class="row-btns">
       <button type="button" data-act="wa" data-id="${d.id}">💬 واتساب</button>
-      <button type="button" data-print-card="${esc(d.phone)}">🖨️ طباعة بطاقة المتبرع</button>${d.archived ? `
+      <button type="button" data-print-card="${esc(d.phone)}">🖨️ طباعة بطاقة المتبرع</button>${d.barcode ? `<button type="button" data-print-label="${esc(d.phone)}">🏷️ ملصق الباركود</button>` : ``}${d.archived ? `
       <button type="button" data-act="restore" data-id="${d.id}">↩️ استعادة من الأرشيف</button>` : ''}
     </div>`;
   const nd = $('#newDonationDate');
@@ -5369,7 +5446,8 @@ function readinessStatus(d, asOf) {
   // recording an older, back-dated donation is a correction, not a new
   // donation, so it is not blocked by them.
   const forward = !last || asOf > last;
-  if (forward && last && monthsBetween(last, asOf) < 3) reasons.push('آخر تبرع قبل أقل من 3 أشهر (' + last + ')');
+  const im = intervalMonths(d);
+  if (forward && last && monthsBetween(last, asOf) < im) reasons.push('آخر تبرع قبل أقل من ' + im + ' أشهر (' + last + ')');
   if (forward && d.birthdate) {
     const age = ageOn(d.birthdate, asOf);
     if (age !== null && age < 18) reasons.push('العمر أقل من 18 سنة');
@@ -5403,12 +5481,50 @@ function dueReminderDonors() {
     return readinessStatus(d, today).ok;
   });
 }
-function reminderMessage(d) {
-  return 'مرحباً ' + (d.name || '') + '، مرت 3 أشهر على آخر تبرع لك بالدم — ننتظرك للتبرع من جديد في ' + (loadInstitution().bloodBank || 'مصرف الدم') + '. شكراً لك ❤️';
+// رسائل الواتساب: نص قابل للتعديل من تبويب القوائم (يُحفظ على هذا الجهاز).
+// {الاسم} = اسم المتبرع، {المصرف} = اسم مصرف الدم من بيانات المؤسسة.
+const WA_TPL_KEY = 'bloodDonors.waTemplates.v1';
+const WA_TPL_DEFAULTS = {
+  thankYou: 'شكراً {الاسم} على تبرعك بالدم — تبرعك ينقذ حياة ❤️',
+  reminder: 'مرحباً {الاسم}، مرت 3 أشهر على آخر تبرع لك بالدم — ننتظرك للتبرع من جديد في {المصرف}. شكراً لك ❤️',
+};
+function waTemplates() {
+  try { return Object.assign({}, WA_TPL_DEFAULTS, JSON.parse(localStorage.getItem(WA_TPL_KEY) || '{}')); }
+  catch (e) { return Object.assign({}, WA_TPL_DEFAULTS); }
 }
-function thankYouMessage(d) {
-  return 'شكراً ' + (d.name || '') + ' على تبرعك بالدم — تبرعك ينقذ حياة ❤️';
+function renderWaTemplate(tpl, d) {
+  return String(tpl || '').split('{الاسم}').join((d && d.name) || '').split('{المصرف}').join(loadInstitution().bloodBank || 'مصرف الدم');
 }
+function reminderMessage(d) { return renderWaTemplate(waTemplates().reminder, d); }
+function thankYouMessage(d) { return renderWaTemplate(waTemplates().thankYou, d); }
+function waTplPreviewHtml() {
+  const t = waTemplates();
+  const thEl = $('#waTplThank'), rmEl = $('#waTplReminder');
+  const thank = thEl ? thEl.value : t.thankYou;
+  const rem = rmEl ? rmEl.value : t.reminder;
+  return '<b>معاينة الشكر:</b> ' + esc(renderWaTemplate(thank, { name: 'أحمد' })) + '<br><b>معاينة التذكير:</b> ' + esc(renderWaTemplate(rem, { name: 'أحمد' }));
+}
+document.addEventListener('click', e => {
+  if (e.target && e.target.id === 'waTplSave') {
+    const t = {
+      thankYou: (($('#waTplThank') || {}).value || '').trim() || WA_TPL_DEFAULTS.thankYou,
+      reminder: (($('#waTplReminder') || {}).value || '').trim() || WA_TPL_DEFAULTS.reminder,
+    };
+    try { localStorage.setItem(WA_TPL_KEY, JSON.stringify(t)); toast('حُفظت رسائل الواتساب'); } catch (err) { toast('تعذّر حفظ الرسائل'); }
+    return;
+  }
+  if (e.target && e.target.id === 'waTplReset') {
+    try { localStorage.removeItem(WA_TPL_KEY); } catch (err) {}
+    renderListsUI();
+    toast('استُعيدت الرسائل الافتراضية');
+    return;
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target && (e.target.id === 'waTplThank' || e.target.id === 'waTplReminder')) {
+    const prev = $('#waTplPreview'); if (prev) prev.innerHTML = waTplPreviewHtml();
+  }
+});
 function whatsappUrl(phone, message) {
   let p = String(phone || '').replace(/[^0-9]/g, '');
   if (p.startsWith('00')) p = p.slice(2);
@@ -5646,6 +5762,10 @@ function availableUnits(units, type, blood) {
 // order TESTS), apprHist = tick-only approvals ('t' tests, 's' separation).
 function donMapToCell(h) { const m = h || {}; return Object.keys(m).sort().map(k => k + '=' + m[k]).join(';'); }
 function hbThreshold() { const v = parseFloat(localStorage.getItem('bloodDonors.hbThreshold') || ''); return (isFinite(v) && v > 0) ? v : 16; }
+// الفاصل بين التبرعين حسب الجنس — قابل للتعديل من إعداد المسار. الافتراضي: رجال 3 أشهر، نساء 4 أشهر.
+function intMonthsM() { const v = parseInt(localStorage.getItem('bloodDonors.intMonthsM') || '', 10); return (isFinite(v) && v > 0) ? v : 3; }
+function intMonthsF() { const v = parseInt(localStorage.getItem('bloodDonors.intMonthsF') || '', 10); return (isFinite(v) && v > 0) ? v : 4; }
+function intervalMonths(d) { return (d && d.gender === 'ذكر') ? intMonthsM() : intMonthsF(); }
 function applyDonHist(d, old) {
   const oldDates = old ? normalizeDonations(old.donations || old.lastDonation) : [];
   const dates = normalizeDonations(d.donations);
@@ -5769,6 +5889,8 @@ function pipePeriodStats(donors, from, to) {
 function renderPipeline() {
   const tbox = $('#pipeTests'); if (!tbox) return;
   const thr = $('#hbThr'); if (thr && document.activeElement !== thr) thr.value = hbThreshold();
+  const iM = $('#intM'); if (iM && document.activeElement !== iM) iM.value = intMonthsM();
+  const iF = $('#intF'); if (iF && document.activeElement !== iF) iF.value = intMonthsF();
   const ents = pipeEntries();
   const usedBags = new Set(loadComponents().map(u => normalizeBarcode(u.bagBarcode || '')).filter(Boolean));
   const waitT = [], waitS = [];
@@ -5824,6 +5946,8 @@ document.addEventListener('input', e => {
     if (isFinite(v) && v > hbThreshold()) { const c = $('#chkExtra'); if (c && !c.checked) { c.checked = true; toast('Hb فوق ' + hbThreshold() + ' — عُلّم هذا التبرع «زيادة» تلقائياً'); } }
   }
   if (e.target && e.target.id === 'hbThr') { const v = parseFloat(e.target.value); if (isFinite(v) && v > 0) { localStorage.setItem('bloodDonors.hbThreshold', String(v)); toast('حُفظت عتبة Hb: ' + v); } }
+  if (e.target && e.target.id === 'intM') { const v = parseInt(e.target.value, 10); if (isFinite(v) && v > 0) { localStorage.setItem('bloodDonors.intMonthsM', String(v)); toast('حُفظ فاصل التبرع للرجال: ' + v + ' أشهر'); } }
+  if (e.target && e.target.id === 'intF') { const v = parseInt(e.target.value, 10); if (isFinite(v) && v > 0) { localStorage.setItem('bloodDonors.intMonthsF', String(v)); toast('حُفظ فاصل التبرع للنساء: ' + v + ' أشهر'); } }
 });
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-pipe-approve]');
@@ -6893,6 +7017,346 @@ async function uploadBackup(manual) {
   } catch (e) { if (manual) toast('تعذّر إنشاء النسخة الاحتياطية'); return { ok: false, reason: 'error' }; }
 }
 
+// ---------- هوية المتبرع — بطاقة PNG تُنزَّل على الجهاز ----------
+// Canvas-rendered portrait card with the donor's full record. Emoji-free
+// (system fonts only) so it renders identically on every phone; the blood
+// drop is a vector path. Layout runs twice: a measure pass computes the
+// height, then the draw pass paints the final canvas.
+let _idCardLogoImg = undefined; // cache: null = no logo, Image = decoded
+async function idCardLogo() {
+  if (_idCardLogoImg !== undefined) return _idCardLogoImg;
+  _idCardLogoImg = null;
+  try {
+    const l = (typeof loadLogo === 'function') ? loadLogo() : null;
+    if (l && l.data) {
+      const img = new Image();
+      await new Promise(res => { img.onload = res; img.onerror = res; img.src = l.data; });
+      if (img.naturalWidth > 0) _idCardLogoImg = img;
+    }
+  } catch (e) { /* no logo */ }
+  return _idCardLogoImg;
+}
+// ---------- donor ID card — two-sided landscape (هوية المتبرع) ----------
+// كل بيانات البطاقة تُسحب من سجل المتبرع تلقائياً — لا إدخال يدوي عند الإصدار.
+// الباركود هو العنصر الأهم: Code 39 مطابق لباركود هوية المتبرع في السجل.
+function loadImg(src) {
+  return new Promise(res => {
+    if (!src) { res(null); return; }
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = () => res(null);
+    img.src = src;
+  });
+}
+function drawPhotoBox(ctx, x, y, w, h, photoImg, name) {
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(x + 12, y);
+  ctx.arcTo(x + w, y, x + w, y + h, 12); ctx.arcTo(x + w, y + h, x, y + h, 12);
+  ctx.arcTo(x, y + h, x, y, 12); ctx.arcTo(x, y, x + w, y, 12); ctx.closePath();
+  ctx.fillStyle = '#f3f4f6'; ctx.fill();
+  ctx.clip();
+  if (photoImg) {
+    const k = Math.max(w / photoImg.naturalWidth, h / photoImg.naturalHeight);
+    const iw = photoImg.naturalWidth * k, ih = photoImg.naturalHeight * k;
+    ctx.drawImage(photoImg, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+  } else {
+    // silhouette placeholder when the record has no photo
+    ctx.fillStyle = '#e5e7eb'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#9ca3af';
+    ctx.beginPath(); ctx.arc(x + w / 2, y + h * 0.36, w * 0.18, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + w / 2, y + h * 1.02, w * 0.42, Math.PI, 0); ctx.fill();
+  }
+  ctx.restore();
+  ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x + 12, y);
+  ctx.arcTo(x + w, y, x + w, y + h, 12); ctx.arcTo(x + w, y + h, x, y + h, 12);
+  ctx.arcTo(x, y + h, x, y, 12); ctx.arcTo(x, y, x + w, y, 12); ctx.closePath();
+  ctx.stroke();
+}
+async function donorIdCardSides(d) {
+  const inst0 = loadInstitution();
+  const inst = { healthDirectorate: d.healthDirectorate || inst0.healthDirectorate, bloodBank: d.bloodBank || inst0.bloodBank, hospital: inst0.hospital || '' };
+  const logoImg = await idCardLogo();
+  const SC = 2, W = 1060, H = 668;
+  const FF = (px, w) => (w || 'bold') + ' ' + px + "px Tahoma,'Segoe UI',Arial,sans-serif";
+  const MONO = px => 'bold ' + px + 'px ui-monospace,Consolas,monospace';
+  const dates = normalizeDonations(d.donations || d.lastDonation).slice().sort();
+  const cd = computedDecision(d);
+  const pending = !cd.expired && cd.state === 'مقبول' && !testsComplete(d);
+  const barc = (d.barcode || '').trim();
+  const issue = todayStr();
+  const blood = d.blood || '؟';
+  const rhWord = blood.endsWith('+') ? 'موجب' : blood.endsWith('-') ? 'سالب' : '';
+  const hbLatest = (() => { const h = d.hbHist || {}; const ks = Object.keys(h).sort(); for (let i = ks.length - 1; i >= 0; i--) { if (h[ks[i]]) return h[ks[i]]; } return d.hbValue || ''; })();
+  const allNeg = TESTS.every(t => d.tests && d.tests[t.key] === 'سلبي');
+  const posNames = infectionNames(d);
+  // barcode + qr images
+  const bcC = document.createElement('canvas'); drawCode39(bcC, barc || 'NONE');
+  const fmtD = ds => { const p = (ds || '').split('-'); return p.length === 3 ? p[2] + ' / ' + p[1] + ' / ' + p[0] : '—'; };
+  function mk() { const c = document.createElement('canvas'); c.width = W * SC; c.height = H * SC; const x = c.getContext('2d'); x.setTransform(SC, 0, 0, SC, 0, 0); x.direction = 'rtl'; return x; }
+  function frame(ctx) {
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 4; ctx.strokeRect(8, 8, W - 16, H - 16);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5; ctx.strokeRect(15, 15, W - 30, H - 30);
+  }
+  function header(ctx, en) {
+    // right block: ministry + directorate (from the donor's record)
+    const fit = (txt, px, maxW) => { ctx.font = FF(px); while (ctx.measureText(txt).width > maxW && px > 16) { px -= 2; ctx.font = FF(px); } };
+    ctx.textAlign = 'right'; ctx.fillStyle = '#6b7280'; ctx.font = FF(22, 'normal');
+    ctx.fillText('وزارة الصحة', W - 28, 48);
+    ctx.fillStyle = '#1f2937'; fit(inst.healthDirectorate || '—', 34, 420);
+    ctx.fillText(inst.healthDirectorate || '—', W - 28, 90);
+    // left block: donation center / blood bank unit
+    ctx.textAlign = 'left'; ctx.fillStyle = '#1f2937'; if (inst.hospital) {
+      fit(inst.hospital, 30, 420); ctx.fillText(inst.hospital, 28, 46);
+      fit(inst.bloodBank || '—', 28, 420); ctx.fillText(inst.bloodBank || '—', 28, 84);
+    } else {
+      fit(inst.bloodBank || '—', 32, 420); ctx.fillText(inst.bloodBank || '—', 28, 56);
+      ctx.fillStyle = '#6b7280'; ctx.font = FF(18, 'normal');
+      ctx.fillText(en || 'BLOOD DONATION CENTER', 28, 88);
+    }
+    // center: ministry logo from settings, neutral placeholder until uploaded
+    const dx = W / 2, dy = 66, lr = 52;
+    if (logoImg) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(dx, dy, lr, 0, 7); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip();
+      const lk = Math.max((lr * 2) / logoImg.naturalWidth, (lr * 2) / logoImg.naturalHeight);
+      ctx.drawImage(logoImg, dx - logoImg.naturalWidth * lk / 2, dy - logoImg.naturalHeight * lk / 2, logoImg.naturalWidth * lk, logoImg.naturalHeight * lk);
+      ctx.restore();
+    } else {
+      ctx.beginPath(); ctx.arc(dx, dy, lr, 0, 7);
+      ctx.setLineDash([7, 6]); ctx.strokeStyle = '#d1d5db'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#9ca3af'; ctx.font = FF(19, 'normal'); ctx.textAlign = 'center'; ctx.fillText('الشعار', dx, dy + 6);
+    }
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(dx, dy, lr + 4, 0, 7); ctx.stroke();
+  }
+  function redBand(ctx, y, h, ar, en) {
+    const g = ctx.createLinearGradient(0, y, W, y);
+    g.addColorStop(0, '#7f1d1d'); g.addColorStop(0.55, '#b91c1c'); g.addColorStop(1, '#dc2626');
+    ctx.fillStyle = g; ctx.fillRect(20, y, W - 40, h);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff'; ctx.font = FF(33);
+    ctx.fillText(ar, W / 2, y + h / 2 - 1);
+    ctx.fillStyle = '#fde68a'; ctx.font = FF(16, 'normal');
+    ctx.fillText(en, W / 2, y + h / 2 + 20);
+  }
+  // ================= FRONT =================
+  const F = mk();
+  frame(F);
+  header(F);
+  redBand(F, 130, 62, 'هوية المتبرع بالدم', 'BLOOD DONOR IDENTITY CARD');
+  // blood badge (left, where a photo would have been)
+  const bx = 40, by = 262, bw = 200, bh = 180;
+  F.textAlign = 'center'; F.fillStyle = '#1f2937'; F.font = FF(22);
+  F.fillText('فصيلة الدم', bx + bw / 2, by - 30);
+  F.fillStyle = '#6b7280'; F.font = FF(15, 'normal');
+  F.fillText('BLOOD GROUP', bx + bw / 2, by - 9);
+  const bg = F.createLinearGradient(bx, by, bx, by + bh);
+  bg.addColorStop(0, '#dc2626'); bg.addColorStop(1, '#991b1b');
+  F.fillStyle = bg;
+  F.beginPath(); F.moveTo(bx + 22, by); F.arcTo(bx + bw, by, bx + bw, by + bh, 22); F.arcTo(bx + bw, by + bh, bx, by + bh, 22); F.arcTo(bx, by + bh, bx, by, 22); F.arcTo(bx, by, bx + bw, by, 22); F.closePath(); F.fill();
+  F.strokeStyle = '#fbbf24'; F.lineWidth = 4; F.stroke();
+  F.fillStyle = '#fff'; F.font = FF(96); F.direction = 'ltr'; F.fillText(blood, bx + bw / 2, by + bh / 2 + 36); F.direction = 'rtl';
+  if (rhWord) { F.fillStyle = '#b91c1c'; F.font = FF(28); F.fillText(rhWord, bx + bw / 2, by + bh + 36); }
+  // personal data (right of the badge, right-aligned): only stored fields
+  const fx = W - 30, fxL = bx + bw + 24;
+  let fy = 228;
+  F.textAlign = 'right';
+  function field(ar, en) {
+    F.fillStyle = '#991b1b'; F.font = FF(24);
+    F.fillText(ar + ' / ' + en, fx, fy);
+    fy += 12;
+  }
+  function val(txt, px, col, mono) {
+    fy += px;
+    F.fillStyle = col || '#111827'; F.font = mono ? MONO(px) : FF(px);
+    let t = String(txt || '—');
+    while (F.measureText(t).width > fx - fxL && t.length > 1) t = t.slice(0, -2);
+    if (t !== String(txt || '—')) t += '…';
+    F.fillText(t, fx, fy);
+    fy += 37;
+  }
+  field('اسم المتبرع', 'Donor Name'); val(d.name, 46);
+  if (d.gender || d.birthdate) {
+    field('الجنس وتاريخ الميلاد', 'Gender & Date of Birth');
+    val([d.gender, d.birthdate ? fmtD(d.birthdate) : ''].filter(Boolean).join('  —  '), 34);
+  }
+  field('رقم المتبرع', 'Donor ID'); val(barc || '—', 38, '#111827', true);
+  // bottom: the identity barcode alone, centered and large — أهم شي الباركود
+  const bcK = Math.min(430 / bcC.width, 86 / bcC.height);
+  const bcW = bcC.width * bcK, bcH = bcC.height * bcK;
+  const bcX = W / 2 - bcW / 2 - 40, bcY = H - 140;
+  F.fillStyle = '#fff'; F.fillRect(bcX - 10, bcY - 6, bcW + 20, bcH + 44);
+  F.drawImage(bcC, bcX, bcY, bcW, bcH);
+  F.fillStyle = '#111827'; F.font = MONO(24); F.textAlign = 'center';
+  F.fillText(barc || '—', bcX + bcW / 2, bcY + bcH + 27);
+  F.textAlign = 'left'; F.fillStyle = '#6b7280'; F.font = FF(17, 'normal');
+  F.fillText('تاريخ الإصدار: ' + fmtD(issue), 28, H - 32);
+  // rubber-stamp style eligibility seal, reflects the actual current status
+  (function () {
+    const sw = 250, sh = 150, k = SC;
+    let main, sub, en, col;
+    if (pending) { main = 'بانتظار نتائج الفحص'; sub = ''; en = 'RESULTS PENDING'; col = '#1d4ed8'; }
+    else if (cd.state === 'دائمي') { main = 'مرفوض دائمي'; sub = ''; en = 'PERMANENTLY DEFERRED'; col = '#b91c1c'; }
+    else if (cd.state === 'مؤقت') { main = 'مؤجل مؤقتاً'; sub = cd.until ? fmtD(cd.until) : ''; en = 'TEMPORARILY DEFERRED'; col = '#b91c1c'; }
+    else { main = 'صالح للتبرع'; sub = ''; en = 'ELIGIBLE TO DONATE'; col = '#15803d'; }
+    const sc = document.createElement('canvas'); sc.width = sw * k; sc.height = sh * k;
+    const s = sc.getContext('2d'); s.setTransform(k, 0, 0, k, 0, 0); s.direction = 'rtl';
+    s.strokeStyle = col; s.fillStyle = col; s.textAlign = 'center';
+    s.lineWidth = 5; s.beginPath(); s.roundRect(5, 5, sw - 10, sh - 10, 14); s.stroke();
+    s.lineWidth = 2; s.beginPath(); s.roundRect(13, 13, sw - 26, sh - 26, 9); s.stroke();
+    let px = sub ? 34 : 40; s.font = FF(px);
+    while (s.measureText(main).width > sw - 44 && px > 18) { px -= 2; s.font = FF(px); }
+    if (sub) {
+      s.fillText(main, sw / 2, 54);
+      s.font = FF(19, 'normal'); s.fillText('يحق لك التبرع بتاريخ', sw / 2, 82);
+      s.font = FF(26); s.fillText(sub, sw / 2, 111);
+      s.font = FF(12, 'normal'); s.fillText(en, sw / 2, 130);
+    } else {
+      s.fillText(main, sw / 2, 82);
+      s.font = FF(13, 'normal'); s.fillText(en, sw / 2, 114);
+    }
+    // worn-ink specks so it reads as a real stamp (deterministic)
+    s.globalCompositeOperation = 'destination-out';
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 70; i++) { s.globalAlpha = 0.35 + rnd() * 0.5; s.beginPath(); s.arc(rnd() * sw, rnd() * sh, 0.6 + rnd() * 1.6, 0, 7); s.fill(); }
+    F.save(); F.translate(W - 30 - sw / 2 - 4, H - 106); F.rotate(-0.14); F.globalAlpha = 0.92;
+    F.drawImage(sc, -sw / 2, -sh / 2, sw, sh); F.restore();
+  })();
+  // ================= BACK =================
+  const B = mk();
+  frame(B);
+  redBand(B, 24, 62, 'سجل المتبرع / DONOR RECORD', (inst.bloodBank || '') + ' — ' + (inst.healthDirectorate || ''));
+  // table 1: test results, compact 2 rows x 5 columns (stored values only)
+  const tests = TESTS.map(t => { const n = t.label.replace(/^نتيجة\s*/, ''); return [/^syphilis$/i.test(n) ? 'السيفلس' : n.toUpperCase(), (d.tests && d.tests[t.key]) || '']; });
+  const tx0 = 28, tw = W - 56;
+  const ty = 114, tH = 40, tR = 44;
+  const tcw = tw / tests.length;
+  B.fillStyle = '#1f2937'; B.fillRect(tx0, ty, tw, tH);
+  B.textAlign = 'center'; B.fillStyle = '#fff'; B.font = FF(22);
+  tests.forEach((t, i) => B.fillText(t[0], W - 28 - tcw * i - tcw / 2, ty + 28));
+  B.fillStyle = '#f9fafb'; B.fillRect(tx0, ty + tH, tw, tR);
+  B.strokeStyle = '#e5e7eb'; B.lineWidth = 1; B.strokeRect(tx0, ty + tH, tw, tR);
+  tests.forEach((t, i) => {
+    B.fillStyle = t[1] === 'سلبي' ? '#166534' : t[1] === 'إيجابي' ? '#b91c1c' : '#9ca3af';
+    B.font = FF(24); B.fillText(t[1] || '—', W - 28 - tcw * i - tcw / 2, ty + tH + 31);
+  });
+  B.font = FF(13, 'normal'); B.fillStyle = '#6b7280'; B.textAlign = 'right';
+  B.fillText('نتائج الفحوصات / Test Results', W - 28, ty - 7);
+  // table 2: donation record
+  const cols = [[44, 'ت', 'No'], [150, 'التاريخ', 'Date'], [220, 'باركود الكيس', 'Bag Barcode'], [90, 'Hb', 'Hb'], [90, 'زيادة', 'Extra'], [0, 'توقيع الطبيب والختم', 'Signature & Stamp']];
+  cols[5][0] = tw - 44 - 150 - 220 - 90 - 90;
+  const ty0 = 218, thH = 48, trH = 36, tRows = 5;
+  B.textAlign = 'right'; B.font = FF(13, 'normal'); B.fillStyle = '#6b7280';
+  B.fillText('سجل التبرعات / Donation Records', W - 28, ty0 - 6);
+  B.fillStyle = '#1f2937'; B.fillRect(tx0, ty0, tw, thH);
+  let cx = W - 28;
+  B.textAlign = 'center';
+  cols.forEach(c => {
+    B.fillStyle = '#fff'; B.font = FF(19); B.fillText(c[1], cx - c[0] / 2, ty0 + 22);
+    B.fillStyle = '#d1d5db'; B.font = FF(13, 'normal'); B.fillText(c[2], cx - c[0] / 2, ty0 + 42);
+    cx -= c[0];
+  });
+  const showDates = dates.slice(-tRows);
+  for (let i = 0; i < tRows; i++) {
+    const ry = ty0 + thH + i * trH;
+    B.fillStyle = i % 2 ? '#fff' : '#f9fafb'; B.fillRect(tx0, ry, tw, trH);
+    B.strokeStyle = '#e5e7eb'; B.lineWidth = 1; B.strokeRect(tx0, ry, tw, trH);
+    let cx2 = W - 28;
+    const dt = showDates[i];
+    const cells = dt
+      ? [String(i + 1), fmtD(dt), (d.bagBarHist || {})[dt] || (dt === dates[0] ? (d.barcode || '—') : '—'), hbFor(d, dt) || '—', isExtraDon(d, dt) ? 'نعم' : '—', '']
+      : [String(i + 1), '', '', '', '', ''];
+    B.fillStyle = dt ? '#111827' : '#9ca3af'; B.font = FF(19, 'normal');
+    cols.forEach((c, j) => { B.fillText(cells[j], cx2 - c[0] / 2, ry + 25); cx2 -= c[0]; });
+  }
+  if (dates.length > tRows) {
+    B.fillStyle = '#6b7280'; B.font = FF(13, 'normal'); B.textAlign = 'right';
+    B.fillText('يُظهر الجدول آخر ' + tRows + ' تبرعات من أصل ' + dates.length, W - 28, ty0 + thH + tRows * trH + 16);
+  }
+  // next eligible band
+  let ne = '';
+  if (cd.state === 'دائمي') ne = 'غير مؤهل — مرفوض دائمي';
+  else if (pending) ne = 'بعد اكتمال نتائج الفحص';
+  else if (cd.until) ne = fmtD(cd.until);
+  else if (cd.nextEligible) ne = fmtD(cd.nextEligible);
+  else ne = 'مؤهل حالياً / Eligible now';
+  const ny = ty0 + thH + tRows * trH + 26;
+  B.fillStyle = '#fbbf24';
+  B.beginPath(); B.moveTo(28 + 10, ny); B.arcTo(W - 28, ny, W - 28, ny + 58, 10); B.arcTo(W - 28, ny + 58, 28, ny + 58, 10); B.arcTo(28, ny + 58, 28, ny, 10); B.arcTo(28, ny, W - 28, ny, 10); B.closePath(); B.fill();
+  B.textAlign = 'center'; B.fillStyle = '#7f1d1d'; B.font = FF(22);
+  B.fillText('موعد التبرع القادم / Next Eligible Donation Date', W / 2, ny + 25);
+  B.fillStyle = '#1f2937'; B.font = FF(19, 'normal');
+  B.fillText(cd.state === 'دائمي' || pending ? ne : 'يحق لك التبرع بتاريخ: ' + ne, W / 2, ny + 48);
+  // verse + note
+  const vy = ny + 86;
+  B.fillStyle = '#374151'; B.font = FF(18);
+  B.fillText('«وَمَنْ أَحْيَاهَا فَكَأَنَّمَا أَحْيَا النَّاسَ جَمِيعًا» — سورة المائدة: ٣٢', W / 2, vy);
+  // bottom: director spots + footer barcode
+  const sy = H - 60;
+  B.fillStyle = '#1f2937'; B.font = FF(14);
+  B.textAlign = 'center';
+  B.fillText('توقيع وختم مدير المركز', 150, sy);
+  B.fillStyle = '#6b7280'; B.font = FF(12, 'normal'); B.fillText('Center Director', 150, sy + 17);
+  B.fillStyle = '#1f2937'; B.font = FF(14);
+  B.fillText('توقيع وختم مدير المركز', W - 150, sy);
+  B.fillStyle = '#6b7280'; B.font = FF(12, 'normal'); B.fillText('Center Director', W - 150, sy + 17);
+  const fbK = Math.min(230 / bcC.width, 40 / bcC.height);
+  const fbW = bcC.width * fbK, fbH = bcC.height * fbK;
+  B.drawImage(bcC, W / 2 - fbW / 2, sy - 22, fbW, fbH);
+  B.fillStyle = '#111827'; B.font = MONO(15);
+  B.fillText(barc || '—', W / 2, sy + fbH - 8);
+  return { front: F.canvas, back: B.canvas };
+}
+
+let idCardDonorId = null;
+async function openIdCard(d) {
+  const dlg = $('#idCardDialog'); if (!dlg) return;
+  if (!idCardAllowed(d)) { toast('لا تصدر الهوية إلا بعد اكتمال الفحوصات وسلامتها وعدم الرفض الدائم'); return; }
+  idCardDonorId = d.id;
+  try {
+    const s = await donorIdCardSides(d);
+    $('#idCardImgFront').src = s.front.toDataURL('image/png');
+    $('#idCardImgBack').src = s.back.toDataURL('image/png');
+  }
+  catch (e) { toast('تعذّر إنشاء البطاقة'); return; }
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+}
+function downloadCardSide(which) {
+  const d = load().find(x => x.id === idCardDonorId); if (!d) return;
+  donorIdCardSides(d).then(s => {
+    s[which].toBlob(blob => {
+      if (!blob) { toast('تعذّر تنزيل الصورة'); return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'هوية-متبرع-' + (d.barcode || d.phone || d.id) + '-' + (which === 'front' ? 'الوجه' : 'الظهر') + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    }, 'image/png');
+  }).catch(() => toast('تعذّر تنزيل الصورة'));
+}
+$('#idCardDlFront').addEventListener('click', () => downloadCardSide('front'));
+$('#idCardDlBack').addEventListener('click', () => downloadCardSide('back'));
+$('#idCardDlBoth').addEventListener('click', () => {
+  const d = load().find(x => x.id === idCardDonorId); if (!d) return;
+  donorIdCardSides(d).then(s => {
+    const c = document.createElement('canvas');
+    c.width = Math.max(s.front.width, s.back.width); c.height = s.front.height + s.back.height;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(s.front, 0, 0); x.drawImage(s.back, 0, s.front.height);
+    c.toBlob(blob => {
+      if (!blob) { toast('تعذّر تنزيل الصورة'); return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'هوية-متبرع-' + (d.barcode || d.phone || d.id) + '-الوجهان.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    }, 'image/png');
+  }).catch(() => toast('تعذّر تنزيل الصورة'));
+});
+$('#idCardClose').addEventListener('click', () => $('#idCardDialog').close());
+
 // ---------- printing barcode labels + donor card (طباعة) ----------
 // Minimal Code 39 encoder (bag barcodes are alphanumeric). The bar pattern
 // is returned as data so it can be tested without a canvas; drawing and
@@ -6937,6 +7401,36 @@ function barcodeDataUrl(text) {
     if (!drawCode39(c, text)) return '';
     return c.toDataURL ? c.toDataURL() : '';
   } catch (e) { return ''; }
+}
+// باركود هوية تلقائي متسلسل: N + رمز الجهاز (حرفان) + 6 أرقام.
+// رمز الجهاز يمنع تصادم الأرقام بين الأجهزة (كل جهاز يولّد ضمن سلسلته).
+function deviceTag() {
+  let t = localStorage.getItem('bloodDonors.deviceTag') || '';
+  if (!t) { const cs = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; t = cs[Math.floor(Math.random() * cs.length)] + cs[Math.floor(Math.random() * cs.length)]; localStorage.setItem('bloodDonors.deviceTag', t); }
+  return t;
+}
+function nextAutoBarcode() {
+  const tag = deviceTag(), prefix = 'N' + tag, re = /^N([A-Z0-9]{2})(\d+)$/;
+  let max = 0;
+  load().forEach(d => { const m = re.exec(normalizeBarcode(d.barcode || '')); if (m && m[1] === tag) { const n = parseInt(m[2], 10); if (n > max) max = n; } });
+  let bc;
+  do { max += 1; bc = prefix + String(max).padStart(6, '0'); } while (findByBarcode(bc));
+  return bc;
+}
+// ملصق باركود الهوية لطابعة الملصقات: طباعة متصفح بحجم ملصق 60×40مم —
+// من نافذة الطباعة يُختار طابعة الملصقات وحجم الورق الفعلي.
+function donorBarcodeLabelHtml(d) {
+  const inst = loadInstitution();
+  const img = barcodeDataUrl(d.barcode || '');
+  return '<html dir="rtl"><head><meta charset="utf-8"><title>ملصق باركود متبرع</title><style>' +
+    '@page{size:60mm 40mm;margin:2mm} body{font-family:sans-serif;margin:0;text-align:center}' +
+    '.label{width:56mm;margin:0 auto} img{width:50mm;height:auto} .nm{font-size:12px;font-weight:bold;margin:1mm 0}' +
+    '.bc{font-size:11px;font-weight:bold;letter-spacing:1px} .bank{font-size:9px;color:#444;margin-top:1mm}</style></head><body>' +
+    '<div class="label"><div class="nm">' + esc(d.name || '') + ' — ' + esc(d.blood || '') + '</div>' +
+    (img ? '<img src="' + img + '" alt="barcode">' : '') +
+    '<div class="bc" dir="ltr">' + esc(d.barcode || '') + '</div>' +
+    '<div class="bank">' + esc(inst.bloodBank || '') + '</div></div>' +
+    '<script>window.onload=function(){window.print();}<\/script></body></html>';
 }
 function donorCardPrintHtml(d) {
   const inst = loadInstitution();
@@ -7037,6 +7531,12 @@ document.addEventListener('click', function (e) {
   if (printCard) {
     const d = load().find(x => x.phone === printCard.getAttribute('data-print-card'));
     if (d) printHtml(donorCardPrintHtml(d));
+    return;
+  }
+  const printLabel = t.closest && t.closest('[data-print-label]');
+  if (printLabel) {
+    const d = load().find(x => x.phone === printLabel.getAttribute('data-print-label'));
+    if (d) printHtml(donorBarcodeLabelHtml(d));
     return;
   }
 });
@@ -8487,7 +8987,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
       list.sort((a, b) => Number(a.active) - Number(b.active) || a.name.localeCompare(b.name));
       try { const bb = document.getElementById('joinBadge'), n = list.filter(u => !u.active).length; if (bb && me0().role === 'admin') { bb.textContent = '🔔 ' + n; bb.style.display = n ? '' : 'none'; setBanner(n); } } catch (e) {}
       const me = window.FB.state(), meAdmin = me.role === 'admin';
-      const PL = [['addDonor', 'إضافة متبرع'], ['editDonor', 'تعديل متبرع'], ['editIdentity', 'تعديل اسم المتبرع وباركود الهوية'], ['addDonation', 'إضافة تبرع'], ['units', 'وحدات الدم والمشتقات (والمرضى وطلبات الدم)'], ['campaigns', 'الحملات'], ['lists', 'تعديل القوائم'], ['delete', 'حذف السجلات'], ['monthly', 'الإحصائيات الشهرية'], ['query', 'منشئ الاستعلام'], ['infected', 'قائمة المصابين'], ['import', 'الاستيراد'], ['export', 'التصدير'], ['overrideInterval', 'تجاوز فاصل التبرع (4 أشهر)'], ['users', 'إدارة المستخدمين']];
+      const PL = [['addDonor', 'إضافة متبرع'], ['editDonor', 'تعديل متبرع'], ['editIdentity', 'تعديل اسم المتبرع وباركود الهوية'], ['addDonation', 'إضافة تبرع'], ['units', 'وحدات الدم والمشتقات (والمرضى وطلبات الدم)'], ['campaigns', 'الحملات'], ['lists', 'تعديل القوائم'], ['delete', 'حذف السجلات'], ['monthly', 'الإحصائيات الشهرية'], ['query', 'منشئ الاستعلام'], ['infected', 'قائمة المصابين'], ['import', 'الاستيراد'], ['export', 'التصدير'], ['overrideInterval', 'تجاوز الفاصل بين التبرعين'], ['users', 'إدارة المستخدمين']];
       const DEF = { entry: ['addDonor', 'editDonor', 'addDonation', 'units', 'campaigns', 'lists', 'monthly', 'query', 'infected', 'import', 'export'], viewer: ['monthly', 'query', 'infected', 'export'] };
       const viewers = list.filter(u => u.role === 'viewer');
       box.innerHTML = (viewers.length ? '<p class="hint">يوجد ' + viewers.length + ' حساب بصلاحية قراءة فقط (قديمة). <button id="btnViewersToEntry" class="primary">منحهم القراءة والكتابة</button></p>' : '') + list.map(u =>
