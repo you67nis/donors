@@ -191,9 +191,9 @@ input:disabled,select:disabled{background:#fafaf9;color:#57534e;cursor:not-allow
 .combo-input{margin:0;cursor:pointer}
 .combo[data-selectonly] .combo-input{cursor:pointer}
 .combo-input:disabled{background:#fafaf9;color:#57534e}
-.combo-panel{position:absolute;top:calc(100% + 4px);right:0;left:0;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);max-height:240px;overflow-y:auto;z-index:30;display:none;padding:4px}
+.combo-panel{position:absolute;top:calc(100% + 4px);right:0;width:max-content;max-width:min(92vw,420px);background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);max-height:240px;overflow-y:auto;z-index:30;display:none;padding:4px}
 .combo.open .combo-panel{display:block}
-.combo-opt{display:block;width:100%;text-align:right;border:none;background:none;padding:9px 12px;font-size:14px;font-weight:700;border-radius:8px;min-height:0;cursor:pointer}
+.combo-opt{display:block;width:max-content;min-width:100%;white-space:nowrap;text-align:right;border:none;background:none;padding:9px 12px;font-size:14px;font-weight:700;border-radius:8px;min-height:0;cursor:pointer}
 .combo-opt:hover{background:#fafaf9}
 .combo-opt.selected{background:var(--surface-alt);color:var(--accent)}
 .combo-add{display:block;width:100%;text-align:right;border:none;background:#f0fdf4;color:#166534;padding:9px 12px;font-size:14px;font-weight:700;border-radius:8px;min-height:0;cursor:pointer}
@@ -312,11 +312,13 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
 </header>
 
 <nav class="tabs">
-  <button class="tab active" data-tab="register">📋 توثيق / استعلامات</button>
-  <button class="tab" data-tab="draw">🩸 سحب</button>
-  <button class="tab" data-tab="test">🔬 فحص</button>
-  <button class="tab" data-tab="components">⚗️ فصل</button>
-  <button class="tab" data-tab="prepared">🏪 خزن</button>
+  <button class="tab active" data-tab="register">📋 وحدة التوثيق والاستعلامات</button>
+  <button class="tab" data-tab="draw">🩸 وحدة السحب</button>
+  <button class="tab" data-tab="test">🔬 وحدة الفحص</button>
+  <button class="tab" data-tab="components">⚗️ وحدة الفصل</button>
+  <button class="tab" data-tab="prepared">🏪 وحدة الخزن</button>
+  <button class="tab" data-tab="disposal">🗑️ وحدة الإتلاف</button>
+  <button class="tab" data-tab="ids">🪪 وحدة الهويات</button>
   <button class="tab" data-tab="requests">📦 تجهيز</button>
   <button class="tab" data-tab="balance">📈 شاشة الرصيد</button>
   <button class="tab" data-tab="search">🔍 بحث</button>
@@ -470,16 +472,17 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
               <div class="combo-panel"></div>
             </span>
           </label>
-          <div id="drawFailRow" style="display:none"><label>سبب الفشل <input name="failReasonDraw" id="drawFailReason" list="dl-discardReason" autocomplete="off" placeholder="اكتب سبب الفشل"></label></div>
-          <label>الحملة (اختياري)
-            <span class="combo" data-all-value="" data-all-label="لا توجد حملة">
-              <input type="hidden" id="campaign" name="campaign">
-              <input type="text" readonly class="combo-input" id="campaignInput" placeholder="لا توجد حملة" autocomplete="off">
+          <div id="drawFailRow" style="display:none"><label>سبب الفشل
+            <span class="combo" data-selectonly="1" data-list="failReason" data-all-value="" data-all-label="اختر سبب الفشل">
+              <input type="hidden" id="drawFailReason" name="failReasonDraw">
+              <input type="text" readonly class="combo-input" id="drawFailReasonInput" placeholder="اضغط للاختيار" autocomplete="off">
               <div class="combo-panel"></div>
             </span>
-          </label>
+          </label></div>
           <div class="chk-row">
             <label class="chk"><input type="checkbox" name="extra" id="chkExtra"> زيادة</label>
+            <label class="chk"><input type="checkbox" id="chkCampaign"> حملة</label>
+            <label class="chk"><input type="checkbox" id="chkFail"> فشل</label>
             <label class="chk" id="docNoteRow"><input type="checkbox" name="docNote" id="chkDocNote"> تم جلب ورقة طبيب</label>
             <label class="chk"><input type="checkbox" name="discarded" id="chkDiscarded"> أتلف</label>
           </div>
@@ -496,7 +499,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
           </label>
           <label>قياس الهيموغلوبين Hb (اختياري) <input name="hb" id="hbInput" type="number" step="0.1" min="1" max="30" inputmode="decimal" dir="ltr" style="text-align:right" placeholder="مثال: 14.5"></label>
           <div id="compBox">
-            <label>مضاعفات؟ <select id="compYN" name="compYN"><option value="لا" selected>لا</option><option value="نعم">نعم</option></select></label>
+            <label class="chk"><input type="checkbox" id="chkComp"> مضاعفات</label>
             <div id="compList" style="display:none;max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:8px"></div>
           </div>
         </fieldset>
@@ -633,7 +636,17 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
 
   <!-- ===== Custom period query ===== -->
   <section id="tab-stats" class="panel">
-    <h2>استعلام مخصص — إحصائية شهرية</h2>
+    <h2>📈 الإحصائيات</h2>
+    <div class="io-box">
+      <h3>📅 إحصائية شهرية / 📆 سنوية</h3>
+      <div class="filters">
+        <label>الشهر <input type="month" id="statMonth"></label>
+        <button id="btnStatMonth" class="primary">📅 إحصائية الشهر</button>
+        <label>السنة <input type="number" id="statYear" min="2020" max="2100" placeholder="2026" style="width:90px"></label>
+        <button id="btnStatYear" class="primary">📆 إحصائية السنة</button>
+      </div>
+      <p class="hint">تُعرض النتيجة في صندوق الاستعلام المخصص أدناه وتُحفظ بنفس أزرار الحفظ.</p>
+    </div>
     <div class="io-box">
       <p>اختر فترة زمنية لعرض إحصائية المتبرعين الذين تبرعوا فيها. يُحسب المتبرع ضمن الفترة إذا كان أي تاريخ من تواريخ تبرعاته داخلها.</p>
       <div class="filters">
@@ -646,6 +659,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
         <label>حالة الإصابة <span class="combo" data-fixed="infection" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatInfection" value="all"><input type="text" readonly class="combo-input" id="qStatInfectionInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
         <label>القبول <span class="combo" data-fixed="decision" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatDecision" value="all"><input type="text" readonly class="combo-input" id="qStatDecisionInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
         <label>نوع الرفض <span class="combo" data-list="rejectionType" data-all-value="all" data-all-label="الكل"><input type="hidden" id="qStatRejection" value="all"><input type="text" readonly class="combo-input" id="qStatRejectionInput" placeholder="الكل" autocomplete="off"><div class="combo-panel"></div></span></label>
+        <label>الوحدة <select id="qStatUnit"><option value="all">الكل</option><option>بانتظار السحب</option><option>بانتظار الفحص</option><option>بانتظار الفصل</option><option>بالخزن</option><option>مصروف</option><option>متلف</option></select></label>
         <button id="btnRunQuery" class="primary">📊 عرض الإحصائية</button>
       </div>
       <div id="periodResults"></div>
@@ -669,7 +683,8 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
     <h2>⚗️ وحدة الفصل</h2>
     <div class="io-box">
       <h3>⚗️ أكياس الفصل</h3>
-      <p class="hint">أضف الكيس بالمسح أو باستيراد قائمة الأكياس المؤهلة غير المضافة (فحوصاتها سالبة ولم تُفصل). اضغط على السطر يُملأ باركوده في «فصل كيس جديد» أدناه لتحويله إلى منتجات تذهب إلى الخزن.</p>
+      <p class="hint">أضف الكيس بالمسح أو باستيراد قائمة الأكياس المؤهلة غير المضافة (فحوصاتها سالبة ولم تُفصل). اضغط على سطر الكيس تظهر تحته خانات المنتجات — علّمها ثم اضغط «حفظ الفصل» فتنتقل الوحدات تلقائياً إلى وحدة الخزن.</p>
+      <table class="preview" style="margin:6px 0"><tr><th>هول بلاد</th><th>RBC</th><th>بلازما</th><th>راسب بارد</th><th>أقراص دموية</th></tr></table>
       <div class="filters">
         <label style="flex:1 1 100%"><span class="barcode-row"><input id="scanUnit_sep" dir="ltr" style="text-align:right" autocomplete="off" placeholder="امسح باركود الكيس أو اكتبه"><button type="button" class="scan-btn" data-unit-scan-btn="sep">📷 مسح</button></span></label>
         <button type="button" id="btnUnitAdd_sep" class="primary">إضافة الكيس</button>
@@ -677,27 +692,6 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       </div>
       <div id="unitImport_sep" class="unit-imp" style="display:none"></div>
       <div id="unitRows_sep"></div>
-    </div>
-    <div class="io-box">
-      <h3>فصل كيس جديد</h3>
-      <p>اختر الكيس بالباركود (مسحاً بالكاميرا أو كتابة) فيظهر المتبرع، ثم اضغط على أنواع المنتجات المراد إنتاجها من الكيس — كل نوع تضغطه يُضاف فوراً كوحدة مشتق: الكمية 1، وتاريخ الانتهاء يُحسب تلقائياً من تاريخ الفصل، والحالة متاح.</p>
-      <div class="filters">
-        <label style="flex:1 1 100%">باركود الكيس <span class="barcode-row"><input id="sepBarcode" inputmode="text" dir="ltr" style="text-align:right" autocomplete="off" placeholder="امسح الباركود أو اكتبه"><button type="button" id="sepScanBtn" class="scan-btn">📷 مسح</button></span></label>
-        <label>تاريخ الفصل <input type="date" id="sepDate"></label>
-        <label>مكان الخزن (اختياري) <input id="sepStorage" list="dl-storage" autocomplete="off" placeholder="مثال: ثلاجة 1"></label>
-      </div>
-      <div id="sepDonorBox"></div>
-      <div id="sepProductBtns" class="comp-btns"></div>
-      <div class="filters">
-        <span class="combo" data-list="component" data-all-value="" data-all-label="اختر نوعاً آخر…">
-          <input type="hidden" id="sepOtherType">
-          <input type="text" readonly class="combo-input" id="sepOtherTypeInput" placeholder="اختر نوعاً آخر…" autocomplete="off">
-          <div class="combo-panel"></div>
-        </span>
-        <button id="sepAddOther" class="primary">➕ إضافة هذا النوع</button>
-        <button id="btnPrintLabels">🖨️ طباعة ملصقات الباركود</button>
-      </div>
-      <div id="sepUnits"></div>
     </div>
     <div class="io-box">
       <h3>📊 استعلام المشتقات بالتاريخ</h3>
@@ -749,8 +743,32 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
   </section>
 
   <!-- ===== Prepared components ===== -->
+  <section id="tab-ids" class="panel">
+    <h2>🪪 وحدة الهويات</h2>
+    <p class="hint">لكل متبرع هوية: مقبول غير مصاب، أو فشل (مع سبب الفشل)، أو مصاب (مع الإصابة)، أو زيادة (مع قيمتها). اطبع الهوية أو تواصل مباشرة بالاتصال أو واتساب.</p>
+    <div id="idsList"></div>
+  </section>
+  <section id="tab-disposal" class="panel">
+    <h2>🗑️ وحدة الإتلاف</h2>
+    <p class="hint">الأكياس التي انتهت هنا: نتيجة فحص موجبة، زيادة، فشل، أو إتلاف من السحب — مع تاريخ النقل.</p>
+    <div id="disposalRows"></div>
+  </section>
   <section id="tab-prepared" class="panel">
     <h2>🏪 وحدة الخزن</h2>
+    <div class="io-box">
+      <h3>📥 إدخال أكياس إلى الخزن</h3>
+      <p class="hint">ثلاث طرق: امسح باركود الكيس بالكاميرا، اكتب رقم الكيس، أو استورد قائمة الأكياس المؤهلة (فحوصاتها سالبة، لم تُفصل) فتدخل كـ«هول بلاد». أكياس الفصل تصل هنا تلقائياً بمنتجاتها عند حفظ الفصل.</p>
+      <div class="filters">
+        <label style="flex:1 1 100%"><span class="barcode-row"><input id="stockScan" dir="ltr" style="text-align:right" autocomplete="off" placeholder="امسح باركود الكيس أو اكتب رقمه"><button type="button" class="scan-btn" id="stockScanBtn">📷 مسح</button></span></label>
+        <button type="button" id="btnStockAdd" class="primary">إضافة الكيس</button>
+        <button type="button" id="btnStockImport">📥 استيراد قائمة</button>
+      </div>
+      <div id="stockImport" class="unit-imp" style="display:none"></div>
+    </div>
+    <div class="io-box">
+      <h3>🔔 تنبيهات الخزن</h3>
+      <div id="stockAlerts"></div>
+    </div>
     <div class="io-box">
       <p>مخزون المشتقات المحضّرة مقسماً حسب النوع، مع فلاتر بالنوع وفصيلة الدم والحالة والتاريخ. اختر الفترة (من–إلى) لعرض المخزون.</p>
       <div class="filters">
@@ -853,6 +871,19 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
   <!-- ===== Blood requests ===== -->
   <section id="tab-requests" class="panel">
     <h2>📦 وحدة التجهيز — طلبات الدم من المستشفيات</h2>
+    <div class="io-box">
+      <h3>🩸 أكياس التجهيز (من وحدة الخزن)</h3>
+      <p class="hint">أدخل وحدة من الخزن: امسح الباركود بالكاميرا، اكتب رقم الكيس، أو استورد قائمة الوحدات المتاحة — ثم اضغط 📤 لصرفها.</p>
+      <div class="filters">
+        <label style="flex:1 1 100%"><span class="barcode-row"><input id="issueScan" dir="ltr" style="text-align:right" autocomplete="off" placeholder="امسح باركود الكيس أو اكتب رقمه"><button type="button" class="scan-btn" id="issueScanBtn">📷 مسح</button></span></label>
+        <button type="button" id="btnIssueAdd" class="primary">إضافة الوحدة</button>
+        <button type="button" id="btnIssueImport">📥 استيراد قائمة</button>
+        <label>رقم الكتاب <input id="issueDocNo" autocomplete="off" placeholder="رقم كتاب التجهيز" style="width:130px"></label>
+        <label>تاريخ الكتاب <input type="date" id="issueDocDate"></label>
+      </div>
+      <div id="issueImport" class="unit-imp" style="display:none"></div>
+      <div id="issueRows"></div>
+    </div>
     <div class="io-box">
       <h3>تسجيل طلب جديد</h3>
       <div class="filters">
@@ -1337,8 +1368,11 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     try {
       const ufields = { active: { booleanValue: false }, role: { stringValue: 'entry' }, name: { stringValue: fullName }, username: { stringValue: username }, invite: { stringValue: String(invite || '').trim() } };
       const reqbank = String(bank || '').trim().slice(0, 80), reqdept = String((tree && tree.dept) || '').trim().slice(0, 80);
+      const reqmin = String((tree && tree.min) || '').trim().slice(0, 80), reqhosp = String((tree && tree.hosp) || '').trim().slice(0, 80);
       if (reqbank) ufields.reqbank = { stringValue: reqbank };
       if (reqdept) ufields.reqdept = { stringValue: reqdept };
+      if (reqmin) ufields.reqmin = { stringValue: reqmin };
+      if (reqhosp) ufields.reqhosp = { stringValue: reqhosp };
       await fs('POST', '/users', { fields: ufields }, 'documentId=' + encodeURIComponent(r.localId));
     } catch (e) {
       if (e.status === 403) throw new Error('كود الدعوة غير صحيح. اطلب الكود من المدير. (اسم المستخدم هذا صار محجوز، جرب اسماً آخر مع الكود الصحيح)');
@@ -1378,7 +1412,9 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
       (r.documents || []).forEach(d => {
         const f = d.fields || {};
         out.push({ uid: d.name.split('/').pop(), active: !!(f.active && f.active.booleanValue === true),
-          role: (f.role && f.role.stringValue) || 'entry', perms: (f.perms && f.perms.stringValue != null) ? f.perms.stringValue : null, name: (f.name && f.name.stringValue) || '', username: (f.username && f.username.stringValue) || '' });
+          role: (f.role && f.role.stringValue) || 'entry', perms: (f.perms && f.perms.stringValue != null) ? f.perms.stringValue : null, name: (f.name && f.name.stringValue) || '', username: (f.username && f.username.stringValue) || '',
+          reqmin: (f.reqmin && f.reqmin.stringValue) || '', reqdept: (f.reqdept && f.reqdept.stringValue) || '', reqhosp: (f.reqhosp && f.reqhosp.stringValue) || '', reqbank: (f.reqbank && f.reqbank.stringValue) || '',
+          ministry: (f.ministry && f.ministry.stringValue) || '', directorate: (f.directorate && f.directorate.stringValue) || '', hospital: (f.hospital && f.hospital.stringValue) || '', bank: (f.bank && f.bank.stringValue) || '' });
       });
       pageToken = r.nextPageToken || '';
     } while (pageToken);
@@ -1400,7 +1436,9 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     const fields = { active: { booleanValue: !!active }, role: { stringValue: role } };
     let mask = 'updateMask.fieldPaths=active&updateMask.fieldPaths=role';
     if (typeof perms === 'string') { fields.perms = { stringValue: perms }; mask += '&updateMask.fieldPaths=perms'; }
-    if (inst) { fields.directorate = { stringValue: String(inst.d || '') }; fields.bank = { stringValue: String(inst.b || '') }; mask += '&updateMask.fieldPaths=directorate&updateMask.fieldPaths=bank'; }
+    if (inst) { fields.directorate = { stringValue: String(inst.d || '') }; fields.bank = { stringValue: String(inst.b || '') }; mask += '&updateMask.fieldPaths=directorate&updateMask.fieldPaths=bank';
+      if (typeof inst.m === 'string') { fields.ministry = { stringValue: inst.m }; mask += '&updateMask.fieldPaths=ministry'; }
+      if (typeof inst.h === 'string') { fields.hospital = { stringValue: inst.h }; mask += '&updateMask.fieldPaths=hospital'; } }
     await fs('PATCH', '/users/' + uid, { fields }, mask);
   }
   async function deleteUser(uid) { await fs('DELETE', '/users/' + uid); }
@@ -1413,7 +1451,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     if (!(f.active && f.active.booleanValue === true)) throw dropAccess();
     session.role = (f.role && f.role.stringValue) || session.role;
     session.perms = (f.perms && f.perms.stringValue != null) ? f.perms.stringValue : null;
-    session.inst = (f.bank && f.bank.stringValue) ? { d: (f.directorate && f.directorate.stringValue) || '', b: f.bank.stringValue } : null;
+    session.inst = (f.bank && f.bank.stringValue) ? { m: (f.ministry && f.ministry.stringValue) || '', d: (f.directorate && f.directorate.stringValue) || '', h: (f.hospital && f.hospital.stringValue) || '', b: f.bank.stringValue } : null;
     saveSession(); return state();
   }
 
@@ -1443,7 +1481,7 @@ window.FB_CONFIG = { apiKey: 'AIzaSyCDwl77Q0NubgVABgFSmgb8MA9aEqGA6s0', projectI
     session.role = (f.role && f.role.stringValue) || 'viewer';
     session.perms = (f.perms && f.perms.stringValue != null) ? f.perms.stringValue : null;
     session.name = (f.name && f.name.stringValue) || fromEmail(session.email);
-    session.inst = (f.bank && f.bank.stringValue) ? { d: (f.directorate && f.directorate.stringValue) || '', b: f.bank.stringValue } : null;
+    session.inst = (f.bank && f.bank.stringValue) ? { m: (f.ministry && f.ministry.stringValue) || '', d: (f.directorate && f.directorate.stringValue) || '', h: (f.hospital && f.hospital.stringValue) || '', b: f.bank.stringValue } : null;
     saveSession();
     return state();
   }
@@ -1835,8 +1873,8 @@ const OWNER_EMAIL = '-no-owner-';
 // plasma fits all, O plasma fits O only) — see compatibleDonorTypes().
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
-const APP_VERSION = '1.18';
-const BUILD_ID = '2026-12-10.2119';
+const APP_VERSION = '1.20';
+const BUILD_ID = '2026-12-10.2121';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -1998,9 +2036,10 @@ const DEFAULT_LISTS = {
   rejDuration: ['أسبوع', 'أسبوعان', 'شهر', 'شهران', '3 أشهر', '6 أشهر', 'سنة'],
   storage: [],
   address: [],
-  directorate: [],
-  bloodBankName: [],
-  hospital: [],
+  ministry: ['وزارة الصحة'],
+  directorate: ['الأنبار', 'بغداد'],
+  bloodBankName: ['مصرف دم العامرية', 'مصرف دم الرمادي'],
+  hospital: ['مستشفى العامرية العام', 'مستشفى الفلوجة التعليمي'],
   issuedParty: [],
   discardReason: DISCARD_REASON_DEFAULTS.slice(),
 };
@@ -2021,6 +2060,7 @@ const LIST_TITLES = {
   rejDuration: 'مدد الرفض المؤقت',
   storage: 'مكان الخزن',
   address: 'العنوان',
+  ministry: 'الوزارة',
   directorate: 'اسم الدائرة',
   bloodBankName: 'اسم المصرف الرئيسي',
   hospital: 'اسم المستشفى',
@@ -2398,8 +2438,7 @@ function renderChoiceControls() {
   renderFilterPanel('prepType', getList('component'), '', 'كل الأنواع', 'component');
   renderFilterPanel('prepBlood', getList('blood'), '', 'كل الفصائل', 'blood');
   renderFilterPanel('prepStatus', getList('componentStatus'), '', 'كل الحالات', 'componentStatus');
-  renderFilterPanel('sepOtherType', getList('component'), '', 'اختر نوعاً آخر…', 'component');
-  renderFilterPanel('issuePatientBlood', getList('blood'), '', 'فصيلة دم المريض', 'blood');
+    renderFilterPanel('issuePatientBlood', getList('blood'), '', 'فصيلة دم المريض', 'blood');
   renderFilterPanel('issueCompat', getList('compat'), '', 'نتيجة فحص التوافق', 'compat');
   renderFilterPanel('reqBlood', getList('blood'), '', 'فصيلة الدم المطلوبة', 'blood');
   renderFilterPanel('reqComponent', getList('component'), '', 'نوع المشتق', 'component');
@@ -2456,6 +2495,8 @@ function showAllComboOptions(box) {
   if (addBtn) addBtn.style.display = 'none';
 }
 function openCombo(box) {
+  { const p = comboPanel(box), i = comboInput(box);
+    if (p && i) { const w = i.getBoundingClientRect().width; if (w > 0) p.style.minWidth = Math.round(w) + 'px'; } }
   if (!box) return;
   closeAllCombos(box);
   const panel = comboPanel(box);
@@ -2681,9 +2722,9 @@ function renderListsUI() {
 function syncRejectionVisibility() {
   const f = $('#donorForm');
   {
-    const isFail = (($('#donationType') || {}).value || '') === 'فاشل';
+    const isFail = !!($('#chkFail') && $('#chkFail').checked);
     const failRow = $('#drawFailRow'); if (failRow) failRow.style.display = isFail ? '' : 'none';
-    if (!isFail) { const fr = $('#drawFailReason'); if (fr) fr.value = ''; }
+    if (!isFail) { const fr = $('#drawFailReason'); if (fr) { fr.value = ''; const fi = $('#drawFailReasonInput'); if (fi) fi.value = ''; } }
     const dsc = !!($('#chkDiscarded') && $('#chkDiscarded').checked);
     const dr = $('#discardRow'); if (dr) dr.style.display = dsc ? '' : 'none';
     if (!dsc) { const dri = document.querySelector('[name="discardReason"]'); if (dri) dri.value = ''; }
@@ -2785,7 +2826,7 @@ function toast(msg) {
 function normTest(v) { return (v === 'إيجابي' || v === 'سلبي') ? v : 'لم يُفحص'; }
 function migrateOldDonor(o) {
   const t = (o && o.tests) || {};
-  return {
+  const d = {
     id: o.id || uid(),
     name: String(o.name ?? '').trim(),
     birthdate: o.birthdate || '',
@@ -2831,6 +2872,10 @@ function migrateOldDonor(o) {
     sheetPhone: o.sheetPhone || '',
     createdAt: o.createdAt || new Date().toISOString(),
   };
+  // newer per-donation / pipeline fields: carry them through untouched so a
+  // late migration never wipes history (tests results, barcodes, draws, discards).
+  ['testsHist','hbHist','extraHist','apprHist','bagBarHist','pendingDraws','discardHist','sepProductsHist','preTestsHist','advTestsHist','predrawHist','firstTests','docNoteHist','sampleBarcode','doneAdvTests','lastHb','lastExtra','lastFailReason'].forEach(k => { if (o[k] !== undefined) d[k] = o[k]; });
+  return d;
 }
 function migrateIfNeeded() {
   if (localStorage.getItem(MIGRATION_FLAG)) return null;
@@ -3023,6 +3068,12 @@ $('#donorForm').addEventListener('change', e => {
     lastEnterJump = now; jumpNextField(el);
   }
   function stopWatch() { if (watchTimer) { clearInterval(watchTimer); watchTimer = null; } watchEl = null; }
+  document.addEventListener('focusin', e => {
+    const el = e.target;
+    if (!el || !el.matches || !el.matches('input,select,textarea')) return;
+    if (el.closest('#donorForm')) return; // donor form has its own handler below
+    setTimeout(() => { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { try { el.scrollIntoView(); } catch (e2) {} } }, 250);
+  });
   form.addEventListener('focusin', e => {
     const t = e.target;
     if (t && t.scrollIntoView && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) {
@@ -3158,7 +3209,7 @@ function formData() {
   // syncRejectionVisibility).
   d.donationType = (gv('donationType') || '').toString().trim();
   d.bagType = (gv('bagType') || '').toString().trim();
-  d.compKeys = ((gv('compYN') || '') === 'نعم') ? [...document.querySelectorAll('#compList .compKey:checked')].map(c => c.value) : [];
+  d.compKeys = !!($('#chkComp') && $('#chkComp').checked) ? [...document.querySelectorAll('#compList .compKey:checked')].map(c => c.value) : [];
   d.failReason = d.donationType === 'فاشل' ? (gv('failReason') || '').toString().trim() : '';
   d.extra = !!gv('extra'); d.docNote = !!gv('docNote');
   d.discarded = !!gv('discarded');
@@ -3221,7 +3272,7 @@ function fillForm(d) {
   if (f.elements['acceptState']) f.elements['acceptState'].value = donorAcceptState(d);
   { const el = fe('campaign'); if (el) el.value = d.campaign || ''; }
   { const ch = d.compHist || {}, ds0 = normalizeDonations(d.donations || d.lastDonation), ck = (ds0[0] && ch[ds0[0]]) || [];
-    if ($('#compYN')) $('#compYN').value = ck.length ? 'نعم' : 'لا';
+    if ($('#chkComp')) $('#chkComp').checked = !!ck.length;
     syncCompVisibility();
     $$('#compList .compKey').forEach(c => { c.checked = ck.includes(c.value); }); }
   photoDataUrl = d.photo || ''; { const fi = $('#donorPhoto'); if (fi) fi.value = ''; } syncPhotoPreview();
@@ -3257,7 +3308,7 @@ function clearForm() {
   if (f.elements['acceptState']) f.elements['acceptState'].value = 'مقبول';
   if (f.elements['rejectionReason']) f.elements['rejectionReason'].value = '';
   if (f.elements['rejectionExpiry']) f.elements['rejectionExpiry'].value = '';
-  if ($('#compYN')) $('#compYN').value = 'لا';
+  if ($('#chkComp')) $('#chkComp').checked = false;
   $$('#compList .compKey').forEach(c => { c.checked = false; });
   syncCompVisibility();
   setDonationFlags({});
@@ -3432,7 +3483,7 @@ function selectReturningDonor(d) {
   if (f.elements['campaign']) f.elements['campaign'].value = '';
   if ($('#hbInput')) $('#hbInput').value = '';
   if ($('#returnBagBarcode')) $('#returnBagBarcode').value = '';
-  if ($('#compYN')) $('#compYN').value = 'لا';
+  if ($('#chkComp')) $('#chkComp').checked = false;
   $$('#compList .compKey').forEach(c => { c.checked = false; });
   syncCompVisibility();
   if (f.elements['barcode']) f.elements['barcode'].value = d.barcode || '';
@@ -3556,7 +3607,7 @@ function showDonorWarn(list) {
 document.addEventListener('change', e => {
   if (e.target && e.target.id === 'chkFailApprove') failApproved = e.target.checked;
   if (e.target && e.target.id === 'chkDiscarded') syncRejectionVisibility();
-  if (e.target && e.target.id === 'compYN') syncCompVisibility();
+  if (e.target && e.target.id === 'chkComp') syncCompVisibility();
 });
 function refreshDonorWarn() {
   const f = $('#donorForm'); if (!f || editingId) { showDonorWarn(null); return; }
@@ -3658,7 +3709,7 @@ function fillCompList() {
   box.dataset.filled = '1';
 }
 function syncCompVisibility() {
-  const yn = ($('#compYN') || {}).value === 'نعم';
+  const yn = !!($('#chkComp') && $('#chkComp').checked);
   const box = $('#compList'); if (!box) return;
   box.style.display = yn ? '' : 'none';
   if (yn) fillCompList();
@@ -4145,7 +4196,44 @@ document.addEventListener('click', e => {
   const sel = document.getElementById(map[tgt]), btn = document.getElementById(tgt);
   if (sel && btn) { sel.value = fmt; btn.click(); }
 });
-function renderAll() { rebuildBags(); fillBankSelects(); autoArchivePass(); renderStats(); renderList(); renderSearch(); renderInfected(); }
+// Expired un-issued stock auto-transfers to وحدة الإتلاف (dated, audited).
+function sweepExpiredStock() {
+  const today = todayStr();
+  const list = loadComponents();
+  let n = 0;
+  list.forEach(u => {
+    if (u.status === 'متاح' && u.expiryDate && u.expiryDate < today) {
+      u.status = 'متلف'; u.destroyDate = today; u.destroyReason = 'انتهاء الصلاحية — نقل تلقائي'; n++;
+      auditLog('إتلاف تلقائي (انتهاء صلاحية)', u.type + ' — كيس ' + (u.bagBarcode || '—') + ' — انتهى ' + u.expiryDate);
+    }
+  });
+  if (n) saveComponents(list);
+  return n;
+}
+function renderDisposal() {
+  const box = $('#disposalRows'); if (!box) return;
+  const bags = loadBags().filter(b => b.stage === 'متلف').slice()
+    .sort((a, b2) => String(b2.discardedAt || b2.date || '').localeCompare(String(a.discardedAt || a.date || '')));
+  box.innerHTML = bags.length
+    ? '<table class="preview"><tr><th>الكيس</th><th>المتبرع</th><th>الفصيلة</th><th>تاريخ التبرع</th><th>السبب</th><th>تاريخ النقل للإتلاف</th></tr>' +
+      bags.map(b => {
+        const dn = load().find(x => x.id === b.donorId) || {};
+        const reason = b.discardReason ? b.discardReason
+          : (dn.failReason && b.date === lastDonationDate(dn)) ? ('فشل — ' + (dn.discardReason || dn.failReason))
+          : (dn.discarded && b.date === lastDonationDate(dn)) ? (dn.discardReason || 'إتلاف')
+          : (b.tests && b.tests.indexOf('+') >= 0) ? 'إصابة (فحص موجب)'
+          : b.comp ? 'مضاعفات' : b.extra ? 'زيادة' : 'إتلاف';
+        return '<tr><td dir="ltr">' + esc(b.bagBarcode || '—') + '</td><td>' + esc(b.donorName || b.donorPhone || '—') + '</td><td>' + esc(b.blood || '') + '</td><td dir="ltr">' + esc(b.date || '') + '</td><td>' + esc(reason) + '</td><td dir="ltr">' + esc(b.discardedAt || '—') + '</td></tr>';
+      }).join('') + '</table>'
+    : '<p class="hint">لا توجد أكياس في وحدة الإتلاف.</p>';
+  const du = loadComponents().filter(u => u.status === 'متلف')
+    .sort((a, b2) => String(b2.destroyDate || '').localeCompare(String(a.destroyDate || '')));
+  box.innerHTML += '<h3 style="margin-top:14px">وحدات مشتقة متلفة</h3>' + (du.length
+    ? '<table class="preview"><tr><th>النوع</th><th>الفصيلة</th><th>الكيس</th><th>المتبرع</th><th>السبب</th><th>تاريخ النقل للإتلاف</th></tr>' +
+      du.map(u => '<tr><td>' + esc(u.type || '') + '</td><td>' + esc(u.blood || '') + '</td><td dir="ltr">' + esc(u.bagBarcode || '—') + '</td><td>' + esc(u.donorName || '') + '</td><td>' + esc(u.destroyReason || 'إتلاف') + '</td><td dir="ltr">' + esc(u.destroyDate || '—') + '</td></tr>').join('') + '</table>'
+    : '<p class="hint">لا توجد وحدات مشتقة متلفة.</p>');
+}
+function renderAll() { rebuildBags(); sweepExpiredStock(); renderStockAlerts(); fillBankSelects(); autoArchivePass(); renderStats(); renderList(); renderSearch(); renderInfected(); renderDisposal(); renderIds(); }
 
 // ---------- tabs ----------
 function switchTab(name) {
@@ -4158,7 +4246,9 @@ function switchTab(name) {
   if (name === 'search') renderSearch();
   if (name === 'infected') renderInfected();
   if (name === 'dashboard') renderDashboard();
-  if (name === 'components') { renderSepProductButtons(); renderSepUnits(); }
+  if (name === 'components') { renderUnitRows('sep'); }
+  if (name === 'requests') { renderIssueRows(); }
+  if (name === 'ids') { renderIds(); }
   if (name === 'prepared') { renderPrepared(); renderMinStockTable(); }
   if (name === 'test' || name === 'components' || name === 'balance') refreshUnitViews();
   if (name === 'draw') renderUnitRows('draw');
@@ -4272,7 +4362,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (btn.dataset.act === 'del') {
-    if (!requireManager('حذف متبرع')) return;
+    if (!isManager() && !can('delete')) { toast('الحذف للمدير أو من يخوّله فقط'); return; }
     if (confirm('حذف المتبرع ' + (d.name || d.phone) + ' نهائياً من القاعدة المشتركة ومن كل الأجهزة؟')) deleteDonorFlow(d);
     return;
   }
@@ -5364,7 +5454,7 @@ function donorsInPeriod(from, to) {
 // per-donor values (latest visit).
 function readQueryFilters() {
   const val = id => { const el = $(id); return el ? (el.value || 'all') : 'all'; };
-  return { blood: val('#qStatBlood'), type: val('#qStatType'), infection: val('#qStatInfection'), decision: val('#qStatDecision'), gender: val('#qStatGender'), rejection: val('#qStatRejection') };
+  return { blood: val('#qStatBlood'), type: val('#qStatType'), infection: val('#qStatInfection'), decision: val('#qStatDecision'), gender: val('#qStatGender'), rejection: val('#qStatRejection'), unit: val('#qStatUnit') };
 }
 function applyQueryFilters(donors, f) {
   return donors.filter(d => {
@@ -5489,12 +5579,38 @@ function runPeriodQuery() {
   if (!out) return;
   if (!from || !to) { out.innerHTML = '<div class="empty">اختر تاريخ البداية وتاريخ النهاية أولاً.</div>'; return; }
   if (from > to) { out.innerHTML = '<div class="empty">تاريخ البداية بعد تاريخ النهاية — صحّح التواريخ.</div>'; return; }
-  const donors = applyQueryFilters(donorsInPeriod(from, to).filter(bankMatch), readQueryFilters());
-  const rep = buildQueryReport(donors, from, to, readQueryFilters());
+  const f = readQueryFilters();
+  let donors = applyQueryFilters(donorsInPeriod(from, to).filter(bankMatch), f);
+  if (f.unit !== 'all') {
+    rebuildBags();
+    const bags = loadBags();
+    donors = donors.filter(d => normalizeDonations(d.donations || d.lastDonation).some(dt => {
+      if (dt < from || dt > to) return false;
+      const b = bags.find(x => x.donorId === d.id && x.date === dt);
+      return b && b.stage === f.unit;
+    }));
+  }
+  const rep = buildQueryReport(donors, from, to, f);
   lastQuery = { from, to, donors, filters: rep.filters, report: rep };
   out.innerHTML = queryReportHtml(rep);
 }
 $('#btnRunQuery').addEventListener('click', runPeriodQuery);
+if ($('#btnStatMonth')) $('#btnStatMonth').addEventListener('click', () => {
+  const v = ($('#statMonth') || {}).value || '';
+  if (!v) { toast('اختر الشهر أولاً'); return; }
+  const y = parseInt(v.slice(0, 4), 10), m = parseInt(v.slice(5, 7), 10);
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  $('#qFrom').value = v + '-01';
+  $('#qTo').value = v + '-' + String(last).padStart(2, '0');
+  runPeriodQuery();
+});
+if ($('#btnStatYear')) $('#btnStatYear').addEventListener('click', () => {
+  const v = parseInt(($('#statYear') || {}).value, 10);
+  if (!v) { toast('اكتب السنة أولاً'); return; }
+  $('#qFrom').value = v + '-01-01';
+  $('#qTo').value = v + '-12-31';
+  runPeriodQuery();
+});
 document.addEventListener('bankfilter', () => { const o = $('#periodResults'); if (o && o.innerHTML.trim()) runPeriodQuery(); });
 
 // ---------- save query results to Excel or Word ----------
@@ -5507,6 +5623,7 @@ function queryFiltersText(f) {
   if (f.decision !== 'all') parts.push('القبول: ' + f.decision);
   if (f.gender && f.gender !== 'all') parts.push('الجنس: ' + f.gender);
   if (f.rejection && f.rejection !== 'all') parts.push('نوع الرفض: ' + f.rejection);
+  if (f.unit && f.unit !== 'all') parts.push('الوحدة: ' + f.unit);
   return parts.length ? parts.join('، ') : 'الكل';
 }
 function queryFileName(ext) {
@@ -6109,20 +6226,31 @@ function rebuildBags() {
       const th = testsCodeFor(d, dt) || '';
       b.tests = th;
       const failed = !!(d.failReason && dt === lastDonationDate(d));
-      const disc = !!(d.discarded && dt === lastDonationDate(d));
+      const discHist = (d.discardHist || {})[dt] || '';
+      const disc = !!discHist || !!(d.discarded && dt === lastDonationDate(d));
+      if (discHist) b.discardReason = discHist;
+      else if (d.discarded && dt === lastDonationDate(d)) b.discardReason = d.discardReason || '';
       const units = bagBar ? (unitsByBag[normalizeBarcode(bagBar)] || []) : [];
       const sepDates = units.map(u => u.separationDate).filter(Boolean).sort();
       if (sepDates.length) b.dateSep = sepDates[0];
       const issueDates = units.filter(u => u.status === 'مصروف' && u.issueDate).map(u => u.issueDate).sort();
       if (issueDates.length) b.dateIssue = issueDates[issueDates.length - 1];
+      const ext = !!(((d.extraHist || {})[dt] === 'نعم') || (dt === lastDonationDate(d) && d.extra));
+      b.extra = ext;
+      const comp = !!(((d.compHist || {})[dt] || []).length);
+      b.comp = comp;
       if ((d.pendingDraws || []).includes(dt)) b.stage = 'بانتظار السحب';
       else if (failed || disc) b.stage = 'متلف';
       else if (th && th.indexOf('+') >= 0) b.stage = 'متلف';
+      else if (ext) b.stage = 'متلف';
+      else if (comp) b.stage = 'متلف';
       else if (!th || th.indexOf('.') >= 0) b.stage = 'بانتظار الفحص';
       else if (!units.length) b.stage = 'بانتظار الفصل';
       else if (units.some(u => effectiveStatus(u) === 'متاح')) b.stage = 'بالخزن';
       else if (units.every(u => u.status === 'مصروف')) b.stage = 'مصروف';
       else b.stage = 'بالخزن';
+      if (b.stage === 'متلف') { if (!b.discardedAt) b.discardedAt = new Date().toISOString().slice(0, 10); }
+      else { delete b.discardedAt; }
     });
   });
   const kept = bags.filter(b => seen[b.donorId + '|' + b.date] || b.manual);
@@ -6439,13 +6567,13 @@ function openDraw(id, date) {
   if (!d) { toast('تعذّر العثور على المتبرع'); return; }
   $('#drawDonorId').value = id; $('#drawDate').value = date;
   $('#drawDonorName').textContent = (d.name || d.phone) + ' — ' + (d.blood || '') + ' — ' + date + ' — كيس: ' + (bagBarcodeForDate(d, date) || '—');
-  ['donationType', 'bagType', 'campaign', 'discardReason', 'failReasonDraw'].forEach(n => { const el = document.querySelector('#drawForm [name="' + n + '"]'); if (el) el.value = ''; });
+  ['donationType', 'bagType', 'discardReason', 'failReasonDraw'].forEach(n => { const el = document.querySelector('#drawForm [name="' + n + '"]'); if (el) el.value = ''; }); ['chkCampaign','chkFail'].forEach(cid => { const c = $('#' + cid); if (c) c.checked = false; });
   { const h = d.bagHist || {}; if (h[date]) { const el = document.querySelector('#drawForm [name="bagType"]'); if (el) el.value = h[date]; } }
   { const hb = $('#hbInput'); if (hb) hb.value = hbFor(d, date) || ''; }
-  { const yn = $('#compYN'); if (yn) yn.value = 'لا'; }
+  { const yn = $('#chkComp'); if (yn) yn.checked = false; }
   $$('#compList .compKey').forEach(c => { c.checked = false; });
   { const ch = (d.compHist || {})[date] || []; ch.forEach(k => { const c = document.querySelector('#compList .compKey[value="' + k + '"]'); if (c) c.checked = true; });
-    if (ch.length && $('#compYN')) $('#compYN').value = 'نعم'; }
+    if (ch.length && $('#chkComp')) $('#chkComp').checked = true; }
   setDonationFlags({});
   syncCompVisibility();
   syncRejectionVisibility();
@@ -6472,11 +6600,12 @@ $('#drawForm').addEventListener('submit', e => {
   let discardReason = discarded ? ff('discardReason') : '';
   let failReason = '';
   if (donationType === 'زيادة') { donationType = ''; extra = true; }
-  if (donationType === 'فاشل') { failReason = ff('failReasonDraw') || 'فشل'; donationType = ''; discarded = true; discardReason = discardReason || failReason; }
+  if (donationType === 'فاشل') { donationType = ''; }
+  if ($('#chkFail') && $('#chkFail').checked) { failReason = ff('failReasonDraw') || 'فشل'; discarded = true; discardReason = discardReason || failReason; }
   const hb = ff('hb');
   if (hb && isNaN(parseFloat(hb))) { toast('قيمة Hb غير صحيحة — أدخل رقماً مثل 14.5 أو اترك الحقل فارغاً'); return; }
-  const compKeys = (ff('compYN') === 'نعم') ? [...$$('#compList .compKey:checked')].map(c => c.value) : [];
-  d.donationType = donationType; d.campaign = ff('campaign');
+  const compKeys = !!($('#chkComp') && $('#chkComp').checked) ? [...$$('#compList .compKey:checked')].map(c => c.value) : [];
+  d.donationType = donationType; d.campaign = ($('#chkCampaign') && $('#chkCampaign').checked) ? 'حملة' : '';
   d.extra = extra; d.docNote = docNote;
   d.discarded = discarded; d.discardReason = discardReason; d.failReason = failReason;
   d.bagType = bagType; d.hbValue = hb;
@@ -6489,16 +6618,17 @@ $('#drawForm').addEventListener('submit', e => {
   save(list);
   auditLog('تسجيل سحب', (d.name || d.phone) + ' — ' + date + ' — ' + (donationType || '—') + ' — كيس ' + bagType + (hb ? ' — Hb ' + hb : ''));
   rebuildBags();
+  if (!discarded && !extra && !compKeys.length) addBagsToUnit([id + '|' + date], 'test');
   if (syncSignedIn()) markPendingSheetUpdate(d.id);
   closeDrawForm();
   renderAll();
-  renderUnitRows('draw');
-  toast(discarded ? 'سُجّل السحب — الكيس متلف' : 'سُجّل السحب — الكيس انتقل إلى «بانتظار الفحص»');
+  renderUnitRows('draw'); renderUnitRows('test');
+  toast((discarded || extra || compKeys.length) ? 'سُجّل السحب — الكيس انتقل إلى وحدة الإتلاف' : 'سُجّل السحب — الكيس انتقل تلقائياً إلى وحدة الفحص');
   scheduleAutoSync();
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'donationType' || t.id === 'chkDiscarded') syncRejectionVisibility();
+  if (t.id === 'donationType' || t.id === 'chkDiscarded' || t.id === 'chkFail') syncRejectionVisibility();
 });
 document.addEventListener('click', e => {
   const t = e.target && e.target.closest ? e.target.closest('[data-draw-open]') : null;
@@ -6517,6 +6647,9 @@ const UNIT_DEFS = {
     name: 'الفحص',
     eligible(d, dt) {
       if ((d.pendingDraws || []).includes(dt)) return false;
+      if (isExtraDon(d, dt)) return false;
+      if (((d.compHist || {})[dt] || []).length) return false;
+      if ((d.discardHist || {})[dt]) return false;
       if (dt === lastDonationDate(d) && (d.failReason || d.discarded)) return false;
       const th = testsCodeFor(d, dt) || '';
       return !th || th.indexOf('.') >= 0;
@@ -6526,6 +6659,9 @@ const UNIT_DEFS = {
     name: 'الفصل',
     eligible(d, dt) {
       if ((d.pendingDraws || []).includes(dt)) return false;
+      if (isExtraDon(d, dt)) return false;
+      if (((d.compHist || {})[dt] || []).length) return false;
+      if ((d.discardHist || {})[dt]) return false;
       if (dt === lastDonationDate(d) && (d.failReason || d.discarded)) return false;
       const th = testsCodeFor(d, dt) || '';
       if (!th || th.indexOf('.') >= 0 || th.indexOf('+') >= 0) return false;
@@ -6623,16 +6759,83 @@ function unitScanAdd(unit) {
 function openUnitRow(unit, id, dt) {
   if (unit === 'draw') { openDraw(id, dt); return; }
   if (unit === 'test') { openTestRow(id, dt); return; }
-  if (unit === 'sep') {
-    const d = load().find(x => x.id === id); if (!d) return;
-    const needAppr = isExtraDon(d, dt) && !apprHas(d, dt, 's');
-    if (needAppr) { toast('كيس «زيادة» — يحتاج موافقة قبل الفصل'); return; }
-    const inp = $('#sepBarcode');
-    if (inp) { inp.value = bagBarcodeForDate(d, dt) || ''; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }
-    const fb = $('#sepDonorBox');
-    if (fb) { try { fb.scrollIntoView({ behavior: 'smooth' }); } catch (e) { fb.scrollIntoView(); } }
-  }
+  if (unit === 'sep') { toggleSepExpand(id, dt); return; }
 }
+// ---------- وحدة الفصل: خانات المنتجات تحت سطر الكيس ----------
+const SEP_PRODUCTS = [
+  { label: 'هول بلاد', type: 'دم كامل' },
+  { label: 'RBC', type: 'كريات حمراء مركزة' },
+  { label: 'بلازما', type: 'بلازما' },
+  { label: 'راسب بارد', type: 'راسب بارد' },
+  { label: 'أقراص دموية', type: 'صفائح دموية' },
+];
+function toggleSepExpand(id, dt) {
+  const key = id + '|' + dt;
+  const existing = document.querySelector('.sep-expand');
+  const was = existing && existing.dataset.sepExpand === key;
+  if (existing) existing.remove();
+  if (was) return;
+  const d = load().find(x => x.id === id); if (!d) return;
+  const row = document.querySelector('[data-unit-open="sep|' + id + '|' + dt + '"]');
+  if (!row) return;
+  const div = document.createElement('div');
+  div.className = 'sep-expand'; div.dataset.sepExpand = key;
+  div.style.cssText = 'border:1px solid var(--border);border-radius:10px;padding:8px;margin:4px 0 10px';
+  div.innerHTML = '<div class="chk-row" style="flex-wrap:wrap">' + SEP_PRODUCTS.map(pp =>
+    '<label class="chk"><input type="checkbox" class="sepProd" value="' + esc(pp.type) + '"> ' + esc(pp.label) + '</label>').join('') + '</div>' +
+    '<div class="actions"><button type="button" class="primary" data-sep-save="' + key + '">💾 حفظ الفصل</button> <button type="button" data-sep-discard="' + key + '">🗑️ نقل إلى الإتلاف</button></div>' +
+    '<p class="hint">«هول بلاد» لا تجتمع مع منتج آخر؛ RBC تجتمع مع بلازما وراسب بارد وأقراص دموية. عند الحفظ تنتقل الوحدات تلقائياً إلى وحدة الخزن.</p>';
+  row.after(div);
+  try { div.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { div.scrollIntoView(); }
+}
+document.addEventListener('change', e => {
+  const c = e.target && e.target.classList && e.target.classList.contains('sepProd') ? e.target : null;
+  if (!c || !c.checked) return;
+  const box = c.closest('.sep-expand'); if (!box) return;
+  const all = [...box.querySelectorAll('.sepProd')];
+  if (c.value === 'دم كامل') all.forEach(o => { if (o !== c) o.checked = false; });
+  else { const wb = all.find(o => o.value === 'دم كامل'); if (wb) wb.checked = false; }
+});
+document.addEventListener('click', e => {
+  const dbtn = e.target && e.target.closest ? e.target.closest('[data-sep-discard]') : null;
+  if (dbtn) {
+    const parts = dbtn.dataset.sepDiscard.split('|'); const id = parts[0], dt = parts[1];
+    const list = load();
+    const d = list.find(x => x.id === id); if (!d) { toast('تعذّر العثور على المتبرع'); return; }
+    if (!confirm('نقل كيس ' + (bagBarcodeForDate(d, dt) || '—') + ' (' + (d.name || d.phone) + ' — ' + dt + ') إلى وحدة الإتلاف؟')) return;
+    const h = Object.assign({}, d.discardHist || {}); h[dt] = 'إتلاف من الفصل'; d.discardHist = h;
+    save(list);
+    auditLog('نقل إلى الإتلاف من الفصل', (bagBarcodeForDate(d, dt) || '—') + ' — ' + (d.name || d.phone) + ' — ' + dt);
+    const ex = document.querySelector('.sep-expand'); if (ex) ex.remove();
+    rebuildBags(); refreshUnitViews(); renderDisposal();
+    toast('نُقل الكيس إلى وحدة الإتلاف');
+    scheduleAutoSync();
+    return;
+  }
+  const btn = e.target && e.target.closest ? e.target.closest('[data-sep-save]') : null;
+  if (!btn) return;
+  const parts = btn.dataset.sepSave.split('|'); const id = parts[0], dt = parts[1];
+  const d = load().find(x => x.id === id); if (!d) { toast('تعذّر العثور على المتبرع'); return; }
+  const box = btn.closest('.sep-expand');
+  const types = [...box.querySelectorAll('.sepProd:checked')].map(c => c.value);
+  if (!types.length) { toast('علّم منتجاً واحداً على الأقل'); return; }
+  const g = separationGate(d, dt); if (g.block) { toast(g.msg); return; }
+  const bag = bagBarcodeForDate(d, dt);
+  const inst = loadInstitution(); const today = todayStr();
+  const list = loadComponents();
+  types.forEach(tp => list.unshift({
+    id: uid(), bagBarcode: bag, donorName: d.name, blood: d.blood,
+    separationDate: today, type: tp, quantity: 1,
+    expiryDate: expiryFor(tp, today), storage: '', status: 'متاح',
+    enteredBy: currentEnteredBy(), healthDirectorate: inst.healthDirectorate, bloodBank: inst.bloodBank,
+    sheetRow: null, pendingSheet: false, issuedTo: '', issueDate: '', hospital: '', compatResult: '', patientBlood: '', requestId: '',
+  }));
+  saveComponents(list);
+  auditLog('فصل كيس', (bag || '—') + ' (' + (d.name || d.phone) + ') — ' + types.join('، '));
+  refreshUnitViews(); renderPrepared();
+  toast('حُفظ الفصل — انتقلت ' + types.length + ' وحدات إلى وحدة الخزن');
+  scheduleAutoSync();
+});
 function openTestRow(id, dt) {
   const d = load().find(x => x.id === id); if (!d) { toast('تعذّر العثور على المتبرع'); return; }
   const r = { d, date: dt, th: testsCodeFor(d, dt), extra: isExtraDon(d, dt) };
@@ -6749,7 +6952,9 @@ function pipeSaveTests(id, dt) {
   try { const bl = loadBags(); const bb = bl.find(x => x.donorId === id && x.date === dt); if (bb && code.indexOf('.') < 0) { bb.dateTest = todayStr(); bb.tests = code; saveBags(bl); } } catch (e) {}
   if (syncSignedIn()) markPendingSheetUpdate(d.id);
   auditLog('إدخال فحوصات', (d.name || d.phone) + ' — تبرع ' + dt + (code.indexOf('+') >= 0 ? ' — فحص موجب: أُتلف الكيس' : ''));
-  toast(code.indexOf('+') >= 0 ? '⚠️ فحص موجب — أُتلف الكيس وسُجّل المتبرع مصاباً' : 'حُفظت الفحوصات');
+  const fullCode = code.indexOf('.') < 0;
+  if (fullCode && code.indexOf('+') < 0) addBagsToUnit([id + '|' + dt], 'sep');
+  toast(code.indexOf('+') >= 0 ? '⚠️ فحص موجب — أُتلف الكيس وسُجّل المتبرع مصاباً' : (fullCode ? 'حُفظت الفحوصات — انتقل الكيس تلقائياً إلى وحدة الفصل' : 'حُفظت الفحوصات'));
   renderPipeline();
 }
 // ---------- إحصائيات مسار الأكياس ----------
@@ -6858,77 +7063,6 @@ if ($('#returnBagScanBtn')) $('#returnBagScanBtn').addEventListener('click', () 
 // immediately adds one unit of that product (quantity 1, expiry computed
 // from the separation date by the standard shelf life, status متاح,
 // storage optional). Minimum typing: barcode + one tap per product.
-let sepDonor = null, sepScanned = '', sepMatchDate = null;
-async function lookupSepDonor(barcode) {
-  barcode = normalizeBarcode(barcode);
-  if (!barcode) { sepDonor = null; sepScanned = ''; sepMatchDate = null; renderSepDonor(); renderSepUnits(); return; }
-  let d = findByBarcode(barcode);
-  if (!d && syncSignedIn()) {
-    try {
-      const res = await sheetsGetRows();
-      if (res.status === 'ok') {
-        const row = (res.rows || []).find(r => normalizeBarcode(r[15]) === barcode || Object.values(parseBagHist(r[31] || '')).some(v => normalizeBarcode(v) === barcode));
-        if (row) { d = rowToDonor(row); const list = load(); list.unshift(d); save(list); }
-      }
-    } catch (e) { /* offline: local only */ }
-  }
-  sepDonor = d || null;
-  sepScanned = d ? barcode : '';
-  sepMatchDate = null;
-  if (d) {
-    const h = d.bagBarHist || {};
-    const k = Object.keys(h).find(x => normalizeBarcode(h[x]) === barcode);
-    const ds = normalizeDonations(d.donations || d.lastDonation);
-    sepMatchDate = k || ds[ds.length - 1] || null;
-  }
-  renderSepDonor(); renderSepUnits();
-  if (!sepDonor) toast('لا يوجد متبرع بهذا الباركود — سجّل المتبرع أولاً');
-}
-function renderSepDonor() {
-  const box = $('#sepDonorBox'); if (!box) return;
-  if (!sepDonor) { box.innerHTML = '<p class="hint">اكتب باركود الكيس أو امسحه بالكاميرا لعرض المتبرع.</p>'; return; }
-  box.innerHTML = '<div class="io-box"><h3>' + esc(sepDonor.name || sepDonor.phone) + ' <span class="blood">' + esc(sepDonor.blood) + '</span></h3>' +
-    '<p>📞 <span dir="ltr">' + esc(sepDonor.phone) + '</span>' + (sepDonor.birthdate ? ' • 🎂 ' + esc(sepDonor.birthdate) : '') + '</p>' +
-    '<p>' + readinessBadge(sepDonor) + '</p>' +
-    (() => { const g = separationGate(sepDonor, sepMatchDate); return '<p>' + (sepMatchDate ? '📅 تبرع ' + esc(sepMatchDate) + ' — ' : '') + (g.block ? '⛔ ' + esc(g.msg) : '✅ جاهز للفصل') + '</p>'; })() + '</div>';
-}
-function addComponentUnit(type) {
-  if (!sepDonor) { toast('اختر الكيس بالباركود أولاً'); return; }
-  const __gate = separationGate(sepDonor, sepMatchDate);
-  if (__gate.block) { toast(__gate.msg); return; }
-  const sepDate = ($('#sepDate') && $('#sepDate').value) || todayStr();
-  const storage = ($('#sepStorage') && $('#sepStorage').value || '').trim();
-  const inst = loadInstitution();
-  const u = {
-    id: uid(), bagBarcode: sepScanned || sepDonor.barcode, donorName: sepDonor.name, blood: sepDonor.blood,
-    separationDate: sepDate, type, quantity: 1,
-    expiryDate: expiryFor(type, sepDate), storage, status: 'متاح',
-    enteredBy: currentEnteredBy(), healthDirectorate: inst.healthDirectorate, bloodBank: inst.bloodBank,
-    sheetRow: null, pendingSheet: false, issuedTo: '', issueDate: '', hospital: '', compatResult: '', patientBlood: '', requestId: '',
-  };
-  const list = loadComponents(); list.unshift(u); saveComponents(list);
-  auditLog('فصل مشتق', type + ' — كيس ' + u.bagBarcode + ' (' + u.donorName + ') — انتهاء ' + (u.expiryDate || '—'));
-  renderSepUnits(); renderPrepared();
-  toast('تمت إضافة وحدة ' + type + ' من الكيس' + (u.expiryDate ? ' — تنتهي ' + u.expiryDate : ''));
-}
-function renderSepProductButtons() {
-  const box = $('#sepProductBtns'); if (!box) return;
-  box.innerHTML = COMPONENT_DEFAULTS.map(t =>
-    '<button type="button" class="comp-btn" data-comp-type="' + esc(t) + '">' + esc(t) + '<small>عمر ' + (COMPONENT_SHELF_DAYS[t] >= 365 ? 'سنة' : COMPONENT_SHELF_DAYS[t] + ' يوم') + '</small></button>').join('') +
-    '<p class="hint">اضغط نوع المنتج لإضافته فوراً كوحدة مشتق — الكمية 1، وتاريخ الانتهاء يُحسب تلقائياً من تاريخ الفصل، والحالة متاح. لأنواع أخرى استخدم القائمة أدناه.</p>';
-}
-function renderSepUnits() {
-  const box = $('#sepUnits'); if (!box) return;
-  const units = loadComponents().filter(u => !sepDonor || u.bagBarcode === (sepScanned || sepDonor.barcode));
-  if (!units.length) { box.innerHTML = '<p class="hint">لا توجد مشتقات بعد لهذا الكيس.</p>'; return; }
-  box.innerHTML = '<table class="preview"><tr><th>المشتق</th><th>الفصيلة</th><th>تاريخ الفصل</th><th>الكمية</th><th>تاريخ الانتهاء</th><th>مكان الخزن</th><th>الحالة</th><th></th></tr>' +
-    units.map(u => '<tr><td>' + esc(u.type) + '</td><td>' + esc(u.blood) + '</td><td dir="ltr">' + esc(u.separationDate) + '</td>' +
-      '<td><input type="number" min="1" value="' + esc(u.quantity) + '" data-comp-field="quantity" data-comp-id="' + u.id + '" style="width:56px"></td>' +
-      '<td><input type="date" value="' + esc(u.expiryDate || '') + '" data-comp-field="expiryDate" data-comp-id="' + u.id + '"></td>' +
-      '<td><input type="text" value="' + esc(u.storage || '') + '" list="dl-storage" data-comp-field="storage" data-comp-id="' + u.id + '" placeholder="مكان الخزن" style="width:90px"></td>' +
-      '<td>' + esc(effectiveStatus(u)) + (isNearExpiry(u) ? ' ⏰' : '') + '</td>' +
-      '<td><button type="button" data-comp-del="' + u.id + '">🗑️</button> <button type="button" data-comp-issue="' + u.id + '">📤 صرف</button></td></tr>').join('') + '</table>';
-}
 // Edit one field of a saved unit inline (quantity / expiry / storage);
 // a synced unit's change is pushed to its Sheet row.
 async function updateComponentField(id, field, value) {
@@ -6945,17 +7079,17 @@ async function updateComponentField(id, field, value) {
       if (!(r && r.status === 'ok')) { u.pendingSheet = true; saveComponents(list); }
     } catch (e) { u.pendingSheet = true; saveComponents(list); }
   }
-  renderSepUnits(); renderPrepared();
+  renderPrepared(); renderUnitRows('sep');
 }
 async function deleteComponentUnit(id) {
-  if (!requireManager('حذف مشتق')) return;
+  if (!isManager() && !can('delete')) { toast('الحذف للمدير أو من يخوّله فقط'); return; }
   const list = loadComponents();
   const u = list.find(x => x.id === id);
   if (!u) return;
   if (!confirm('حذف وحدة ' + u.type + ' — كيس ' + u.bagBarcode + ' نهائياً من هذا الجهاز؟ (تبقى في الجدول إن كانت قد رُفعت)')) return;
   saveComponents(list.filter(x => x.id !== id));
   auditLog('حذف مشتق', u.type + ' — كيس ' + u.bagBarcode + ' (' + u.donorName + ')');
-  renderSepUnits(); renderPrepared();
+  renderPrepared(); renderUnitRows('sep');
   toast('تم حذف الوحدة من الجهاز');
 }
 async function syncComponents() {
@@ -7125,6 +7259,204 @@ function filteredPreparedUnits() {
     return true;
   });
 }
+// ---------- وحدة الخزن: إدخال الأكياس (مسح / رقم الكيس / استيراد) ----------
+function stockEligible(d, dt) {
+  if ((d.pendingDraws || []).includes(dt)) return false;
+  if (isExtraDon(d, dt)) return false;
+  if (((d.compHist || {})[dt] || []).length) return false;
+  if ((d.discardHist || {})[dt]) return false;
+  if (dt === lastDonationDate(d) && (d.failReason || d.discarded)) return false;
+  const th = testsCodeFor(d, dt) || '';
+  if (!th || th.indexOf('.') >= 0 || th.indexOf('+') >= 0) return false;
+  const bag = bagBarcodeForDate(d, dt);
+  if (!bag) return false;
+  return !loadComponents().some(u => normalizeBarcode(u.bagBarcode || '') === normalizeBarcode(bag));
+}
+function addStockUnit(d, dt) {
+  const bag = bagBarcodeForDate(d, dt);
+  const inst = loadInstitution(); const today = todayStr();
+  const list = loadComponents();
+  list.unshift({
+    id: uid(), bagBarcode: bag, donorName: d.name, blood: d.blood,
+    separationDate: today, type: 'دم كامل', quantity: 1,
+    expiryDate: expiryFor('دم كامل', today), storage: '', status: 'متاح',
+    enteredBy: currentEnteredBy(), healthDirectorate: inst.healthDirectorate, bloodBank: inst.bloodBank,
+    sheetRow: null, pendingSheet: false, issuedTo: '', issueDate: '', hospital: '', compatResult: '', patientBlood: '', requestId: '',
+  });
+  saveComponents(list);
+  auditLog('إدخال خزن', 'هول بلاد — كيس ' + (bag || '—') + ' (' + (d.name || d.phone) + ')');
+}
+function stockScanAdd() {
+  const inp = $('#stockScan');
+  const code = inp ? inp.value.trim() : '';
+  if (!code) { toast('امسح أو اكتب باركود الكيس'); return; }
+  const nb = normalizeBarcode(code);
+  let found = null;
+  load().forEach(d => normalizeDonations(d.donations || d.lastDonation).forEach(dt => {
+    if (found) return;
+    const bag = bagBarcodeForDate(d, dt);
+    if (bag && normalizeBarcode(bag) === nb) found = { d, dt };
+  }));
+  if (!found) { toast('⚠️ هذا الباركود غير مسجل — وثّق الكيس أولاً من «وحدة التوثيق والاستعلامات»'); return; }
+  if (!stockEligible(found.d, found.dt)) { toast('هذا الكيس غير مؤهل للخزن — ربما أُدخل مسبقاً، أو لم يُفحص، أو نتيجته موجبة'); return; }
+  addStockUnit(found.d, found.dt);
+  inp.value = '';
+  renderPrepared(); renderUnitRows('sep'); renderPipeStock();
+  toast('أُدخل الكيس إلى وحدة الخزن كـ«هول بلاد»');
+  switchTab('balance'); renderPipeStock(); renderBagRegister();
+  scheduleAutoSync();
+}
+function toggleStockImport() {
+  const box = $('#stockImport'); if (!box) return;
+  if (box.style.display !== 'none') { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const items = [];
+  load().forEach(d => normalizeDonations(d.donations || d.lastDonation).forEach(dt => {
+    if (stockEligible(d, dt)) items.push({ d, dt });
+  }));
+  items.sort((a, c) => a.dt.localeCompare(c.dt));
+  box.innerHTML = items.length
+    ? '<p class="hint">أكياس مؤهلة للخزن — علّم عليها وأضفها دفعة واحدة:</p>' +
+      items.map(r => '<label class="chk" style="display:block"><input type="checkbox" class="stockImp" value="' + r.d.id + '|' + r.dt + '"> <span dir="ltr">' + esc(bagBarcodeForDate(r.d, r.dt) || '—') + '</span> — ' + esc(r.d.name || r.d.phone) + ' — ' + esc(r.d.blood || '') + ' — <span dir="ltr">' + r.dt + '</span></label>').join('') +
+      '<div class="actions"><button type="button" class="primary" data-stock-import-add="1">إضافة المحددين</button></div>'
+    : '<p class="hint">لا توجد أكياس مؤهلة للخزن حالياً.</p>';
+  box.style.display = '';
+}
+document.addEventListener('click', e => {
+  const btn = e.target && e.target.closest ? e.target.closest('[data-stock-import-add]') : null;
+  if (!btn) return;
+  const ids = [...$$('#stockImport .stockImp:checked')].map(c => c.value);
+  if (!ids.length) { toast('علّم على كيس واحد على الأقل'); return; }
+  const list = load(); let n = 0;
+  ids.forEach(k => {
+    const pp = k.split('|');
+    const d = list.find(x => x.id === pp[0]);
+    if (d && stockEligible(d, pp[1])) { addStockUnit(d, pp[1]); n++; }
+  });
+  const box = $('#stockImport'); if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+  renderPrepared(); renderUnitRows('sep'); renderPipeStock();
+  toast('أُدخل ' + n + ' كيس إلى وحدة الخزن');
+  switchTab('balance'); renderPipeStock(); renderBagRegister();
+  scheduleAutoSync();
+});
+$('#btnStockAdd').addEventListener('click', stockScanAdd);
+$('#btnStockImport').addEventListener('click', toggleStockImport);
+$('#stockScanBtn').addEventListener('click', () => startBarcodeScanFor($('#stockScan'), v => { const i = $('#stockScan'); if (i) i.value = v; stockScanAdd(); }));
+$('#stockScan').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); stockScanAdd(); } });
+// ---------- وحدة التجهيز: إدخال الوحدات من الخزن ----------
+function loadIssueRoster() { try { return JSON.parse(localStorage.getItem('bloodDonors.issueRoster.v1')) || []; } catch (e) { return []; } }
+function saveIssueRoster(r) { localStorage.setItem('bloodDonors.issueRoster.v1', JSON.stringify(r)); }
+function renderIssueRows() {
+  const box = $('#issueRows'); if (!box) return;
+  { const dd = $('#issueDocDate'); if (dd && !dd.value) dd.value = todayStr(); }
+  const ros = loadIssueRoster();
+  const units = loadComponents();
+  const rows = ros.map(id => units.find(u => u.id === id)).filter(u => u && effectiveStatus(u) === 'متاح');
+  if (rows.length !== ros.length) saveIssueRoster(rows.map(u => u.id));
+  box.innerHTML = rows.length
+    ? rows.map(u => '<div class="unit-row"><span class="ur-bc" dir="ltr">' + esc(u.bagBarcode || '—') + '</span>' +
+      '<span class="ur-name">' + esc(u.donorName || '') + '</span><span class="ur-blood">' + esc(u.blood || '') + '</span>' +
+      '<span>' + esc(u.type || '') + '</span>' +
+      '<button type="button" class="primary" data-comp-issue="' + u.id + '">📤 صرف</button> ' +
+      '<button type="button" data-issue-remove="' + u.id + '">✖</button></div>').join('')
+    : '<p class="hint">لا توجد وحدات بعد — أضفها من الخزن بالمسح أو برقم الكيس أو بالاستيراد.</p>';
+}
+function issueScanAdd() {
+  const inp = $('#issueScan');
+  const code = inp ? inp.value.trim() : '';
+  if (!code) { toast('امسح أو اكتب باركود الكيس'); return; }
+  const nb = normalizeBarcode(code);
+  const u = loadComponents().find(x => normalizeBarcode(x.bagBarcode || '') === nb && effectiveStatus(x) === 'متاح');
+  if (!u) { toast('لا توجد وحدة متاحة في الخزن بهذا الرقم'); return; }
+  const ros = loadIssueRoster();
+  if (ros.includes(u.id)) { toast('الوحدة مضافة مسبقاً إلى قائمة التجهيز'); return; }
+  ros.push(u.id); saveIssueRoster(ros);
+  inp.value = '';
+  renderIssueRows();
+  toast('أُضيفت الوحدة إلى قائمة التجهيز');
+}
+function toggleIssueImport() {
+  const box = $('#issueImport'); if (!box) return;
+  if (box.style.display !== 'none') { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const ros = loadIssueRoster();
+  const items = loadComponents().filter(u => effectiveStatus(u) === 'متاح' && !ros.includes(u.id));
+  box.innerHTML = items.length
+    ? '<p class="hint">وحدات متاحة في الخزن — علّم عليها وأضفها دفعة واحدة:</p>' +
+      items.map(u => '<label class="chk" style="display:block"><input type="checkbox" class="issueImp" value="' + u.id + '"> <span dir="ltr">' + esc(u.bagBarcode || '—') + '</span> — ' + esc(u.donorName || '') + ' — ' + esc(u.blood || '') + ' — ' + esc(u.type || '') + '</label>').join('') +
+      '<div class="actions"><button type="button" class="primary" data-issue-import-add="1">إضافة المحددين</button></div>'
+    : '<p class="hint">لا توجد وحدات متاحة في الخزن غير مضافة.</p>';
+  box.style.display = '';
+}
+document.addEventListener('click', e => {
+  const add = e.target && e.target.closest ? e.target.closest('[data-issue-import-add]') : null;
+  if (add) {
+    const ids = [...$$('#issueImport .issueImp:checked')].map(c => c.value);
+    if (!ids.length) { toast('علّم على وحدة واحدة على الأقل'); return; }
+    const ros = loadIssueRoster();
+    ids.forEach(id => { if (!ros.includes(id)) ros.push(id); });
+    saveIssueRoster(ros);
+    const box = $('#issueImport'); if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+    renderIssueRows();
+    toast('أُضيفت ' + ids.length + ' وحدات إلى قائمة التجهيز');
+    return;
+  }
+  const rm = e.target && e.target.closest ? e.target.closest('[data-issue-remove]') : null;
+  if (rm) { saveIssueRoster(loadIssueRoster().filter(x => x !== rm.dataset.issueRemove)); renderIssueRows(); }
+});
+$('#btnIssueAdd').addEventListener('click', issueScanAdd);
+$('#btnIssueImport').addEventListener('click', toggleIssueImport);
+$('#issueScanBtn').addEventListener('click', () => startBarcodeScanFor($('#issueScan'), v => { const i = $('#issueScan'); if (i) i.value = v; issueScanAdd(); }));
+$('#issueScan').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); issueScanAdd(); } });
+function renderStockAlerts() {
+  const box = $('#stockAlerts'); if (!box) return;
+  const units = loadComponents();
+  const today = todayStr();
+  const near = units.filter(u => isNearExpiry(u, today)).sort((a, b2) => String(a.expiryDate || '').localeCompare(String(b2.expiryDate || '')));
+  const low = lowStockAlerts(units);
+  const zero = low.filter(x => x.available === 0);
+  const lowOnly = low.filter(x => x.available > 0);
+  box.innerHTML =
+    '<h4>⏰ قاربت على الانتهاء (خلال ' + NEAR_EXPIRY_DAYS + ' أيام)</h4>' +
+    (near.length ? '<ul>' + near.map(u => '<li>' + esc(u.type) + ' — ' + esc(u.blood || '') + ' — كيس <span dir="ltr">' + esc(u.bagBarcode || '—') + '</span> — ينتهي <span dir="ltr">' + esc(u.expiryDate) + '</span> (' + daysUntil(u.expiryDate, today) + ' يوم)</li>').join('') + '</ul>' : '<p class="hint">لا توجد وحدات قريبة الانتهاء.</p>') +
+    '<h4>📉 رصيد منخفض (دون الحد الأدنى)</h4>' +
+    (lowOnly.length ? '<ul>' + lowOnly.map(x => '<li>' + esc(x.label) + '</li>').join('') + '</ul>' : '<p class="hint">لا يوجد.</p>') +
+    '<h4>⛔ أنواع غير متوفرة (رصيدها صفر)</h4>' +
+    (zero.length ? '<ul>' + zero.map(x => '<li>' + esc(x.type) + ' — فصيلة ' + esc(x.blood) + '</li>').join('') + '</ul>' : '<p class="hint">لا يوجد.</p>');
+}
+// ---------- وحدة الهويات: كل متبرع بهوية حسب حالته ----------
+function donorIdCategory(d) {
+  const histPos = Object.keys(d.testsHist || {}).some(k => String(d.testsHist[k]).indexOf('+') >= 0);
+  if (isInfected(d) || histPos) return { c: 'مصاب', reason: infectionNames(d) || 'إصابة (فحص موجب)' };
+  const ld = lastDonationDate(d);
+  if (d.failReason || isFailedDon(d)) return { c: 'فشل', reason: (d.failReason || d.discardReason || 'فشل') };
+  if (ld && isExtraDon(d, ld)) { const hb = hbFor(d, ld); return { c: 'زيادة', reason: hb ? ('Hb ' + hb) : 'زيادة' }; }
+  return { c: 'مقبول غير مصاب', reason: '' };
+}
+function renderIds() {
+  const box = $('#idsList'); if (!box) return;
+  const cats = [['مصاب', '🦠'], ['فشل', '⛔'], ['زيادة', '🩸'], ['مقبول غير مصاب', '✅']];
+  const groups = { 'مصاب': [], 'فشل': [], 'زيادة': [], 'مقبول غير مصاب': [] };
+  load().filter(d => !d.archived).forEach(d => { const c = donorIdCategory(d); groups[c.c].push({ d, reason: c.reason }); });
+  box.innerHTML = cats.map(x => {
+    const name = x[0], icon = x[1];
+    const arr = groups[name].sort((a, b2) => String(a.d.name || '').localeCompare(String(b2.d.name || ''), 'ar'));
+    return '<div class="io-box"><h3>' + icon + ' ' + name + ' <span class="count">' + arr.length + '</span></h3>' +
+      (arr.length
+        ? arr.map(y => '<div class="unit-row"><span class="ur-name">' + esc(y.d.name || y.d.phone) + '</span><span class="ur-blood">' + esc(y.d.blood || '') + '</span>' +
+          (y.reason ? '<span>' + esc(y.reason) + '</span>' : '') +
+          '<button type="button" data-idc-card="' + y.d.id + '">🪪 هوية</button> ' +
+          '<button type="button" data-idc-call="' + y.d.id + '">📞 اتصال</button> ' +
+          '<button type="button" data-idc-wa="' + y.d.id + '">💬 واتساب</button></div>').join('')
+        : '<p class="hint">لا يوجد.</p>') + '</div>';
+  }).join('');
+}
+document.addEventListener('click', e => {
+  const card = e.target && e.target.closest ? e.target.closest('[data-idc-card]') : null;
+  if (card) { const d = load().find(x => x.id === card.dataset.idcCard); if (d) openIdCard(d); return; }
+  const call = e.target && e.target.closest ? e.target.closest('[data-idc-call]') : null;
+  if (call) { const d = load().find(x => x.id === call.dataset.idcCall); if (d && d.phone) window.location.href = 'tel:' + d.phone; return; }
+  const wa = e.target && e.target.closest ? e.target.closest('[data-idc-wa]') : null;
+  if (wa) { const d = load().find(x => x.id === wa.dataset.idcWa); const url = d ? whatsappUrl(d.phone, '') : ''; if (url) openDownloadLink(url); else toast('لا يوجد رقم هاتف لهذا المتبرع'); }
+});
 function renderPrepared() {
   const out = $('#prepSummary'); if (!out) return;
   const f = prepFilters();
@@ -7194,25 +7526,11 @@ function runPreparedReport() {
 }
 
 // ---------- separation / prepared tabs wiring ----------
-$('#sepBarcode').addEventListener('input', e => {
-  const v = (e.target.value || '').trim();
-  if (v.length >= 3) lookupSepDonor(v);
-  else if (!v) { sepDonor = null; renderSepDonor(); renderSepUnits(); }
-});
-$('#sepScanBtn').addEventListener('click', () => startBarcodeScanFor($('#sepBarcode'), v => lookupSepDonor(v)));
-$('#sepDate').addEventListener('change', () => { /* expiry is computed per tap from this date */ });
 document.addEventListener('click', e => {
-  const pb = e.target && e.target.closest ? e.target.closest('[data-comp-type]') : null;
-  if (pb) { addComponentUnit(pb.dataset.compType); return; }
   const del = e.target && e.target.closest ? e.target.closest('[data-comp-del]') : null;
   if (del) { deleteComponentUnit(del.dataset.compDel); return; }
   const iss = e.target && e.target.closest ? e.target.closest('[data-comp-issue]') : null;
   if (iss) { openIssueDialog(iss.dataset.compIssue); return; }
-});
-$('#sepAddOther').addEventListener('click', () => {
-  const t = ($('#sepOtherType') ? $('#sepOtherType').value : '').trim();
-  if (!t) { toast('اختر نوع المشتق أولاً'); return; }
-  addComponentUnit(t);
 });
 document.addEventListener('change', e => {
   const inp = e.target && e.target.closest ? e.target.closest('[data-comp-field]') : null;
@@ -7327,7 +7645,7 @@ async function confirmDestroy() {
     } catch (e) { u.pendingSheet = true; saveComponents(list); }
   }
   const dlg = $('#destroyDialog'); if (dlg && dlg.close) dlg.close();
-  renderSepUnits(); renderPrepared(); renderPatients();
+  renderUnitRows('sep'); renderPrepared(); renderPatients();
   toast('تم إتلاف الوحدة');
 }
 document.addEventListener('click', e => {
@@ -7376,6 +7694,10 @@ async function confirmIssue() {
   if (!hospital) return fail('اكتب اسم المستشفى أولاً.');
   const inst = loadInstitution();
   u.status = 'مصروف'; u.issuedTo = name; u.issueDate = date; u.hospital = hospital; u.issuedParty = party;
+  u.docNo = ($('#issueDocNo') ? $('#issueDocNo').value : '').trim();
+  u.docDate = ($('#issueDocDate') ? $('#issueDocDate').value : '').trim() || date;
+  saveIssueRoster(loadIssueRoster().filter(x => x !== u.id));
+  renderIssueRows();
   learnValue('hospital', hospital); learnValue('issuedParty', party);
   u.compatResult = compat; u.patientBlood = patientBlood; u.requestId = u.requestId || '';
   const list = loadComponents();
@@ -7392,7 +7714,7 @@ async function confirmIssue() {
     } catch (e) { u.pendingSheet = true; saveComponents(loadComponents()); }
   }
   const dlg = $('#issueDialog'); if (dlg && dlg.close) dlg.close();
-  renderSepUnits(); renderPrepared(); renderPatients();
+  renderUnitRows('sep'); renderPrepared(); renderPatients();
   toast('تم صرف الوحدة إلى ' + name);
 }
 async function updateComponentStatus(id, status) {
@@ -7414,7 +7736,7 @@ async function updateComponentStatus(id, status) {
       if (!(r && r.status === 'ok')) { u.pendingSheet = true; saveComponents(list); }
     } catch (e) { u.pendingSheet = true; saveComponents(list); }
   }
-  renderSepUnits(); renderPrepared();
+  renderUnitRows('sep'); renderPrepared();
 }
 
 // ---------- patients (المرضى المتلقون) ----------
@@ -8502,11 +8824,6 @@ document.addEventListener('input', function (e) {
     renderRolesList();
   });
   on('btnBackupNow', () => uploadBackup(true));
-  on('btnPrintLabels', () => {
-    const units = sepDonor ? loadComponents().filter(u => u.bagBarcode === sepDonor.barcode) : [];
-    if (!units.length) { toast('لا توجد وحدات مشتق لهذا الكيس بعد — اضغط على نوع المنتج أولاً'); return; }
-    printHtml(barcodeLabelsPrintHtml(units));
-  });
   on('btnSavePatReport', () => {
     const from = ($('#patFrom') ? $('#patFrom').value : '').trim(), to = ($('#patTo') ? $('#patTo').value : '').trim();
     if (!from || !to) { toast('اختر الفترة (من–إلى) أولاً'); return; }
@@ -9926,9 +10243,10 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
       const DEF = { entry: ['addDonor', 'editDonor', 'addDonation', 'units', 'campaigns', 'lists', 'monthly', 'query', 'infected', 'import', 'export'], viewer: ['monthly', 'query', 'infected', 'export'] };
       const viewers = list.filter(u => u.role === 'viewer');
       box.innerHTML = (viewers.length ? '<p class="hint">يوجد ' + viewers.length + ' حساب بصلاحية قراءة فقط (قديمة). <button id="btnViewersToEntry" class="primary">منحهم القراءة والكتابة</button></p>' : '') + list.map(u =>
-        '<div class="uCard" data-uid="' + esc(u.uid) + '" data-active="' + (u.active ? '1' : '0') + '" style="border:1px solid #ccc;border-radius:12px;padding:10px;margin:8px 0;background:' + (u.active ? '#fff' : '#fef9c3') + '">' +
+        '<div class="uCard" data-uid="' + esc(u.uid) + '" data-active="' + (u.active ? '1' : '0') + '" data-rmin="' + esc(u.reqmin || '') + '" data-rdept="' + esc(u.reqdept || '') + '" data-rhosp="' + esc(u.reqhosp || '') + '" data-rbank="' + esc(u.reqbank || '') + '" style="border:1px solid #ccc;border-radius:12px;padding:10px;margin:8px 0;background:' + (u.active ? '#fff' : '#fef9c3') + '">' +
         '<div style="font-weight:700;font-size:17px">' + esc(u.name || u.username) + '</div>' +
         '<div dir="ltr" style="text-align:right;color:#555">' + esc(u.username) + '</div>' +
+        (function () { const m = u.reqmin || u.ministry || '', d = u.reqdept || u.directorate || '', h = u.reqhosp || u.hospital || '', bb = u.reqbank || u.bank || ''; const parts = []; if (m) parts.push('الوزارة: ' + esc(m)); if (d) parts.push('دائرة الصحة: ' + esc(d)); if (h) parts.push('المستشفى/المؤسسة: ' + esc(h)); if (bb) parts.push('المصرف الرئيسي: ' + esc(bb)); return parts.length ? '<div class="hint" style="margin:2px 0;line-height:1.8">' + parts.join(' — ') + '</div>' : ''; })() +
         '<div style="margin:6px 0">' + (u.active ? '✅ مفعّل' : '⏳ بانتظار الموافقة') + '</div>' +
         '<label style="display:block;margin:6px 0">الدور <select class="uRole" style="width:100%;padding:8px"' + ((!meAdmin || u.uid === me.uid) ? ' disabled' : '') + '><option value="entry"' + (u.role !== 'admin' ? ' selected' : '') + '>مدخل (قراءة وكتابة)</option><option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>مدير</option></select></label>' +
         (u.role === 'admin' ? '<div class="hint">المدير يملك كل الصلاحيات.</div>' : '<div class="uPerms" style="margin:6px 0;line-height:2"><button type="button" class="uViewOnly">👁️ عرض فقط</button>' + PL.map(x => { const k = x[0]; const have = u.perms == null ? (DEF[u.role] || []).includes(k) : u.perms.split(',').includes(k); return '<label style="display:block"><input type="checkbox" class="uPerm" data-p="' + k + '"' + (have ? ' checked' : '') + ((k === 'users' && !meAdmin) ? ' disabled' : '') + '> ' + x[1] + '</label>'; }).join('') + '</div>') +
@@ -9981,7 +10299,7 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
       if (ev.target.classList.contains('uSave')) {
         const turnOn = ev.target.dataset.act === 'on';
         if (!turnOn && uid === st.uid) { alert('لا يمكنك تعطيل حسابك'); return; }
-        await window.FB.setUser(uid, turnOn, role, perms);
+        await window.FB.setUser(uid, turnOn, role, perms, turnOn ? { m: tr.dataset.rmin || '', d: tr.dataset.rdept || '', h: tr.dataset.rhosp || '', b: tr.dataset.rbank || '' } : undefined);
       } else if (ev.target.classList.contains('uDel')) {
         if (uid === st.uid) { alert('لا يمكنك حذف حسابك'); return; }
         if (!confirm('⚠️ حذف الحساب نهائياً؟ لا يمكن التراجع — لن يتمكن الموظف من الدخول بهذا الحساب أبداً. (إذا أردت إيقافه مؤقتاً استخدم «تعطيل الحساب»)')) return;
@@ -10046,42 +10364,39 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
  '<input id="gUser" placeholder="اسم المستخدم" dir="ltr" autocomplete="username" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
  '<input id="gPass" type="password" placeholder="كلمة المرور" dir="ltr" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
  '<button id="gBtnLogin" style="width:100%;padding:13px;margin-top:8px;background:#b91c1c;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:700">دخول</button>'+
- '<p style="text-align:center;margin:14px 0 0"><a href="#" id="gToReg" style="color:#1d4ed8">ما عندي حساب، انشاء حساب جديد</a></p>'+
+ 
  '<p style="text-align:center;margin:8px 0 0"><a href="#" id="gForgot" style="color:#1d4ed8">نسيت كلمة المرور؟</a></p>'+
  '<div id="gForgotBox" style="display:none;background:#fef9c3;border-radius:10px;padding:10px;margin-top:10px;font-size:15px;line-height:1.7">'+
  'كلمات المرور لا تُسترجع بالبريد لأن الحسابات بدون بريد حقيقي. الحل: اضغط «انشاء حساب جديد» باسم مستخدم جديد وكلمة مرور جديدة، واطلب من المدير كود الدعوة والموافقة على الحساب. بياناتك ما تتأثر لأنها مشتركة. المدير يعطّل الحساب القديم من «المستخدمون». اذا المدير هو الذي نسي: يدخل مالك المشروع على Firebase Console ثم Authentication ثم Users ويضيف مستخدماً جديداً او يرجعني للمساعدة.</div></div>'+
- '<div id="gReg" style="display:none"><h3 style="margin:0 0 8px">حساب جديد</h3>'+
- '<input id="rName" placeholder="الاسم الكامل" autocomplete="name" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
+ '<div id="gReg"><hr style="border:0;border-top:1px solid #e5e7eb;margin:18px 0 12px"><h3 style="margin:0 0 8px">طلب حساب جديد</h3>'+
+ '<input id="rName" placeholder="الاسم الثلاثي" autocomplete="name" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
  '<input id="rUser" placeholder="اسم المستخدم (انكليزي صغير واراقم)" dir="ltr" autocomplete="username" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
  '<input id="rPass" type="password" placeholder="كلمة المرور (8 احرف على الاقل)" dir="ltr" autocomplete="new-password" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
- '<div id="rTree"><select id="rMin" aria-label="الوزارة" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff"></select><select id="rDept" aria-label="دائرة الصحة" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff"></select><select id="rBank" aria-label="المصرف أو المركز" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff"></select></div><p id="rTreeNote" style="display:none;background:#fef9c3;border-radius:10px;padding:10px;font-size:15px;line-height:1.7"></p>'+
+ '<div id="rTree">'+
+'<select id="rMin" aria-label="الوزارة" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff"></select>'+
+'<select id="rDept" aria-label="دائرة الصحة" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff"></select>'+
+'<select id="rHosp" aria-label="المستشفى أو المؤسسة" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff"></select>'+
+'<select id="rBank" aria-label="المصرف الرئيسي" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff"></select></div>'+
  '<input id="rInvite" placeholder="كود الدعوة (يعطيك اياه المدير)" dir="ltr" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px">'+
  '<button id="gBtnReg" style="width:100%;padding:13px;margin-top:8px;background:#166534;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:700">انشاء الحساب</button>'+
- '<p style="text-align:center;margin:14px 0 0"><a href="#" id="gToLogin" style="color:#1d4ed8">رجوع لتسجيل الدخول</a></p></div>'+
+ '</div>'+
  '<p id="gMsg" style="text-align:center;color:#b91c1c;min-height:22px;margin:12px 0 0"></p></div></div>';
  document.body.appendChild(g);
  var msg=function(t,ok){var m=$('#gMsg');m.style.color=ok?'#166534':'#b91c1c';m.textContent=t||''};
  var tm=null;
  function closeDlgs(){try{institutionDialogRequired=false}catch(e){}var ds=document.querySelectorAll('dialog[open]');for(var i=0;i<ds.length;i++){try{ds[i].close()}catch(e){ds[i].removeAttribute('open')}}}
- function show(){g.style.display='block';document.body.style.overflow='hidden';closeDlgs();if(!tm)tm=setInterval(closeDlgs,250)}
+ function show(){g.style.display='block';document.body.style.overflow='hidden';closeDlgs();if(!tm)tm=setInterval(closeDlgs,250);try{fillGateLists()}catch(e){}}
  function hide(){g.style.display='none';document.body.style.overflow='';if(tm){clearInterval(tm);tm=null}
   try{if(typeof institutionComplete==='function'&&!institutionComplete())openInstitutionDialog(true)}catch(e){}}
  function check(){if(window.FB.state().status==='signed_in')hide();else show()}
- var TR=null,treeOk=false;
- function fillSel(id,arr,keep){var s=$(id);s.innerHTML=arr.map(function(x){return '<option value="'+String(x).replace(/"/g,'&quot;')+'">'+String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>'}).join('');s.selectedIndex=-1;if(keep)s.value=keep;}
- function onMin(){var ds=(TR&&TR.d||[]).filter(function(d){return d.b&&d.b.length}).map(function(d){return d.n});fillSel('#rDept',ds);fillSel('#rBank',[]);}
- function onDept(){var dn=$('#rDept').value;var d=(TR.d||[]).filter(function(x){return x.n===dn})[0];fillSel('#rBank',d?d.b.map(function(b){return b.n}):[]);var s=$('#rBank');if(s.options.length===1){s.selectedIndex=0}}
- async function loadTreeGate(){
-  var n=$('#rTreeNote');
-  try{TR=await window.FB.getTree();}catch(e){TR=null;treeOk=false;$('#rTree').style.display='none';n.style.display='';n.textContent='تعذّر تحميل قوائم الوزارة والدوائر والمصارف. تأكد من الإنترنت ثم أعد فتح الصفحة.';return}
-  var has=TR&&TR.d&&TR.d.some(function(d){return d.b&&d.b.length});
-  if(!has){treeOk=false;$('#rTree').style.display='none';n.style.display='';n.textContent='لم يُجهَّز هيكل الوزارة والدوائر والمصارف بعد. إذا كنت أول مدير: أنشئ حسابك الآن، ثم فعّله من لوحة Firebase (الخطوات عند من سلّمك التطبيق) وأضف الهيكل من تبويب القوائم.';return}
-  treeOk=true;n.style.display='none';$('#rTree').style.display='';fillSel('#rMin',[TR.m||'الوزارة']);$('#rMin').selectedIndex=0;onMin();
+ // .2116: the four pickers come from the manager-editable lists (تبويب القوائم), prefilled
+ function fillGateLists(){
+  function fill(id,key,label){var s=$(id);if(!s)return;var arr=[];try{arr=(typeof getList==='function'?getList(key):[])||[]}catch(e){}
+   s.innerHTML='<option value="" disabled selected>'+label+'</option>'+arr.map(function(x){return '<option value="'+String(x).replace(/"/g,'&quot;')+'">'+String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>'}).join('');
+   if(arr.length===1){s.selectedIndex=1}}
+  fill('#rMin','ministry','الوزارة');fill('#rDept','directorate','دائرة الصحة');fill('#rHosp','hospital','المستشفى أو المؤسسة');fill('#rBank','bloodBankName','المصرف الرئيسي');
  }
- $('#rMin').onchange=onMin;$('#rDept').onchange=onDept;
- $('#gToReg').onclick=function(e){e.preventDefault();$('#gLogin').style.display='none';$('#gReg').style.display='';msg('');loadTreeGate()};
  $('#gForgot').onclick=function(e){e.preventDefault();var b=$('#gForgotBox');b.style.display=b.style.display==='none'?'':'none'};
- $('#gToLogin').onclick=function(e){e.preventDefault();$('#gReg').style.display='none';$('#gLogin').style.display='';msg('')};
  $('#gBtnLogin').onclick=async function(){
   var b=this;b.disabled=true;msg('جارٍ الدخول...',true);
   try{await window.FB.signIn($('#gUser').value,$('#gPass').value);$('#gPass').value='';msg('');hide();
@@ -10089,9 +10404,10 @@ setTimeout(() => { if (syncSignedIn() && navigator.onLine !== false) doSync(true
   }catch(e){msg(e.message||'تعذر الدخول')}finally{b.disabled=false}};
  $('#gBtnReg').onclick=async function(){
   var b=this;b.disabled=true;msg('جارٍ انشاء الحساب...',true);
-  try{if(treeOk&&(!$('#rMin').value||!$('#rDept').value||!$('#rBank').value))throw new Error('اختر الوزارة ودائرة الصحة والمصرف');
-   await window.FB.signUp($('#rUser').value,$('#rPass').value,$('#rName').value,$('#rInvite').value,treeOk?$('#rBank').value:'',{min:treeOk?$('#rMin').value:'',dept:treeOk?$('#rDept').value:''});
-   $('#gUser').value=$('#rUser').value;$('#rPass').value='';$('#rInvite').value='';$('#gReg').style.display='none';$('#gLogin').style.display='';
+  try{if(!$('#rMin').value||!$('#rDept').value||!$('#rHosp').value||!$('#rBank').value)throw new Error('اختر الوزارة ودائرة الصحة والمستشفى والمصرف الرئيسي');
+   await window.FB.signUp($('#rUser').value,$('#rPass').value,$('#rName').value,$('#rInvite').value,$('#rBank').value,{min:$('#rMin').value,dept:$('#rDept').value,hosp:$('#rHosp').value});
+   $('#gUser').value=$('#rUser').value;$('#rPass').value='';$('#rInvite').value='';
+   try{$('#gLogin').scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}
    msg('تم انشاء الحساب. انتظر موافقة المدير ثم سجل الدخول.',true);
   }catch(e){msg(e.message||'تعذر انشاء الحساب')}finally{b.disabled=false}};
  var so=$('#btnSignOut'); if(so)so.addEventListener('click',function(){setTimeout(check,50)});
