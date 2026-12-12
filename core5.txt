@@ -405,6 +405,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <div class="moh-inst"><span id="headerDirectorate">دائرة الصحة: —</span> • <span id="headerBloodBank">المصرف / المركز: —</span></div>
     </div>
     <button id="btnChangeInstitution" class="moh-change" type="button">✏️ تغيير المؤسسة</button>
+    <button id="btnExitApp2122" class="moh-change" type="button" title="خروج من البرنامج">⏻ خروج</button>
   </div>
   <div class="header-top">
     <div class="header-icon">🩸</div>
@@ -915,7 +916,7 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
     <h2>🏪 وحدة الخزن</h2>
     <div class="io-box">
       <h3>📥 إدخال أكياس إلى الخزن</h3>
-      <p class="hint">ثلاث طرق: امسح باركود الكيس بالكاميرا، اكتب رقم الكيس، أو استورد قائمة الأكياس المؤهلة (فحوصاتها سالبة، لم تُفصل) فتدخل كـ«دم كامل». مشتقات الفصل تصل إلى قسم «بانتظار الترحيل» عند حفظ الفصل، وتُرحَّل للمخزن بضغطة واحدة لكل كيس.</p>
+      <p class="hint">ثلاث طرق: امسح باركود الكيس بالكاميرا، اكتب رقم الكيس، أو استورد قائمة الأكياس المؤهلة (فحوصاتها سالبة، لم تُفصل) فتدخل كـ«دم كامل». مشتقات الفصل المستوفية تدخل جدول الخزن والرصيد مباشرة عند حفظ الفصل، بلا خطوة ترحيل ثانية.</p>
       <div class="filters">
         <label style="flex:1 1 100%"><span class="barcode-row"><input id="stockScan" dir="ltr" style="text-align:right" autocomplete="off" placeholder="امسح باركود الكيس أو اكتب رقمه"><button type="button" class="scan-btn" id="stockScanBtn">📷 مسح</button></span></label>
         <button type="button" id="btnStockAdd" class="primary">إضافة الكيس</button>
@@ -924,8 +925,8 @@ table.preview,table.msb{display:block;max-width:100%;overflow-x:auto}
       <div id="stockImport" class="unit-imp" style="display:none"></div>
     </div>
     <div class="io-box">
-      <h3>⏳ بانتظار الترحيل إلى الخزن</h3>
-      <p class="hint">مشتقات الفصل تبقى هنا حتى تُرحَّل: ضغطة واحدة تنقل كل مشتقات الكيس المستوفية للشروط الحالية إلى المخزن وتظهر بالرصيد. الوحدة غير المستوفية تبقى مع سببها. اختيار «تحضير فقط» من إجراءات الخزن لا يغيّر الحالة ولا يرحّل.</p>
+      <h3>⚠️ وحدات قديمة تحتاج مراجعة</h3>
+      <p class="hint">الوحدات القديمة المعلّقة تدخل الخزن تلقائياً إذا أمكن التحقق من الكيس وشروطه وصلاحيته. ما لا يمكن التحقق منه يبقى خارج الرصيد ويظهر هنا مع السبب.</p>
       <div id="pendingTransfer2122"></div>
     </div>
     <div class="io-box">
@@ -2086,7 +2087,7 @@ const OWNER_EMAIL = '-no-owner-';
 const RBC_COMPAT = {'O-':['O-'],'O+':['O-','O+'],'A-':['O-','A-'],'A+':['O-','O+','A-','A+'],'B-':['O-','B-'],'B+':['O-','O+','B-','B+'],'AB-':['O-','A-','B-','AB-'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const PLASMA_COMPAT = {'O-':['O-','O+'],'O+':['O-','O+'],'A-':['O-','O+','A-','A+'],'A+':['O-','O+','A-','A+'],'B-':['O-','O+','B-','B+'],'B+':['O-','O+','B-','B+'],'AB-':['O-','O+','A-','A+','B-','B+','AB-','AB+'],'AB+':['O-','O+','A-','A+','B-','B+','AB-','AB+']};
 const APP_VERSION = '1.22';
-const BUILD_ID = '2026-12-12.2122';
+const BUILD_ID = '2026-12-12.2122.2';
 
 // «طلب صلاحية» — رابط تطبيق الويب (Apps Script) الذي يستقبل طلبات الصلاحية.
 // يُلصق هنا بعد نشر السكربت (راجع hidden_files/access-request/SETUP.md).
@@ -5207,6 +5208,7 @@ function switchTab(name) {
   if (name === 'ids') { renderIds(); }
   if (name === 'disposal') { renderDisposal(); reloadDisposal2122(); }
   if (name === 'stats') { renderSaved2122(); reloadDisposal2122(); }
+  if (name === 'prepared' || name === 'balance') { if(recoverPendingStorage2122())scheduleAutoSync(); }
   if (name === 'prepared') { renderPrepared(); renderMinStockTable(); }
   if (name === 'test' || name === 'components' || name === 'balance') refreshUnitViews();
   if (name === 'draw') renderUnitRows('draw');
@@ -6310,6 +6312,18 @@ $('#btnSignIn').addEventListener('click', async () => {
     doSync(true).catch(() => {});
   } catch (err) { toast('تعذّر تسجيل الدخول: ' + (err.message || '')); }
   finally { btn.disabled = false; }
+});
+$('#btnExitApp2122').addEventListener('click', () => {
+  if (!confirm('الخروج من البرنامج؟ احفظ عملك قبل الخروج.')) return;
+  if (window.FB?.state().status === 'signed_in') {
+    try { window.FB.signOut(); }
+    catch (e) { toast('تعذّر تسجيل الخروج. حاول مرة أخرى.'); return; }
+  }
+  window.FB?.rtStop?.();
+  document.body.style.overflow = '';
+  document.body.innerHTML = '<main id="exitScreen2122" style="min-height:100vh;display:grid;place-content:center;gap:12px;background:#fdf8f6;text-align:center;padding:20px"><h1 tabindex="-1" style="font-size:24px;color:#7f1d1d">تم الخروج من البرنامج</h1><p>إذا بقي التبويب مفتوحاً، أغلقه يدوياً. لفتح البرنامج مجدداً، أعد تحميل الصفحة.</p></main>';
+  document.querySelector('#exitScreen2122 h1').focus();
+  window.close();
 });
 $('#btnSignOut').addEventListener('click', () => {
   if (window.FB) { window.FB.signOut(); refreshSyncUI(); toast('تم تسجيل الخروج'); }
@@ -7446,7 +7460,9 @@ async function syncBags() {
         // (the update channel reconciles progression); genuinely conflicting
         // content stays unlinked and flagged — never merged automatically.
         const cls = classifyRow2122(bagToRow(m), (row || []).map(c => String(c ?? '')), BAG_PROGRESS2122);
-        if (cls !== 'conflict') { m.sheetRow = rowNumber; m.sheetRev = revs[i] || ''; m.sheetDocId = ids[i] || ''; delete m.sheetHold; }
+        if (cls !== 'conflict') { m.sheetRow = rowNumber; m.sheetRev = revs[i] || ''; m.sheetDocId = ids[i] || ''; delete m.sheetHold;
+          if(m.status==='بانتظار الترحيل'&&terminalState2122(row)){adoptComponentRow2122(m,row,revs[i],ids[i]);adopted++;}
+        }
         else { m.sheetConflict = true; m.sheetConflictWhy = 'link-cls'; conflictsDlB++; }
       }
       return;
@@ -7621,7 +7637,7 @@ function rowToComponent(row, rowNumber) {
   return {
     id: /^v[a-f0-9]{32}$/.test(g(17))&&productIdentity2122(g(4))?g(17)+'_'+productIdentity2122(g(4)):uid(),donationId2122:/^v[a-f0-9]{32}$/.test(g(17))?g(17):'',bagBarcode: g(0), donorName: g(1), blood: g(2), separationDate: g(3), type: g(4),
     quantity: isNaN(q) || q <= 0 ? 1 : q, expiryDate: g(6), storage: g(7),
-    status: ['متاح', 'مصروف', 'منتهي', 'متلف'].includes(g(8)) ? g(8) : 'متاح',
+    status: ['متاح', 'مصروف', 'منتهي', 'متلف', 'بانتظار الترحيل'].includes(g(8)) ? g(8) : 'متاح',
     destroyDate: g(14), destroyReason: g(15),
     enteredBy: g(9), healthDirectorate: g(10), bloodBank: g(11),
     sheetRow: rowNumber || null, issuedParty: g(12), issuedTo: g(18), issueDate: g(16), hospital: g(13), compatResult: g(19), patientBlood: g(20), requestId: '',
@@ -8126,7 +8142,7 @@ function toggleSepExpand(id, dt) {
     '<label class="chk"><input type="checkbox" class="sepProd" value="' + esc(pp.type) + '"> ' + esc(pp.label) + '</label>').join('') +
     '<button type="button" data-sep-select-all style="font-size:12px;padding:5px 9px;min-height:32px">اختيار كل المشتقات</button></div>' +
     '<div class="actions"><button type="button" class="primary" data-sep-save="' + key + '">💾 حفظ الفصل</button> <button type="button" data-sep-discard="' + key + '">🗑️ نقل إلى الإتلاف</button></div>' +
-    '<p class="hint">«دم كامل» لا يجتمع مع منتج آخر؛ كريات دم حمراء مضغوطة تجتمع مع بلازما وراسب بارد وأقراص دموية. عند الحفظ تنتقل الوحدات تلقائياً إلى الخزن؛ غير المستوفية تبقى «بانتظار الترحيل» مع سببها.</p>';
+    '<p class="hint">«دم كامل» لا يجتمع مع منتج آخر؛ كريات دم حمراء مضغوطة تجتمع مع بلازما وراسب بارد وأقراص دموية. عند حفظ الفصل تدخل المشتقات الخزن والرصيد مباشرة. إذا لم تُحدد صلاحية أحد المنتجات، لن يُحفظ الفصل حتى تُضبط.</p>';
   row.after(div);
   try { div.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { div.scrollIntoView(); }
 }
@@ -8162,6 +8178,7 @@ document.addEventListener('click', e => {
   }
   const btn = e.target && e.target.closest ? e.target.closest('[data-sep-save]') : null;
   if (!btn) return;
+  if (!can('units')) { toast('لا تملك صلاحية الفصل.'); return; }
   const parts = btn.dataset.sepSave.split('|'); const id = parts[0], dt = parts[1];
   const d = load().find(x => x.id === id); if (!d) { toast('تعذّر العثور على المتبرع'); return; }
   const box = btn.closest('.sep-expand');
@@ -8169,30 +8186,30 @@ document.addEventListener('click', e => {
   if (!types.length) { toast('علّم منتجاً واحداً على الأقل'); return; }
   if (types.length > 1 && types.includes('دم كامل')) { toast('اختر دم كامل وحده أو اختر المشتقات'); return; }
   if(!handoffAllowed2122(d,dt))return;
+  if ((d.pendingDraws||[]).includes(dt)||(d.discardHist||{})[dt]||(failMap2122(d.failHist)[dt]&&!flowContinue2122(d,dt))) { toast('حالة الكيس لا تسمح بالفصل.'); return; }
   const g = separationGate(d, dt); if (g.block) { toast(g.msg); return; }
   const bag = bagBarcodeForDate(d, dt);
+  if (!normalizeBarcode(bag)) { toast('لا يوجد باركود كيس لهذا التبرع. راجع التوثيق قبل حفظ الفصل.'); return; }
+  const bagBlood=(d.bloodHist||{})[dt]||d.blood;
+  if (!bagBlood) { toast('فصيلة الكيس غير مسجلة. راجع بيانات السحب قبل حفظ الفصل.'); return; }
   const inst = loadInstitution(); const today = todayStr();
   const list = loadComponents();
   const visit=donationIdentity2122(d,dt);
-  const pending=types.filter(tp=>!visit||!list.some(u=>u.donationId2122===visit&&u.type===tp));
-  if(!pending.length){toast('هذه المنتجات مسجّلة سابقاً لنفس التبرع.');return;}
-  let autoMoved = 0, held = 0; // 2122d-iso: automatic Storage handoff (Younes 15:35)
-  pending.forEach(tp => {
-    const u = {
-      id: visit?visit+'_'+productIdentity2122(tp):uid(), donationId2122:visit,bagBarcode: bag, donorName: d.name, blood: d.blood,
-      separationDate: today, type: tp, quantity: 1,
-      expiryDate: expiryFor(tp, today), storage: '', status: 'بانتظار الترحيل',
-      enteredBy: currentEnteredBy(), healthDirectorate: inst.healthDirectorate, bloodBank: inst.bloodBank,
-      sheetRow: null, pendingSheet: false, issuedTo: '', issueDate: '', hospital: '', compatResult: '', patientBlood: '', requestId: '',
-    };
-    if (!unitTransferBlock2122(u)) { u.status = 'متاح'; u.storageDate = today; autoMoved++; } else held++;
-    list.unshift(u);
-  });
-  saveComponents(list);
-  auditLog('فصل كيس', (bag || '—') + ' (' + (d.name || d.phone) + ') — ' + types.join('، '));
-  if (autoMoved) auditLog('ترحيل مشتقات إلى الخزن', 'كيس ' + (bag || '—') + ' — ' + autoMoved + ' وحدة (تلقائي عند الفصل)');
+  if(list.some(u=>componentBelongs2122(u,d,dt))){toast('هذا الكيس فُصل سابقاً. راجع جدول الخزن أو سجل الكيس.');return;}
+  const products=types.map(type=>({type,expiryDate:expiryFor(type,today)}));
+  const missing=products.find(x=>!storedExpiryValid2122(x.expiryDate,today));
+  if(missing){toast('اضبط مدة صلاحية «'+compTypeLabel2122(missing.type)+'» من لوحة التحكم قبل حفظ الفصل. لم يُحفظ أي مشتق.');return;}
+  const separated=products.map(({type,expiryDate})=>({
+    id: visit?visit+'_'+productIdentity2122(type):uid(), donationId2122:visit,bagBarcode:bag,donorName:d.name,blood:bagBlood,
+    separationDate:today,storageDate:today,type,quantity:1,expiryDate,storage:'',status:'متاح',
+    enteredBy:currentEnteredBy(),healthDirectorate:inst.healthDirectorate,bloodBank:inst.bloodBank,
+    sheetRow:null,pendingSheet:false,issuedTo:'',issueDate:'',hospital:'',compatResult:'',patientBlood:'',requestId:'',
+  }));
+  saveComponents(separated.concat(list));
+  auditLog('فصل كيس', bag + ' (' + (d.name || d.phone) + ') — ' + types.join('، '));
+  auditLog('ترحيل مشتقات إلى الخزن', 'كيس '+bag+' — '+separated.length+' وحدة (تلقائي عند الفصل)');
   refreshUnitViews(); renderPrepared();
-  toast('حُفظ الفصل — ' + autoMoved + ' وحدات انتقلت تلقائياً إلى الخزن' + (held ? '، وبقيت ' + held + ' بانتظار الترحيل (سببها بوحدة الخزن)' : ''));
+  toast('حُفظ الفصل ودخلت '+separated.length+' وحدات إلى الخزن والرصيد مباشرة.');
   scheduleAutoSync();
 });
 function openTestRow(id, dt) {
@@ -8803,6 +8820,8 @@ async function syncComponents() {
     } catch (e) { /* stays local for the next sync */ }
   }
   saveComponents(local);
+  if(recoverPendingStorage2122(true))scheduleAutoSync();
+  if($('#tab-prepared.active'))renderPrepared();else renderPipeStock();
   return { ok: true, uploaded, downloaded, retried, retryFailed, adopted, held, conflicts: conflicts + conflictsDl };
 }
 
@@ -9264,39 +9283,49 @@ document.addEventListener('click', e => {
   }
 });
 // ---------- batch transfer to storage (ترحيل المشتقات دفعة واحدة) ----------
-function donorForUnit2122(u){const code=normalizeBarcode(u.bagBarcode||'');if(!code)return null;return load().find(d=>normalizeBarcode(d.barcode||'')===code||Object.values(d.bagBarHist||{}).some(v=>normalizeBarcode(v)===code))||null;}
-function donationDateForUnit2122(d,u){const hit=Object.entries(d.donationIds2122||{}).find(([dt,v])=>v===u.donationId2122);if(hit)return hit[0];const h=Object.entries(d.bagBarHist||{}).find(([dt,v])=>normalizeBarcode(v)===normalizeBarcode(u.bagBarcode||''));return h?h[0]:'';}
-function unitTransferBlock2122(u){
-  if(u.status!=='بانتظار الترحيل')return '';
-  if(!u.expiryDate)return 'لا يوجد تاريخ انتهاء للوحدة — اضبط الصلاحية من المحددات أولاً';
-  if(effectiveStatus(u)==='منتهي')return 'انتهت صلاحيتها قبل الترحيل';
-  const d=donorForUnit2122(u);if(!d)return 'تعذّر التحقق من أهلية الكيس (لا يوجد متبرع مطابق)';
-  const dt=donationDateForUnit2122(d,u);if(!dt)return 'تعذّر التحقق من أهلية الكيس (لا يوجد تبرع مطابق)';
-  if(!handoffAllowed2122(d,dt))return 'التسليم غير مسموح لهذا التبرع';
-  const g=separationGate(d,dt);if(g.block)return g.msg;
-  return '';
+function storedExpiryValid2122(value,today){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||'')||value<today)return false;
+  const d=new Date(value+'T00:00:00Z');
+  return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
 }
-function transferBagToStorage2122(bc){
-  const code=normalizeBarcode(bc||''), list=loadComponents();
-  const pend=list.filter(u=>u.status==='بانتظار الترحيل'&&normalizeBarcode(u.bagBarcode||'')===code);
-  if(!pend.length){toast('لا توجد وحدات بانتظار الترحيل لهذا الكيس');return;}
-  const today=todayStr();let moved=0;const held=[];
-  pend.forEach(u=>{const why=unitTransferBlock2122(u);if(why){held.push(u.type+': '+why);return;}u.status='متاح';u.storageDate=today;moved++;});
-  saveComponents(list);
-  if(moved)auditLog('ترحيل مشتقات إلى الخزن','كيس '+(bc||'—')+' — '+moved+' وحدة');
-  if(moved&&syncSignedIn())scheduleAutoSync();
-  toast(moved?('رُحّلت '+moved+' وحدة إلى الخزن'+(held.length?'، وبقيت '+held.length+' غير مستوفية':'')):'لم تُرحَّل أي وحدة — راجع الأسباب');
-  renderPendingTransfer2122();renderPrepared();refreshUnitViews();
+function unitTransferBlock2122(u,matches){
+  if(u.status!=='بانتظار الترحيل')return '';
+  if(u.suspended2122||u.sheetConflict||u.issueDate||u.destroyDate)return 'هذه الوحدة معلّقة أو تحتاج مراجعة السجل';
+  if(!storedExpiryValid2122(u.expiryDate,todayStr()))return 'صلاحية الوحدة غير مسجلة أو منتهية';
+  const hits=matches||supplierDonationMatch2122(u.bagBarcode).matches;
+  if(hits.length!==1)return hits.length?'باركود الكيس مكرر على أكثر من تبرع':'لا يوجد تبرع مطابق للباركود';
+  const {d,dt,visit}=hits[0];
+  if(u.donationId2122&&u.donationId2122!==visit)return 'هوية الوحدة لا تطابق التبرع';
+  if(!u.blood||u.blood!==((d.bloodHist||{})[dt]||d.blood))return 'فصيلة الوحدة غير مسجلة أو لا تطابق التبرع';
+  if((d.pendingDraws||[]).includes(dt)||(d.discardHist||{})[dt]||(failMap2122(d.failHist)[dt]&&!flowContinue2122(d,dt)))return 'مرحلة التبرع أو حالته لا تسمح بدخول الخزن';
+  const g=separationGate(d,dt);return g.block?g.msg:'';
+}
+function recoverPendingStorage2122(afterSync=false){
+  if(!can('units')||(window.FB?.configured()&&!syncSignedIn()))return 0;
+  const list=loadComponents(),lookup=new Map(),counts=new Map(),today=todayStr(), moved=[];
+  const key=u=>JSON.stringify([normalizeBarcode(u.bagBarcode),u.type]);
+  for(const u of list)counts.set(key(u),(counts.get(key(u))||0)+1);
+  for(const u of list){
+    if(u.status!=='بانتظار الترحيل'||counts.get(key(u))!==1)continue;
+    if(syncSignedIn()&&!afterSync&&(u.sheetRow||u.donationId2122))continue; // reconcile shared state before releasing an older synced unit
+    const code=normalizeBarcode(u.bagBarcode);
+    if(!lookup.has(code))lookup.set(code,supplierDonationMatch2122(code).matches);
+    if(unitTransferBlock2122(u,lookup.get(code)))continue;
+    u.status='متاح';u.storageDate=today;if(u.sheetRow)u.pendingSheet=true;moved.push(u);
+  }
+  if(moved.length){saveComponents(list);auditLog('استكمال خزن المشتقات المعلقة',moved.length+' وحدة بعد التحقق');}
+  return moved.length;
 }
 function renderPendingTransfer2122(){
   const box=$('#pendingTransfer2122');if(!box)return;
   const pend=loadComponents().filter(u=>u.status==='بانتظار الترحيل');
-  if(!pend.length){box.innerHTML='<p class="hint">لا توجد مشتقات بانتظار الترحيل.</p>';return;}
-  const byBag={};pend.forEach(u=>{(byBag[u.bagBarcode||'—']=byBag[u.bagBarcode||'—']||[]).push(u);});
+  box.parentElement.hidden=!pend.length;
+  if(!pend.length){box.replaceChildren();return;}
+  const byBag=Object.create(null);pend.forEach(u=>{(byBag[u.bagBarcode||'—']=byBag[u.bagBarcode||'—']||[]).push(u);});
   box.innerHTML=Object.keys(byBag).map(bc=>{const us=byBag[bc];
     return '<div style="border:1px solid var(--border);border-radius:10px;padding:8px;margin:6px 0"><b>كيس <span dir="ltr">'+esc(bc)+'</span></b> — '+esc(us[0].donorName||'—')+' ('+esc(us[0].blood||'—')+')<br>'+
-    us.map(u=>{const why=unitTransferBlock2122(u);return '<span class="count">'+esc(compTypeLabel2122(u.type))+(why?' — <b style="color:#b91c1c">'+esc(why)+'</b>':'')+'</span>';}).join(' ')+
-    '<div class="actions" style="margin-top:6px"><button type="button" class="primary" data-transfer-bag="'+esc(bc)+'">📥 ترحيل الكل للمخزن ('+us.length+')</button></div></div>';}).join('');
+    us.map(u=>{const why=unitTransferBlock2122(u)||'راجع التكرار أو اكتمال المزامنة';return '<span class="count">'+esc(compTypeLabel2122(u.type))+' — <b style="color:#b91c1c">'+esc(why)+'</b>'+'</span>';}).join(' ')+
+    '</div>';}).join('');
 }
 function stockExpiryKey2122(u){const v=String(u.expiryDate||'');return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:'9999';}
 function renderPrepared() {
@@ -9394,8 +9423,6 @@ document.addEventListener('click', e => {
   if (iss) { openIssueDialog(iss.dataset.compIssue); return; }
   const dst = e.target && e.target.closest ? e.target.closest('[data-comp-destroy]') : null;
   if (dst) { openDestroyDialog(dst.dataset.compDestroy); return; } // 2122d-iso: per-unit disposal with the existing required-reason dialog
-  const tr = e.target && e.target.closest ? e.target.closest('[data-transfer-bag]') : null;
-  if (tr) { transferBagToStorage2122(tr.dataset.transferBag); return; }
 });
 document.addEventListener('change', e => {
   const pc = e.target && e.target.closest ? e.target.closest('[data-comp-prepared]') : null;
@@ -9675,7 +9702,7 @@ async function updateComponentStatus(id, status) {
   if (status === 'مصروف') { openIssueDialog(id); renderPrepared(); return; } // issuing needs the patient record
   if (status === 'متلف') { openDestroyDialog(id); renderPrepared(); return; } // الإتلاف يحتاج تاريخاً وسبباً
   if (u.status === status) return;
-  if (u.status === 'بانتظار الترحيل' && status === 'متاح') { const why = unitTransferBlock2122(u); if (why) { toast(why); renderPrepared(); return; } u.storageDate = todayStr(); }
+  if (u.status === 'بانتظار الترحيل' && status === 'متاح') { toast('راجع سبب تعليق هذه الوحدة في وحدة الخزن.'); return; }
   u.status = status;
   if (status !== 'مصروف') { u.issuedParty = ''; u.issuedTo = ''; u.issueDate = ''; u.hospital = ''; u.compatResult = ''; u.patientBlood = ''; u.requestId = ''; }
   if (status !== 'متلف') { u.destroyDate = ''; u.destroyReason = ''; }
